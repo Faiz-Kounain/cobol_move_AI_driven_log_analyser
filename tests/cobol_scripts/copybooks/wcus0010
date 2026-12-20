@@ -1,0 +1,106 @@
+000100******************************************************************00000100
+000200* THIS IS USED IN THE PROGRAMS WCOMP070,72,73,74,75,76,77,78,81.  00000200
+000201******************************************************************00000300
+000202 01  K10-RECORD.                                                  00000400
+000203     02  K10-KEY.                                                 00000500
+000300         04  K10-POLICY-NO-DATE.                                  00000600
+000400           06  K10-POLICY-NO.                                     00000700
+000500               07  K10-POL-NO-FIRST2                 PIC X(2).    00000800
+000600               07  K10-POL-NO-MID1                   PIC X(1).    00000900
+000700               07  K10-POL-NO-LAST7                  PIC X(7).    00001000
+000800           06  K10-POL-NO  REDEFINES  K10-POLICY-NO.              00002000
+000900               07  K10-POL-NO-FIRST4                 PIC X(4).    00003000
+000901               07  FILLER                            PIC X(6).    00004000
+000902           06  K10-EFF-DATE-CENTURY.                              00005000
+000903               07  K10-EFF-CENT                      PIC XX.      00006000
+001000               07  K10-EFF-DATE.                                  00007000
+001100                   08  K10-RPT-DATE.                              00008000
+001200                       09  K10-EFF-YR.                            00009000
+001300                           10  K10-EFF-YR-N          PIC 99.      00010000
+001400                       09  K10-EFF-MO.                            00020000
+001500                           10  K10-EFF-MO-N          PIC 99.      00030000
+001600                   08  FILLER.                                    00040000
+001700                       09  K10-EFF-DAY               PIC XX.      00050000
+001800         04  K10-STATE                               PIC XX.      00060000
+001900         04  K10-REPORT-NO                           PIC XX.      00070000
+002000         04  K10-SUB-ENTRY                           PIC X.       00080000
+002100         04  K10-FROM-DATE-CENTURY.                               00090000
+002200             06  K10-FROM-CENT                       PIC XX.      00100000
+002300             06  K10-FROM-DATE                       PIC X(6).    00110000
+002400         04  K10-TO-DATE-CENTURY.                                 00120000
+002500             06  K10-TO-CENT                         PIC XX.      00130000
+002600             06  K10-TO-DATE                         PIC X(6).    00140000
+002700         04  K10-CARD-KIND                           PIC XX.      00150000
+002800     02  K10-DATA.                                                00160000
+002810         03  K10-ISSUE-DATE-CENTURY.                              00170000
+002900             04  K10-ISSUE-CENT                      PIC XX.      00180000
+003000             04  K10-ISSUE-DATE                      PIC X(6).    00190000
+003100         03  K10-AGENT.                                           00200000
+003200             04 K10-AGENT-PRE                        PIC X(2).    00210000
+003300             04 K10-AGENT-MAIN                       PIC X(5).    00220000
+003400             04 K10-AGENT-SUB                        PIC X(5).    00230000
+003500         03  K10-COMPANY                             PIC XX.      00240000
+003600         03  K10-PROCESS-OFF                         PIC X.       00250000
+003700         03  K10-PROD-BRANCH                         PIC XX.      00260000
+003800         03  K10-EXP-DATE-CENTURY.                                00270000
+003900             04  K10-EXP-CENT                        PIC XX.      00280000
+004000             04  K10-EXP-DATE.                                    00290000
+004100                 06  K10-EXP-YR                      PIC XX.      00300000
+004200                 06  K10-EXP-MO                      PIC XX.      00310000
+004300                 06  K10-EXP-DAY                     PIC XX.      00320000
+004400         03  K10-CANCEL-DATE-CENTURY.                             00330000
+004500             04  K10-CANCEL-CENT                     PIC XX.      00340000
+004600             04  K10-CANCEL-DATE.                                 00350000
+004700                 06  K10-CANCEL-YR                   PIC XX.      00360000
+004800                 06  K10-CANCEL-MO                   PIC XX.      00370000
+004900                 06  K10-CANCEL-DAY                  PIC XX.      00380000
+005000         03  K10-CANCEL-TYPE                         PIC X.       00390000
+005100         03  K10-CONDITIONS.                                      00400000
+005200             04  K10-C-EXCESS-COVER                  PIC X.       00410000
+005300             04  K10-C-INTERSTATE-RATED              PIC X.       00420000
+005400             04  K10-C-ESTIMATED-AUDIT               PIC X.       00430000
+005500             04  K10-C-DISEASE-B                     PIC X.       00440000
+005600             04  K10-C-EXCLUDE-DISEASE               PIC X.       00450000
+005700             04  K10-C-CLERICAL-ERROR                PIC X.       00460000
+005800             04  K10-C-RETRO-RATED                   PIC X.       00470000
+005900             04  K10-C-NO-EXCESS-PAYROLL             PIC X.       00480000
+006000             04  K10-COVERB-INCR-LIM-CODE.                        00490000
+006100                 06  K10-COVB-LIM-CD-N               PIC 9.       00500000
+006200             04  K10-RISK-ID-NO                      PIC X(15).   00510000
+006300             04  K10-FIXED-RATE-IND                  PIC X.       00520000
+006400             04  K10-AUDIT-IN                        PIC X.       00530000
+006500             04  K10-CAL-ON-POL                      PIC X.       00540000
+006600             04  K10-CAL-USLSH-ON-POL                PIC X.       00550000
+006700         03  K10-HIGHEST-CAT-NO.                                  00560000
+006800             04  K10-HIGHEST-CAT-NO-N                PIC 99.      00570000
+006900         03  K10-FIRST-RPT-INDICATOR                 PIC X.       00580000
+007000         03  K10-POL-STATUS                          PIC X.       00590000
+007100         03  K10-PICKOFF-DATE-CENTURY.                            00600000
+007200             04  K10-PICKOFF-CENT                    PIC XX.      00610000
+007300             04  K10-PICKOFF-DATE                    PIC X(6).    00620000
+007400         03  K10-DIVD-PLAN                           PIC X.       00630000
+007500         03  K10-DBIL-IND                            PIC X(01).   00640000
+007600         03  K10-CANC-REASON                         PIC X(01).   00650000
+007700         03  K10-FED-EMP-ID-NO                       PIC X(9).    00660000
+007800         03  K10-MANAGED-CARE-ORG-CODE               PIC X.       00670000
+007801         03  K10-CORRECTION-NUMBER                   PIC 99.      00680000
+007802         03  K10-MULTI-STATE-IND                     PIC X.       00690000
+007803         03  K10-SURCHARGE-SORT-BYTE                 PIC X.       00691000
+007804         03  K10-END-EFF-DATE-CENTURY.                            00692000
+007805             04  K10-END-EFF-CENT                    PIC XX.      00693000
+007806             04  K10-END-EFF-DATE.                                00693100
+007807                 06  K10-END-EFF-YY                  PIC X(2).    00693200
+007808                 06  K10-END-EFF-MM                  PIC X(2).    00693300
+007809                 06  K10-END-EFF-DD                  PIC X(2).    00693400
+007810             04  K10-END-EFF-DATE-N REDEFINES                             
+007811                                   K10-END-EFF-DATE  PIC 9(6).            
+007812         03  K10-DIVD-PLAN-2                         PIC XX.              
+007813                                                                          
+007814*RTS-1274720-B                                                            
+007816*        03  FILLER                                  PIC X(200).          
+007817         03  K10-AUDIT_ARBITRY_IND                   PIC X.               
+007818*RTS-1361821-B                                                            
+007820*        03  FILLER                                  PIC X(199).          
+007821         03  FILLER                                  PIC X(249).          
+007822*RTS-1361821-E                                                            
+007830*RTS-1274720-E                                                            

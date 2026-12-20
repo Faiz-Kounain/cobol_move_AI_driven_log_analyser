@@ -1,0 +1,329 @@
+00001  ID DIVISION.                                                     01/12/10
+00002                                                                   WCOMP071
+00003  PROGRAM-ID. WCOMP071.                                            76 LV013
+00004 *YEAR 2000     CONVERSION  06/1997                                WCOMP071
+00005 *              PROGRAM CONVERTED BY                               WCOMP071
+00006 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP071
+00007 *              CONVERSION DATE 05/28/97 01:26:37.                 WCOMP071
+00008                                                                   WCOMP071
+00009 *REMARKS.                                                         WCOMP071
+00010 ***************************************************************** WCOMP071
+00011 *    CATALOG NAME  -    WCOMP071.                                 WCOMP071
+00012 *    PROGRAM NAME  -    I/O MODULE.                               WCOMP071
+00013 *    OS CONVERSION -    06/83.                                    WCOMP071
+00014 *    I/O MODULE FOR UNIT STAT REPORT FILE AND STOCK REPORTS.      WCOMP071
+00015 ***************************************************************** WCOMP071
+00016 *    05/17/78 - B.KISAC - SOURCE CODE DOCUMENTED.                 WCOMP071
+00017 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP071
+00018 *    8/79, WO NONE, SPM 9/79, ELIMINATE EXTRA TRANS RECORD.       WCOMP071
+00019                                                                   WCOMP071
+00020 *S11894 - NY STATE.                                     A. PEROSI WCOMP071
+00021 *S20287 - MAG TAPE CHANGES LRECL 120 TO 250 EFF 4/1/95. M. HAMMELLWCOMP071
+00022 *REVISED BY   7S SANJAY.K  - Y2K CONVERSION.                      WCOMP071
+00023 *S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96      RAO          CL**7
+00024 *S26529 - ALLOW FOR SHORT TERM POLICIES.                Y. KANEPS    CL**8
+00025 *S27700 - TURN OFF DISPLAYS FOR PRNT-/REPORT-RECORD.    Y. KANEPS    CL**9
+00026 *1138800 -PROD FIX FOR COPYBOOK WCUSTRAN                 SIREESHA    CL*12
+005900*2464950 -PROD FIX FOR COPYBOOK WCUSTRAN - UNITSTAT      NARESH   00007910
+005900*         DUMMY -SOC7 ISSUE PWCOMP061.                            00007920
+00027 ***************************************************************** WCOMP071
+00028                                                                   WCOMP071
+00029  ENVIRONMENT DIVISION.                                            WCOMP071
+00030                                                                   WCOMP071
+00031  CONFIGURATION SECTION.                                           WCOMP071
+00032                                                                   WCOMP071
+00033  SOURCE-COMPUTER. IBM-370-3084.                                   WCOMP071
+00034  OBJECT-COMPUTER. IBM-370-3084.                                   WCOMP071
+00035                                                                   WCOMP071
+00036  INPUT-OUTPUT SECTION.                                            WCOMP071
+00037                                                                   WCOMP071
+00038  FILE-CONTROL.                                                    WCOMP071
+00039                                                                   WCOMP071
+00040 ******************************************************************WCOMP071
+00041 *    SELECT REPORT-FILE ASSIGN TO SYS025-DA-3330-S-RPTFILE.       WCOMP071
+00042 *    SELECT PRNT-FILE ASSIGN TO SYS025-DA-3330-S-PRNT610.         WCOMP071
+00043 ******************************************************************WCOMP071
+00044                                                                   WCOMP071
+00045      SELECT REPORT-FILE     ASSIGN TO RPTFILE.                    WCOMP071
+00046      SELECT PRNT-FILE       ASSIGN TO PRNT610.                    WCOMP071
+00047      SELECT BUREAU-FILE     ASSIGN TO BURFILE.                    WCOMP071
+00048                                                                   WCOMP071
+00049  DATA DIVISION.                                                   WCOMP071
+00050                                                                   WCOMP071
+00051  FILE SECTION.                                                    WCOMP071
+00052                                                                   WCOMP071
+00053 *****  W.O 20302                                                     CL**2
+00054 * REPORT FILE - DISK OUTPUT - 210 CHARACTERS                         CL**2
+00055 * REPORT FILE - DISK OUTPUT - 340 CHARACTERS                         CL**2
+00056 * REPORT FILE - DISK OUTPUT - 342 CHARACTERS                         CL**8
+00057  FD  REPORT-FILE                                                  WCOMP071
+00058 *    BLOCK CONTAINS 20 RECORDS                                    WCOMP071
+00059      BLOCK CONTAINS 0 RECORDS                                     WCOMP071
+00060                                  .                                WCOMP071
+00061  01  REPORT-RECORD.                                               WCOMP071
+00062      03  R-TRANSMITTAL-IND         PIC X.                         WCOMP071
+00063      03  R-REC-KEY.                                               WCOMP071
+00064          05  R-TYPE-RPT            PIC X.                         WCOMP071
+00065          05  R-COMPANY             PIC XX.                        WCOMP071
+00066          05  R-STATE               PIC XX.                        WCOMP071
+00067          05  R-EFF-DATE-CENTURY.                                  WCOMP071
+00068              07  R-EFF-CENT        PIC XX.                           CL**8
+00069              07  R-EFF-DATE.                                         CL**8
+00070                  09  R-EFF-YR      PIC XX.                           CL**8
+00071                  09  R-EFF-MO      PIC XX.                           CL**8
+00072                  09  R-EFF-DAY     PIC XX.                           CL**8
+00073          05  FILLER                PIC X(16).                     WCOMP071
+00074 ******  W.O 20302                                                    CL**2
+00075 *    03  R-DATA                    PIC X(182).                       CL**2
+00076      03  R-DATA                    PIC X(312).                       CL**2
+00077                                                                   WCOMP071
+00078 * PRINT FILE - DISK OUTPUT - 150 CHARACTERS                       WCOMP071
+00079 *  (PASSED FROM WCOMP078 IN LINKAGE. WRITTEN HERE, USED BY 84)    WCOMP071
+00080  FD  PRNT-FILE                                                    WCOMP071
+00081 *    BLOCK CONTAINS 20 RECORDS                                    WCOMP071
+00082      BLOCK CONTAINS 0 RECORDS                                     WCOMP071
+00083                                .                                  WCOMP071
+00084  01  PRNT-RECORD            PIC X(150).                           WCOMP071
+00085                                                                   WCOMP071
+00086                                                                   WCOMP071
+00087  FD  BUREAU-FILE                                                  WCOMP071
+00088      BLOCK CONTAINS 0 RECORDS                                     WCOMP071
+00089                                .                                  WCOMP071
+00090                                                                   WCOMP071
+00091  01  BUREAU-DISK-REC             PIC X(250).                      WCOMP071
+00092          EJECT                                                    WCOMP071
+00093                                                                   WCOMP071
+00094 *************** WORKING STORAGE *******************************   WCOMP071
+00095                                                                   WCOMP071
+00096  WORKING-STORAGE SECTION.                                         WCOMP071
+00097  01  FILLER                      PIC  X(36)  VALUE                WCOMP071
+00098      'WCOMP071 WORKING STORAGE STARTS HERE'.                      WCOMP071
+00099                                                                   WCOMP071
+00100  01  RPTFILE-SWITCH              PIC X(02)  VALUE 'CL'.           WCOMP071
+00101      88  RPTFILE-CLOSED                     VALUE 'CL'.           WCOMP071
+00102      88  RPTFILE-OPEN                       VALUE 'OP'.           WCOMP071
+00103  01  PRNT610-SWITCH              PIC X(02)  VALUE 'CL'.           WCOMP071
+00104      88  PRNT610-CLOSED                     VALUE 'CL'.           WCOMP071
+00105      88  PRNT610-OPEN                       VALUE 'OP'.           WCOMP071
+00106 *DH +                                                             WCOMP071
+00107  01  BUREAU-FILE-SW              PIC X(02)  VALUE 'CL'.           WCOMP071
+00108      88  BUREAU-FILE-CLOSED                 VALUE 'CL'.           WCOMP071
+00109      88  BUREAU-FILE-OPEN                   VALUE 'OP'.           WCOMP071
+00110 *DH -                                                             WCOMP071
+00111                                                                   WCOMP071
+00112  01  RETURN-CODE-CONSTANTS.                                       WCOMP071
+00113      03  QSAM-ERROR-CODE.                                         WCOMP071
+00114          05  FILLER              PIC 9        VALUE 2.            WCOMP071
+00115          05  STATUS-CODE         PIC 99.                          WCOMP071
+00116          05  FILE-REL-POS        PIC 9.                           WCOMP071
+00117      03  QSAM-ERROR REDEFINES                                     WCOMP071
+00118              QSAM-ERROR-CODE     PIC S9(4).                       WCOMP071
+00119          EJECT                                                    WCOMP071
+00120                                                              EJECTWCOMP071
+00121 ******************************************************************WCOMP071
+00122  LINKAGE SECTION.                                                 WCOMP071
+00123 ******************************************************************WCOMP071
+00124                                                                   WCOMP071
+00125  01  LINKAGE-RETURN-CODE   PIC S9(04).                            WCOMP071
+00126                                                                   WCOMP071
+00127 * PRINT LINK RECORD - 105 BYTES                                   WCOMP071
+00128  01  PRT-LINK-RECD. COPY WCUSPRNT REPLACING                          CL**5
+00129                                 ==01  PRT-LINK-RECD.== BY ====.      CL**5
+00130                                                                   WCOMP071
+00131 * STOCK PRINT RECORD                                              WCOMP071
+00132 *     (PASSED IN LINKAGE FROM WCOMP078)                           WCOMP071
+00133  01  STOCK-PRINT-RECORD     PIC X(150).                           WCOMP071
+00134                                                                   WCOMP071
+00135 * REPORT DATE                                                     WCOMP071
+00136  01  REPORT1-DATE.                                                WCOMP071
+00137      03  FILLER             PIC XX.                               WCOMP071
+00138      03  RPT-MO             PIC XX.                               WCOMP071
+00139                                                                   WCOMP071
+00140 * TRANSMITTAL TOTALS - 702 BYTES                                  WCOMP071
+00141  01  TRANSMITTAL-TOTALS. COPY WCUSTRAN REPLACING                     CL*12
+00142                             ==01  TRANSMITTAL-TOTALS.== BY ====.     CL**5
+00143                                                                   WCOMP071
+00144 * TOTALS                                                          WCOMP071
+00145  01  COUNTS.                                                      WCOMP071
+00146      02  NO-LOSSES                           PIC 9(7).            WCOMP071
+00147      02  NO-UNMATCHED-LOSSES                 PIC 9(7).            WCOMP071
+00148      02  NO-PREMRECS                         PIC 9(7).            WCOMP071
+00149      02  NO-OLDMASTS                         PIC 9(7).            WCOMP071
+00150      02  NO-MASTS-ADDED                      PIC 9(7).            WCOMP071
+00151      02  NO-MASTS-DROPPED                    PIC 9(7).            WCOMP071
+00152      02  NO-LOSSES-UNREPT                    PIC 9(7).            WCOMP071
+00153      02  NO-LOSSES-ADDED                     PIC 9(7).            WCOMP071
+00154      02  NO-NEWMASTS                         PIC 9(7).            WCOMP071
+00155      02  NO-FIRST-RPTS                       PIC 9(7).            WCOMP071
+00156      02  NO-PREM-CORR                        PIC 9(7).            WCOMP071
+00157      02  NO-SUB-RPTS                         PIC 9(7).            WCOMP071
+00158      02  NO-LOSS-CORR                        PIC 9(7).            WCOMP071
+00159      02  NO-TRANSMITTALS                     PIC 9(7).            WCOMP071
+00160      02  NO-NJ-TRANSMITTALS                  PIC 9(7).            WCOMP071
+00161                                                                   WCOMP071
+00162  01  BUREAU-RECORD                           PIC X(250).          WCOMP071
+00163                                                              EJECTWCOMP071
+00164 ******************************************************************WCOMP071
+00165  PROCEDURE DIVISION.                                              WCOMP071
+00166 ******************************************************************WCOMP071
+00167                                                                   WCOMP071
+00168 *****************************                                     WCOMP071
+00169 * ENTRY 'W610WPRT' - WRITE REPORT FILE REC                        WCOMP071
+00170 **********                                                        WCOMP071
+00171                                                                   WCOMP071
+00172      ENTRY 'W610WPRT' USING LINKAGE-RETURN-CODE                   WCOMP071
+00173                             PRT-LINK-RECD.                        WCOMP071
+00174                                                                   WCOMP071
+00175      MOVE PRT-LINK-RECD TO REPORT-RECORD.                         WCOMP071
+00176 *YBK IF R-DATA NOT = SPACES                                          CL**9
+00177 *YBK    DISPLAY REPORT-RECORD.                                       CL**9
+00178                                                                   WCOMP071
+00179 * WRITE REPORT FILE REC                                           WCOMP071
+00180      WRITE REPORT-RECORD INVALID KEY                              WCOMP071
+00181          DISPLAY 'FILE FILLED FOR REPORT-FILE (RPTFILE)'          WCOMP071
+00182          MOVE 1           TO FILE-REL-POS                         WCOMP071
+00183          MOVE 24          TO STATUS-CODE                          WCOMP071
+00184          MOVE QSAM-ERROR  TO LINKAGE-RETURN-CODE                  WCOMP071
+00185          GO TO 1000-EXIT-PROGRAM.                                 WCOMP071
+00186      GOBACK.                                                      WCOMP071
+00187                                                                   WCOMP071
+00188 *DH +                                                             WCOMP071
+00189 *****************************                                     WCOMP071
+00190 * ENTRY 'W610BUREAU' - WRITE STAT BUREAU FILE                     WCOMP071
+00191 **********                                                        WCOMP071
+00192                                                                   WCOMP071
+00193      ENTRY 'W610BUREAU' USING LINKAGE-RETURN-CODE                 WCOMP071
+00194                               BUREAU-RECORD.                      WCOMP071
+00195                                                                   WCOMP071
+00196                                                                   WCOMP071
+00197 * WRITE BUREAU DISK                                               WCOMP071
+00198                                                                   WCOMP071
+00199      WRITE BUREAU-DISK-REC   FROM  BUREAU-RECORD                  WCOMP071
+00200          INVALID KEY                                              WCOMP071
+00201              DISPLAY 'FILE FILLED FOR BUREAU-FILE (BURFILE)'      WCOMP071
+00202              MOVE 1           TO FILE-REL-POS                     WCOMP071
+00203              MOVE 24          TO STATUS-CODE                      WCOMP071
+00204              MOVE QSAM-ERROR  TO LINKAGE-RETURN-CODE              WCOMP071
+00205              GO TO 1000-EXIT-PROGRAM.                             WCOMP071
+00206      GOBACK.                                                      WCOMP071
+00207 *DH -                                                             WCOMP071
+00208                                                                   WCOMP071
+00209 *****************************                                     WCOMP071
+00210 * ENTRY 'W610STOCK' - WRITE STOCK PRINT REC                       WCOMP071
+00211 **********                                                        WCOMP071
+00212                                                                   WCOMP071
+00213      ENTRY 'W610STOCK' USING LINKAGE-RETURN-CODE                  WCOMP071
+00214                              STOCK-PRINT-RECORD.                  WCOMP071
+00215                                                                   WCOMP071
+00216                                                                   WCOMP071
+00217      MOVE STOCK-PRINT-RECORD TO PRNT-RECORD.                      WCOMP071
+00218 *YBK DISPLAY PRNT-RECORD.                                            CL**9
+00219 * WRITE STOCK PRINT REC                                           WCOMP071
+00220      WRITE PRNT-RECORD INVALID KEY                                WCOMP071
+00221          DISPLAY 'FILE FILLED FOR PRINT FILE (PRNT610)'           WCOMP071
+00222          MOVE 1           TO FILE-REL-POS                         WCOMP071
+00223          MOVE 24          TO STATUS-CODE                          WCOMP071
+00224          MOVE QSAM-ERROR  TO LINKAGE-RETURN-CODE                  WCOMP071
+00225          GO TO 1000-EXIT-PROGRAM.                                 WCOMP071
+00226      GOBACK.                                                      WCOMP071
+00227                                                                   WCOMP071
+00228 **********                                                        WCOMP071
+00229 * ENTRY 'W610OPEN' - OPEN REPORT FILE & STOCK PRINT FILE - WRITE  WCOMP071
+00230 *        DATE REC TO REPORT FILE                                  WCOMP071
+00231 **********                                                        WCOMP071
+00232                                                                   WCOMP071
+00233      ENTRY 'W610OPEN' USING LINKAGE-RETURN-CODE                   WCOMP071
+00234                             REPORT1-DATE.                         WCOMP071
+00235                                                                   WCOMP071
+00236                                                                   WCOMP071
+00237 * OPEN FILES                                                      WCOMP071
+00238      OPEN OUTPUT REPORT-FILE.                                     WCOMP071
+00239      MOVE 'OP' TO RPTFILE-SWITCH.                                 WCOMP071
+00240                                                                   WCOMP071
+00241      OPEN OUTPUT PRNT-FILE.                                       WCOMP071
+00242      MOVE 'OP' TO PRNT610-SWITCH.                                 WCOMP071
+00243                                                                   WCOMP071
+00244 *DH +                                                             WCOMP071
+00245      OPEN OUTPUT BUREAU-FILE.                                     WCOMP071
+00246      MOVE 'OP' TO BUREAU-FILE-SW.                                 WCOMP071
+00247 *DH -                                                             WCOMP071
+00248                                                                   WCOMP071
+00249 * SETUP DATE REC FOR REPORT FILE                                  WCOMP071
+00250      MOVE SPACE TO REPORT-RECORD.                                 WCOMP071
+00251      MOVE LOW-VALUE TO R-TRANSMITTAL-IND.                         WCOMP071
+00252      MOVE RPT-MO TO R-EFF-MO.                                     WCOMP071
+00253      DISPLAY REPORT-RECORD.                                       WCOMP071
+00254                                                                   WCOMP071
+00255 * WRITE DATE REC TO REPORT FILE                                   WCOMP071
+00256      WRITE REPORT-RECORD INVALID KEY                              WCOMP071
+00257          DISPLAY 'FILE FILLED FOR REPORT-FILE (RPTFILE)'          WCOMP071
+00258          MOVE 1           TO FILE-REL-POS                         WCOMP071
+00259          MOVE 24          TO STATUS-CODE                          WCOMP071
+00260          MOVE QSAM-ERROR  TO LINKAGE-RETURN-CODE                  WCOMP071
+00261          GO TO 1000-EXIT-PROGRAM.                                 WCOMP071
+00262      GOBACK.                                                      WCOMP071
+00263                                                                   WCOMP071
+00264 *****************************                                     WCOMP071
+00265 * ENTRY 'W610CLOS' - WRITE TRANSMITTAL TOTALS - CLOSE REPORT FILE WCOMP071
+00266 *        & STOCK PRINT FILE                                       WCOMP071
+00267 **********                                                        WCOMP071
+00268                                                                   WCOMP071
+00269      ENTRY 'W610CLOS' USING LINKAGE-RETURN-CODE                   WCOMP071
+00270                             TRANSMITTAL-TOTALS COUNTS.            WCOMP071
+00271                                                                   WCOMP071
+00272                                                                   WCOMP071
+00273      SET TRN TO 1.                                                WCOMP071
+00274                                                                   WCOMP071
+00275  GENERATE-TOTAL-RECDS.                                            WCOMP071
+00276 * END OF PRINT - CLOSE REPORT FILE & STOCK PRINT FILE             WCOMP071
+00277 *YBK IF TRN-KEY (TRN) = SPACE OR TRN GREATER 672                     CL**8
+00278 *RTS-1138800-PROFIX-BEG                                              CL*12
+00279 *    IF TRN-KEY (TRN) = SPACE OR TRN GREATER 1150                    CL*10
+00278 *RTS-2464950-PROFIX-BEG                                              CL*12
+00280 *    IF TRN-KEY (TRN) = SPACE OR TRN GREATER 2050                    CL*10
+00280      IF TRN-KEY (TRN) = SPACE OR TRN GREATER 5050                    CL*10
+00281 *RTS-2464950-PRODFIX-END                                             CL*12
+00281 *RTS-1138800-PRODFIX-END                                             CL*12
+00282          GO TO 1000-EXIT-PROGRAM.                                 WCOMP071
+00283                                                                   WCOMP071
+00284 * WRITE TRANSMITTAL TOTALS TO REPORT FILE                         WCOMP071
+00285      MOVE SPACE TO REPORT-RECORD.                                 WCOMP071
+00286      MOVE HIGH-VALUE TO R-TRANSMITTAL-IND.                        WCOMP071
+00287      MOVE TRN-KEY (TRN) TO R-REC-KEY.                             WCOMP071
+00288      MOVE TRN-TOTALS (TRN) TO R-DATA.                             WCOMP071
+00289                                                                   WCOMP071
+00290 * ELIMINATE EXTRA TRANSMITTAL RECORD                              WCOMP071
+00291      IF TRN-TYPE-TRANSMITTAL (TRN) = SPACE                        WCOMP071
+00292          SET TRN UP BY 1                                          WCOMP071
+00293          GO TO GENERATE-TOTAL-RECDS.                              WCOMP071
+00294      IF R-STATE = 29 ADD +1 TO NO-NJ-TRANSMITTALS                 WCOMP071
+00295        ELSE ADD +1 TO NO-TRANSMITTALS.                            WCOMP071
+00296 *YBK DISPLAY REPORT-RECORD.                                          CL**9
+00297                                                                   WCOMP071
+00298 * WRITE REC TO REPORT FILE                                        WCOMP071
+00299      WRITE REPORT-RECORD INVALID KEY                              WCOMP071
+00300          DISPLAY 'FILE FILLED FOR REPORT-FILE (RPTFILE)'          WCOMP071
+00301          MOVE 1           TO FILE-REL-POS                         WCOMP071
+00302          MOVE 24          TO STATUS-CODE                          WCOMP071
+00303          MOVE QSAM-ERROR  TO LINKAGE-RETURN-CODE                  WCOMP071
+00304          GO TO 1000-EXIT-PROGRAM.                                 WCOMP071
+00305      SET TRN UP BY 1.                                             WCOMP071
+00306      GO TO GENERATE-TOTAL-RECDS.                                  WCOMP071
+00307                                                                   WCOMP071
+00308  1000-EXIT-PROGRAM.                                               WCOMP071
+00309                                                                   WCOMP071
+00310      IF PRNT610-OPEN                                              WCOMP071
+00311          CLOSE PRNT-FILE                                          WCOMP071
+00312          MOVE 'CL' TO PRNT610-SWITCH.                             WCOMP071
+00313                                                                   WCOMP071
+00314      IF RPTFILE-OPEN                                              WCOMP071
+00315          CLOSE REPORT-FILE                                        WCOMP071
+00316          MOVE 'CL' TO RPTFILE-SWITCH.                             WCOMP071
+00317                                                                   WCOMP071
+00318 *DH +                                                             WCOMP071
+00319      IF BUREAU-FILE-OPEN                                          WCOMP071
+00320          CLOSE BUREAU-FILE                                        WCOMP071
+00321          MOVE 'CL' TO BUREAU-FILE-SW.                             WCOMP071
+00322 *DH -                                                             WCOMP071
+00323                                                                   WCOMP071
+00324      GOBACK.                                                      WCOMP071

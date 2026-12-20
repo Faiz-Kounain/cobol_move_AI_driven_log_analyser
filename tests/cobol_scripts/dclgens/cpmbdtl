@@ -1,0 +1,123 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_BILLDETL)                                     *        
+      *        LIBRARY(TC1.DB2.SRCLIB.D(CPMBDTL))                      *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_BILLDETL TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             BILL_PLAN                      CHAR(1) NOT NULL,                   
+             BILL_ACCT_NO                   CHAR(10) NOT NULL,                  
+             PHONE                          CHAR(16) NOT NULL,                  
+             PAY_PLAN                       CHAR(1) NOT NULL,                   
+             PAYOR_CODE                     CHAR(2) NOT NULL,                   
+             PAYOR_STATE                    CHAR(2) NOT NULL,                   
+             PAYOR_ZIP                      CHAR(10) NOT NULL,                  
+             FINANCE_STATE                  CHAR(2) NOT NULL,                   
+             FINANCE_ZIP                    CHAR(10) NOT NULL,                  
+             FINANCE_ACCT_NO                CHAR(10) NOT NULL,                  
+             PREPAID_OVRD                   CHAR(1) NOT NULL,                   
+             BILL_CONTACT_NAME              VARCHAR(25) NOT NULL,               
+             PAYOR_NAME                     VARCHAR(30) NOT NULL,               
+             PAYOR_ADDRESS1                 VARCHAR(30) NOT NULL,               
+             PAYOR_ADDRESS2                 VARCHAR(30) NOT NULL,               
+             PAYOR_CITY                     VARCHAR(28) NOT NULL,               
+             FINANCE_CO_NAME                VARCHAR(35) NOT NULL,               
+             FINANCE_ADDRESS1               VARCHAR(35) NOT NULL,               
+             FINANCE_ADDRESS2               VARCHAR(35) NOT NULL,               
+             FINANCE_CITY                   VARCHAR(28) NOT NULL,               
+             PAY_COLLECT_AMT                DECIMAL(10, 2) NOT NULL,            
+             PAY_MODE_CODE                  CHAR(1) NOT NULL,                   
+             PAY_TRANSMIT_CODE              CHAR(1) NOT NULL,                   
+             PG_CO_ID                       CHAR(4) NOT NULL,                   
+             PG_SELF_RPT_CO_ID              CHAR(4) NOT NULL,                   
+             PG_IF_APPL_NM                  VARCHAR(30) NOT NULL,               
+             PG_AUD_CO_ID                   CHAR(4) NOT NULL,                   
+             PG_AUD_IF_APPL_NM              VARCHAR(30) NOT NULL                
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_BILLDETL                       *        
+      ******************************************************************        
+       01  DCLCPM-BILLDETL.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 BILL-PLAN            PIC X(1).                                    
+           10 BILL-ACCT-NO         PIC X(10).                                   
+           10 PHONE                PIC X(16).                                   
+           10 PAY-PLAN             PIC X(1).                                    
+           10 PAYOR-CODE           PIC X(2).                                    
+           10 PAYOR-STATE          PIC X(2).                                    
+           10 PAYOR-ZIP            PIC X(10).                                   
+           10 FINANCE-STATE        PIC X(2).                                    
+           10 FINANCE-ZIP          PIC X(10).                                   
+           10 FINANCE-ACCT-NO      PIC X(10).                                   
+           10 PREPAID-OVRD         PIC X(1).                                    
+           10 BILL-CONTACT-NAME.                                                
+              49 BILL-CONTACT-NAME-LEN                                          
+                 PIC S9(4) USAGE COMP.                                          
+              49 BILL-CONTACT-NAME-TEXT                                         
+                 PIC X(25).                                                     
+           10 PAYOR-NAME.                                                       
+              49 PAYOR-NAME-LEN    PIC S9(4) USAGE COMP.                        
+              49 PAYOR-NAME-TEXT   PIC X(30).                                   
+           10 PAYOR-ADDRESS1.                                                   
+              49 PAYOR-ADDRESS1-LEN                                             
+                 PIC S9(4) USAGE COMP.                                          
+              49 PAYOR-ADDRESS1-TEXT                                            
+                 PIC X(30).                                                     
+           10 PAYOR-ADDRESS2.                                                   
+              49 PAYOR-ADDRESS2-LEN                                             
+                 PIC S9(4) USAGE COMP.                                          
+              49 PAYOR-ADDRESS2-TEXT                                            
+                 PIC X(30).                                                     
+           10 PAYOR-CITY.                                                       
+              49 PAYOR-CITY-LEN    PIC S9(4) USAGE COMP.                        
+              49 PAYOR-CITY-TEXT   PIC X(28).                                   
+           10 FINANCE-CO-NAME.                                                  
+              49 FINANCE-CO-NAME-LEN                                            
+                 PIC S9(4) USAGE COMP.                                          
+              49 FINANCE-CO-NAME-TEXT                                           
+                 PIC X(35).                                                     
+           10 FINANCE-ADDRESS1.                                                 
+              49 FINANCE-ADDRESS1-LEN                                           
+                 PIC S9(4) USAGE COMP.                                          
+              49 FINANCE-ADDRESS1-TEXT                                          
+                 PIC X(35).                                                     
+           10 FINANCE-ADDRESS2.                                                 
+              49 FINANCE-ADDRESS2-LEN                                           
+                 PIC S9(4) USAGE COMP.                                          
+              49 FINANCE-ADDRESS2-TEXT                                          
+                 PIC X(35).                                                     
+           10 FINANCE-CITY.                                                     
+              49 FINANCE-CITY-LEN                                               
+                 PIC S9(4) USAGE COMP.                                          
+              49 FINANCE-CITY-TEXT                                              
+                 PIC X(28).                                                     
+           10 PAY-COLLECT-AMT      PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 PAY-MODE-CODE        PIC X(1).                                    
+           10 PAY-TRANSMIT-CODE    PIC X(1).                                    
+           10 PG-CO-ID             PIC X(4).                                    
+           10 PG-SELF-RPT-CO-ID    PIC X(4).                                    
+           10 PG-IF-APPL-NM.                                                    
+              49 PG-IF-APPL-NM-LEN                                              
+                 PIC S9(4) USAGE COMP.                                          
+              49 PG-IF-APPL-NM-TEXT                                             
+                 PIC X(30).                                                     
+           10 PG-AUD-CO-ID         PIC X(4).                                    
+           10 PG-AUD-IF-APPL-NM.                                                
+              49 PG-AUD-IF-APPL-NM-LEN                                          
+                 PIC S9(4) USAGE COMP.                                          
+              49 PG-AUD-IF-APPL-NM-TEXT                                         
+                 PIC X(30).                                                     
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 33      *        
+      ******************************************************************        

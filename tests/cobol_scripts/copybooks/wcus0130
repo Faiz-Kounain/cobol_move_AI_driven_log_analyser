@@ -1,0 +1,4 @@
+000010 01  POLICY-STATE-TABLE.                                                  
+000020     02  STATE-TBL OCCURS 54 INDEXED BY STATE-SUB.                        
+000030         03  STATE-TYPE-TRANSMITTAL                   PIC XX.             
+000040         03  STATE-CORR                               PIC X.              

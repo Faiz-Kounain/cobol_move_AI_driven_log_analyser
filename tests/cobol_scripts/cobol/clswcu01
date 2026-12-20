@@ -1,0 +1,2319 @@
+ IDENTIFICATION DIVISION.                                         
+ PROGRAM-ID.     CLSWCU01.                                        
+ AUTHOR.         Y KANEPS.                                        
+ DATE-WRITTEN.   MARCH, 2001.                                     
+ DATE-COMPILED.                                                   
+                                                                  
+******************************************************************
+* ************************************************************** *
+* *                                                            * *
+* *                 C  L  S  W  C  U  0  1                     * *
+* *                                                            * *
+* *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *
+* *                                                            * *
+* *     CONTROL MODULE :  WCOMP UNIT STAT PICKOFF CYCLE        * *
+* *                                                            * *
+* *       <> INITIALIZE  EXTERNALS                             * *
+* *       <> BUILD EXTERNAL LINK DATA AREA, COMMON TO ALL RECS * *
+* *       <> CALL APPROP. PROGRAM BASED ON RECORD NUMBERS      * *
+* *                                                            * *
+* *           CALLS : CLSWCU10, 20, 30, 40, 50, 90, 99         * *
+* *                                              DB2 :  Y      * *
+* *                                                    NCAL    * *
+* ************************************************************** *
+******************************************************************
+                                                                  
+******************************************************************
+*  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *
+******************************************************************
+*  03/01     24924 YK  NEW PROGRAM                               *
+*  09/01     24924 YK  ADD FLAT CANCELLATION REPORTS             *
+*  11/01     24924 YK  ADD MULTI-STATE LOGIC                     *
+*  09/02     26529 YK  ALLOW POL W/ DIFF EFF DATES IN SAME MONTH *
+*  11/02     26529 YK  REM TRANS_EFF_DATE FROM POL-CSR 'ORDER BY'*
+*  03/03     24898 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *
+*  08/04     26149 YK  INCREASE OCCURS OF TRANSACTION TABLE      *
+*  02/05     27700 TJ  RTS 584740 NY TO NCCI IF INTERSTATE       *
+******************************************************************
+* DATE    RTS     VER   BY   DESCRIPTION                          
+*          #       #                                              
+* 03/06  689310   12    TJ   SEND UNIT - FLAT CANCEL NOT EFF DATE 
+* 03/06  689310   13    TJ   ADD LIMITS FOR CLASS 6199            
+* 06/07  873610   14    TJ   ADD TRANSACTION CODE ADWV            
+* 11/07  900860   15    TJ   ADD TRANSACTION CODE CARS LOGIC      
+*                                      REINSTATEMENT              
+* 06/10  1158330  16    DP   DONOT GENERATE EXPOSUREUNITS FOR C/F 
+* 01/11  1202460  17    DP   16 MONTHS PRE-EDIT PROCESS           
+* 08/11  1274720  22    DP   ADDING AUDIT ARBITRY INDICATOR FOR WI
+* 11/11  1202460  23    DP   16 MONTHS PRE-EDIT PROCESS           
+* 03/12  1233300  27    RT   CANCEL REASON CODE 13                
+* 04/12  1313810  28    RT   CLASS CODE SHOWING NO EXPOSURE ON UNI
+* 11/12  1367370  30    RT   BALNCNG FOR INCENTIVE DIVDS FOR SOX  
+* 02/14  1367370  REBASELINED TO CHANGE MAN                       
+*2022/01 2266820  NO CODE CHANGES.PROMOTING THIS MODULE TO       *
+*                 RECOMPILE MODULE AND RELINK                    *
+*2025/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *
+*                 RECOMPILE MODULE AND RELINK                    *
+****************************************************************  
+                                                                  
+                                                                  
+                                                                  
+ ENVIRONMENT DIVISION.                                            
+ CONFIGURATION SECTION.                                           
+                                                                  
+*SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           
+ SOURCE-COMPUTER.     IBM-370-3081.                               
+ OBJECT-COMPUTER.     IBM-370-3081.                               
+                                                                  
+***----------------------------------------------------------***  
+                                                                  
+ INPUT-OUTPUT SECTION.                                            
+ FILE-CONTROL.                                                    
+                                                                  
+*RTS-1367370-BEG                                                  
+     SELECT  INCENT-DIVD-REPORT   ASSIGN TO  INCDRPT              
+             FILE STATUS    IS  INCDVD-STATUS.                    
+*RTS-1367370-END                                                  
+***==========================================================***  
+***  SELECT  STATEMENT FOR   WC-PREMIUM-FILE                 ***  
+***==========================================================***  
+                                                                  
+ COPY  CWCUSSEL.                                                  
+                                                                  
+***-----------------------------------------------------------*** 
+                                                                  
+ DATA DIVISION.                                                   
+ FILE SECTION.                                                    
+                                                                  
+*RTS-1367370-BEG                                                  
+**************************                                        
+*  INCENTIVE DIVIDEND  REPORT  *                                  
+**************************                                        
+                                                                  
+ FD  INCENT-DIVD-REPORT                                           
+     LABEL RECORDS ARE OMITTED                                    
+     RECORD CONTAINS 132 CHARACTERS.                              
+                                                                  
+ 01  INCENTIVE-DIVD-REC.                                          
+     05  FILLER                       PIC X(132).                 
+*RTS-1367370-END                                                  
+***==========================================================***  
+***  FD  STATEMENT     FOR   WC-PREMIUM-FILE                 ***  
+*              - OUTPUT - 350 BYTES                               
+***==========================================================***  
+                                                                  
+ COPY  CWCUSFD.                                                   
+                                                                  
+                                                                  
+******************************************************************
+*****    W O R K I N G     S T O R A G E    S E C T I O N    *****
+******************************************************************
+                                                                  
+ WORKING-STORAGE SECTION.                                         
+                                                                  
+ 01  WORKING-STORAGE-LABEL          PIC  X(36) VALUE              
+     'CLSWCU01 WORKING STORAGE STARTS HERE'.                      
+                                                                  
+ 01  WS-MODULE-NAME                 PIC  X(08) VALUE 'CLSWCU01'.  
+                                                                  
+***-----------------  EXTERNAL  FIELDS  ---------------------***  
+ 01  EXTERNAL-LIMITS          IS  EXTERNAL.                       
+     05  EXT-EACH-ACCIDENT-LMT       PIC S9(08) COMP-3.           
+     05  EXT-DISEASE-POLICY-LMT      PIC S9(08) COMP-3.           
+     05  EXT-DISEASE-EA-EMP-LMT      PIC S9(08) COMP-3.           
+                                                                  
+ 01  EXTERNAL-CODES           IS  EXTERNAL.                       
+     05  EX-ERROR-CODE             PIC  X(01).                    
+         88  NO-ERRORS                   VALUE 'N'.               
+         88  FATAL-ERROR                 VALUE 'Y'.               
+                                                                  
+ 01  EXT-TRANS-TYPE           IS  EXTERNAL.                       
+     05  EXT-TRANS-TYPE-CODE       PIC  X(04).                    
+                                                                  
+*** TRJ  RTS 584740 -- USED IN CLSWCU01, CLSWCU10                 
+ 01  EXT-INTERSTATE-FLDS      IS  EXTERNAL.                       
+     05  EXT-INTERSTATE-IND        PIC  X(01).                    
+***                                                               
+*RTS-1274720-B      -- USED IN CLSWCU01, CLSWCU10                 
+ 01  EXT-ARBITRY-IND          IS  EXTERNAL.                       
+     05  EXT-AUDIT-ARBITRY-IND     PIC  X(01).                    
+*RTS-1274720-E                                                    
+                                                                  
+***-----------------  COPY  STATEMENTS  ---------------------***  
+                                                                  
+     COPY  CWCUSDAT.                                              
+                                                                  
+     COPY  CWCUSTBL.                                              
+                                                                  
+     COPY  CWCUSTOT.                                              
+                                                                  
+     COPY  CWCUSCNT.                                              
+                                                                  
+     COPY  CWCUSERR.                                              
+                                                                  
+*RTS-1274720-B                                                    
+     COPY  WCUS0010.                                              
+*RTS-1274720-E                                                    
+                                                                  
+     COPY  WCUS0090.                                              
+                                                                  
+*RTS-1367370-BEG                                                  
+ 01  INCDVD-STATUS                      PIC  X(02).               
+ 01  INCDVD-STATUS-R         REDEFINES  INCDVD-STATUS             
+                                      PIC 9(02).                  
+                                                                  
+ 01  MISC-FIELDS.                                                 
+     05  NO-OF-LINES                  PIC  9(02) VALUE ZERO.      
+                                                                  
+ 01  WORK-FIELDS.                                                 
+     05  WORK-FILLER-1                PIC X(136) VALUE SPACES.    
+     05  INCDIVD-RPT                  PIC  X(19) VALUE            
+                   'REPORT=            '.                         
+                                                                  
+******************************************************************
+*         R  E  P  O  R  T             L  I  N  E  S             *
+******************************************************************
+                                                                  
+ 01  HEADINGS.                                                    
+     05  HEADING-1.                                               
+         10  FILLER                   PIC X(01)  VALUE SPACE.     
+         10  FILLER                   PIC X(17)  VALUE            
+                   'RUN DATE.........'.                           
+         10  HDG-RUN-DATE             PIC X(10)  VALUE SPACES.    
+         10  FILLER                   PIC X(23)  VALUE SPACES.    
+         10  HDG-COMPANY-NAME         PIC X(45)  VALUE            
+             'SELECTIVE INSURANCE GROUP, INC.              '.     
+         10  FILLER                   PIC X(17)  VALUE SPACES.    
+         10  HDG-REPORT               PIC X(19)  VALUE SPACES.    
+                                                                  
+     05  HEADING-2.                                               
+         10  FILLER                   PIC X(01)  VALUE SPACE.     
+         10  FILLER                   PIC X(17)  VALUE            
+                   'VALUATION DATE...'.                           
+         10  HDG-VAL-DATE             PIC X(07)  VALUE SPACES.    
+         10  FILLER                   PIC X(88)  VALUE SPACES.    
+         10  FILLER                   PIC X(11)  VALUE SPACES.    
+                                                                  
+                                                                  
+     05  HEADING-3.                                               
+         10  FILLER                   PIC X(30)  VALUE SPACES.    
+         10  FILLER VALUE 'W O R K E R S   C O M P E N S A T I O' 
+                              PIC X(37).                          
+         10  FILLER VALUE ' N   U N I T   S T A T   R E P O R T'  
+                              PIC X(36).                          
+         10  FILLER                   PIC X(29)    VALUE SPACES.  
+                                                                  
+     05  HEADING-4.                                               
+         10  FILLER               PIC X(43)    VALUE SPACES.      
+         10  FILLER VALUE 'I N C E N T I V E   D I V D     '      
+                                  PIC X(32).                      
+         10  FILLER VALUE 'P O L I C I E S'                       
+                                  PIC X(15).                      
+         10  FILLER               PIC X(42)    VALUE SPACES.      
+                                                                  
+     05  HEADING-5.                                               
+         10  FILLER           PIC X(03)  VALUE SPACES.            
+         10  FILLER           PIC X(06)  VALUE 'POLICY'.          
+         10  FILLER           PIC X(05)  VALUE SPACES.            
+         10  FILLER           PIC X(05)  VALUE 'TERM'.            
+         10  FILLER           PIC X(02)  VALUE SPACES.            
+         10  FILLER           PIC X(05)  VALUE 'STATE'.           
+         10  FILLER           PIC X(05)  VALUE SPACES.            
+         10  FILLER           PIC X(15)  VALUE 'PRODUCER CODE'.   
+         10  FILLER           PIC X(04)  VALUE SPACES.            
+         10  FILLER           PIC X(08)  VALUE 'EFF DATE'.        
+         10  FILLER           PIC X(05)  VALUE SPACES.            
+         10  FILLER           PIC X(15)  VALUE 'DIVD PLAN CODE'.  
+         10  FILLER           PIC X(03)  VALUE SPACES.            
+                                                                  
+     05  HEADING-6.                                               
+         10  FILLER           PIC X(133) VALUE SPACES.            
+                                                                  
+     05  HEADING-7.                                               
+         10  FILLER           PIC X(105) VALUE ALL '-'.           
+                                                                  
+ 01  DETAIL-LINE.                                                 
+     05  INC-DIVD-DETAIL.                                         
+         10  FILLER            PIC X(01)  VALUE SPACES.           
+         10  INCD-POL-NUM      PIC X(10)  VALUE SPACES.           
+         10  FILLER            PIC X(03)  VALUE SPACES.           
+         10  INCD-TERM         PIC X(04)  VALUE SPACES.           
+         10  FILLER            PIC X(05)  VALUE SPACES.           
+         10  INCD-STATE        PIC X(02)  VALUE SPACES.           
+         10  FILLER            PIC X(08)  VALUE SPACES.           
+         10  INCD-PROD-CODE    PIC X(10)  VALUE SPACES.           
+         10  FILLER            PIC X(06)  VALUE SPACES.           
+         10  INCD-POL-EFF-DATE PIC X(10)  VALUE SPACES.           
+         10  FILLER            PIC X(10)  VALUE SPACES.           
+         10  INCD-DIVD-CODE    PIC X(05)  VALUE SPACES.           
+     05  INC-DIVD-COUNT-DETAIL.                                   
+         10  DETAIL-DESC              PIC X(33)  VALUE SPACES.    
+         10  FILLER                   PIC X(32)  VALUE            
+                   '..........................'.                  
+         10  DETAIL-COUNT             PIC ZZ,ZZZ.                 
+         10  FILLER                   PIC X(15)  VALUE SPACES.    
+                                                                  
+***-----------------------------------------------------------*** 
+                                                                  
+*RTS-1367370-END                                                  
+                                                                  
+***------------------    WORK  AREA   -----------------------***  
+                                                                  
+ 01  PREM-FILE-STATUS                 PIC  X(02).                 
+ 01  PREM-FILE-STATUS-R      REDEFINES  PREM-FILE-STATUS          
+                                      PIC 9(02).                  
+ 01  WS-SWITCHES.                                                 
+     05  END-CURSOR-SW                PIC  X(01)  VALUE 'N'.      
+         88  END-CURSOR                           VALUE 'Y'.      
+*RTS-1202460-BEG                                                  
+     05  END-CURSOR1-SW               PIC  X(01)  VALUE 'N'.      
+         88  END-CURSOR1                          VALUE 'Y'.      
+*RTS-1202460-END                                                  
+*RTS-1367370-BEG                                                  
+     05  END-CURSOR2-SW               PIC  X(01)  VALUE 'N'.      
+         88  END-CURSOR2                          VALUE 'Y'.      
+     05  FIRST-POL-SW                 PIC  X(01).                 
+         88  FIRST-POL                            VALUE 'Y'.      
+         88  NOT-FIRST-POL                        VALUE 'N'.      
+*RTS-1367370-END                                                  
+     05  END-ST-CURSOR-SW             PIC  X(01)  VALUE 'N'.      
+         88  END-ST-CURSOR                        VALUE 'Y'.      
+     05  WS-FIRST-FETCH-SW            PIC  X(01)  VALUE 'Y'.      
+         88  FIRST-FETCH                          VALUE 'Y'.      
+     05  WS-FIRST-DATE-SW             PIC  X(01)  VALUE 'Y'.      
+         88  FIRST-DATE                           VALUE 'Y'.      
+                                                                  
+ 01  SUBS-N-CTRS.                                                 
+     05  WS-SUB                       PIC S9(04)  COMP-4.         
+     05  TX-SUB                       PIC S9(04)  COMP-4.         
+                                                                  
+ 01  WS-RETURN-CODE                   PIC S9(04)  VALUE +3001.    
+                                                                  
+ 01  WORK-FILLER                      PIC X(136) VALUE SPACES.    
+                                                                  
+ 01  COMPARE-POL-NUM                  PIC X(10).                  
+ 01  COMPARE-EFF-DATE                 PIC X(10).                  
+                                                                  
+*** TRJ  RTS 584740                                               
+ 01  WS-HOLD-COUNTERS.                                            
+     10  WS-INTERSTATE-CNT        PIC S9(04) VALUE ZERO COMP-4.   
+***                                                               
+                                                                  
+ 01  HOLD-FIELDS.                                                 
+     10  HOLD-POL-NUM                 PIC X(10).                  
+     10  HOLD-POL-TERM                PIC S9(04) COMP.            
+     10  HOLD-TRANS-EFF-DATE          PIC X(10).                  
+     10  HOLD-TRANS-SER-NUM           PIC S9(04) COMP.            
+     10  HOLD-CNTL-STATE-CODE         PIC X(02).                  
+     10  HOLD-NUM-CNTL-STATE          PIC X(02).                  
+     10  HOLD-COV-STATE-CODE          PIC X(02).                  
+     10  HOLD-NUM-COV-STATE           PIC X(02).                  
+     10  HOLD-EXP-INSURANCE-DATE      PIC X(10).                  
+     10  HOLD-COMPANY-CODE            PIC X(02).                  
+     10  HOLD-MULT-STATE-IND          PIC X(01).                  
+     10  HOLD-TERM-ID                 PIC X(03).                  
+     10  HOLD-PRODUCER-CODE           PIC X(12).                  
+     10  HOLD-BRANCH-OFF              PIC X(12).                  
+     10  HOLD-EFF-INSURANCE-DATE      PIC X(10).                  
+     10  HOLD-POL-TYPE                PIC X(01).                  
+     10  HOLD-EACH-ACCIDENT-LMT       PIC S9(08) COMP-3 VALUE +0. 
+     10  HOLD-DISEASE-POLICY-LMT      PIC S9(08) COMP-3 VALUE +0. 
+     10  HOLD-DISEASE-EA-EMP-LMT      PIC S9(08) COMP-3 VALUE +0. 
+     10  HOLD-RETROSPEC-RATE-IND      PIC X(01).                  
+     10  HOLD-CANC-HOW-CODE           PIC X(01).                  
+     10  HOLD-CANC-REASON-CODE        PIC X(01).                  
+     10  HOLD-BILL-PLAN               PIC X(01).                  
+     10  HOLD-CANC-EFF-DATE           PIC X(08).                  
+     10  HOLD-POL-EFF-DATE            PIC X(08).                  
+     10  HOLD-POL-EXP-DATE            PIC X(08).                  
+     10  HOLD-TRANS-TYPE              PIC X(04).                  
+     05  HOLD-LINE-CTRL               PIC S9(04) VALUE +0 COMP.   
+     05  HOLD-LINE-COUNTER            PIC S9(04) VALUE +0 COMP.   
+     05  HOLD-PAGE-COUNT              PIC  9(03) VALUE ZEROES.    
+                                                                  
+ 01  WS-WORK-FIELDS.                                              
+     05  WS-PICKOFF-TO-DATE           PIC  X(10).                 
+     05  WS-EFF-INSURANCE-DATE.                                   
+         10  WS-EFF-INSURANCE-YEAR    PIC  X(04).                 
+         10  FILLER                   PIC  X(01).                 
+         10  WS-EFF-INSURANCE-MONTH   PIC  X(02).                 
+         10  FILLER                   PIC  X(01).                 
+         10  WS-EFF-INSURANCE-DAY     PIC  X(02).                 
+     05  WS-EXP-INSURANCE-DATE.                                   
+         10  WS-EXP-INSURANCE-YEAR    PIC  X(04).                 
+         10  FILLER                   PIC  X(01).                 
+         10  WS-EXP-INSURANCE-MONTH   PIC  X(02).                 
+         10  FILLER                   PIC  X(01).                 
+         10  WS-EXP-INSURANCE-DAY     PIC  X(02).                 
+     05  WS-POLICY-EFF-YYMM.                                      
+         10  WS-POLICY-EFF-YY         PIC  X(04).                 
+         10  WS-POLICY-EFF-MM         PIC  X(02).                 
+     05  WS-POL-EFFECTIVE-DATE.                                   
+         10  WS-POL-EFF-CCYY          PIC  9(04).                 
+         10  WS-POL-EFF-MM            PIC  9(02).                 
+         10  WS-POL-EFF-DD            PIC  9(02).                 
+     05  WS-POL-EXPIRATION-DATE.                                  
+         10  WS-POL-EXP-CCYY          PIC  9(04).                 
+         10  WS-POL-EXP-MM            PIC  9(02).                 
+         10  WS-POL-EXP-DD            PIC  9(02).                 
+     05  WS-CANC-DATE.                                            
+         10  WS-CANC-DATE-CC          PIC  9(02).                 
+         10  WS-CANC-DATE-YY          PIC  9(02).                 
+         10  WS-CANC-DATE-MM          PIC  9(02).                 
+         10  WS-CANC-DATE-DD          PIC  9(02).                 
+     05  WS-CANC-REASON-CODE.                                     
+         10  WS-CANC-REAS-POS1        PIC  X(01).                 
+         10  WS-CANC-REAS-POS2        PIC  X(01).                 
+     05  WS-CANC-HOW-CODE             PIC  X(01).                 
+     05  WS-BILL-PLAN                 PIC  X(01).                 
+*RTS-1202460-B                                                    
+     05  WS-T-P-INDICATOR             PIC  X(01).                 
+*RTS-1202460-E                                                    
+*RTS-1367370-BEG                                                  
+     05  WS-REPORTING-MONTH      PIC  X(02).                      
+     05  WS-REPORTING-YEAR       PIC  X(04).                      
+     05  WS-DIVIDEND-PLAN-CODE   PIC  X(02).                      
+     05  WS-INC-DIVD-POLCOUNT    PIC  9(05) VALUE ZERO.           
+*RTS-1367370-END                                                  
+                                                                  
+***----------------  TRANSACTION TABLE  ---------------------***  
+                                                                  
+ 01  WS-TRANSACTION-TABLE.                                        
+*    05  WS-TRANS-INFO         OCCURS 20  TIMES.                  
+*RTS-2266820-BEG                                                  
+**   05  WS-TRANS-INFO         OCCURS 500 TIMES.                  
+     05  WS-TRANS-INFO         OCCURS 1500 TIMES.                 
+*RTS-2266820-END                                                  
+         10  WS-POLICY-NUMBER             PIC X(10).              
+         10  WS-POLICY-TERM               PIC S9(04) COMP.        
+         10  WS-TRANS-SER-NUM             PIC S9(04) COMP.        
+         10  WS-TRANS-TYPE-CODE           PIC X(04).              
+         10  WS-COV-STATE-CODE            PIC X(02).              
+                                                                  
+***-----------------  INCLUDE  STATEMENTS  ------------------***  
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CWCUSPOL                                   
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMPLCR                                    
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMTRSM                                    
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMWCOMP                                   
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMWST                                     
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMCANC                                    
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CPMBDTL                                    
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  CCWSTATE                                   
+     END-EXEC.                                                    
+                                                                  
+     EXEC  SQL                                                    
+              INCLUDE  SQLCA                                      
+     END-EXEC.                                                    
+                                                                  
+***-----------------  POLICY  CURSOR  -----------------***        
+                                                                  
+     EXEC  SQL                                                    
+        DECLARE  POL-CSR  CURSOR FOR                              
+          SELECT  DISTINCT                                        
+                PC.POL_NUM,                                       
+                PC.POL_TERM,                                      
+                TS.TRANS_EFF_DATE,                                
+                TS.TRANS_SER_NUM,                                 
+                TS.TRANS_TYPE_CODE,                               
+*RTS-1274720-B                                                    
+                TS.AUDIT_ARBITRY_IND,                             
+*RTS-1274720-E                                                    
+                PC.CNTL_STATE_CODE,                               
+                PC.EXP_INSURANCE_DATE,                            
+                PC.COMPANY_CODE,                                  
+                PC.MULT_STATE_IND,                                
+                PC.TERM_ID,                                       
+                PC.PRODUCER_CODE,                                 
+                PC.BRANCH_OFF,                                    
+                PC.EFF_INSURANCE_DATE,                            
+                TS.UNITSTAT_IND,                                  
+                WC.POL_TYPE,                                      
+                WC.EACH_ACCIDENT_LMT,                             
+                WC.DISEASE_POLICY_LMT,                            
+                WC.DISEASE_EA_EMP_LMT                             
+                                                                  
+          FROM   CPM_POLCORE1   PC,                               
+                 CPM_TRANSUMM   TS,                               
+                 CPM_WCOMP      WC                                
+                                                                  
+         WHERE  PC.POL_NUM                   =  TS.POL_NUM        
+           AND  PC.POL_TERM                  =  TS.POL_TERM       
+           AND  PC.POL_NUM                   =  WC.POL_NUM        
+           AND  PC.POL_TERM                  =  WC.POL_TERM       
+           AND  PC.EFF_INSURANCE_DATE       < :WS-PICKOFF-TO-DATE 
+           AND  TS.UNITSTAT_IND             ^=  'Y'               
+           AND  PC.OFF_TRANS_SER_NUM  IS  NULL                    
+           AND  WC.OFF_TRANS_SER_NUM  IS  NULL                    
+           AND  PC.POL_NUM NOT IN                                 
+             (SELECT CI.POL_NUM                                   
+              FROM  CPM_CANCINFO   CI                             
+              WHERE PC.POL_NUM      =  CI.POL_NUM                 
+              AND   PC.POL_TERM     =  CI.POL_TERM                
+              AND   CI.OFF_TRANS_SER_NUM IS NULL                  
+              AND   CI.CANC_REINST_IND = 'C'                      
+              AND   CI.CANC_HOW_CODE   = '3'                      
+*RTS-1158330-B                                                    
+*             AND  (PC.EFF_INSURANCE_DATE = CI.CANC_EFF_DATE OR   
+*                   (PC.EFF_INSURANCE_DATE ^= CI.CANC_EFF_DATE AND
+*                    PC.EFF_INSURANCE_DATE < '2004-09-01')))      
+              AND ((PC.CNTL_STATE_CODE = 'WI' AND                 
+                  ((PC.EFF_INSURANCE_DATE = CI.CANC_EFF_DATE) OR  
+                  ((PC.EFF_INSURANCE_DATE ^= CI.CANC_EFF_DATE) AND
+                   (PC.EFF_INSURANCE_DATE < '2004-09-01'))))      
+                OR  (PC.CNTL_STATE_CODE ^= 'WI' AND               
+                  ((PC.EFF_INSURANCE_DATE = CI.TRANS_EFF_DATE) OR 
+                 ((PC.EFF_INSURANCE_DATE ^= CI.TRANS_EFF_DATE) AND
+                    (PC.EFF_INSURANCE_DATE < '2004-09-01'))))))   
+*RTS-1158330-E                                                    
+                                                                  
+         ORDER BY  1, 2, 4                                        
+     END-EXEC.                                                    
+                                                                  
+*RTS-1202460-BEG                                                  
+     EXEC  SQL                                                    
+        DECLARE  POL-CSR1  CURSOR FOR                             
+          SELECT  DISTINCT                                        
+                PC.POL_NUM,                                       
+                PC.POL_TERM,                                      
+                TS.TRANS_EFF_DATE,                                
+                TS.TRANS_SER_NUM,                                 
+                TS.TRANS_TYPE_CODE,                               
+                TS.AUDIT_ARBITRY_IND,                             
+                PC.CNTL_STATE_CODE,                               
+                PC.EXP_INSURANCE_DATE,                            
+                PC.COMPANY_CODE,                                  
+                PC.MULT_STATE_IND,                                
+                PC.TERM_ID,                                       
+                PC.PRODUCER_CODE,                                 
+                PC.BRANCH_OFF,                                    
+                PC.EFF_INSURANCE_DATE,                            
+                TS.UNITSTAT_IND,                                  
+                WC.POL_TYPE,                                      
+                WC.EACH_ACCIDENT_LMT,                             
+                WC.DISEASE_POLICY_LMT,                            
+                WC.DISEASE_EA_EMP_LMT                             
+                                                                  
+          FROM   CPM_POLCORE1   PC,                               
+                 CPM_TRANSUMM   TS,                               
+                 CPM_WCOMP      WC                                
+                                                                  
+         WHERE  PC.POL_NUM                   =  TS.POL_NUM        
+           AND  PC.POL_TERM                  =  TS.POL_TERM       
+           AND  PC.POL_NUM                   =  WC.POL_NUM        
+           AND  PC.POL_TERM                  =  WC.POL_TERM       
+           AND  PC.EFF_INSURANCE_DATE       < :WS-PICKOFF-TO-DATE 
+           AND  TS.UNITSTAT_IND             ^=  'Y'               
+           AND  TS.UNITSTAT_IND             ^=  'T'               
+           AND  PC.OFF_TRANS_SER_NUM  IS  NULL                    
+           AND  WC.OFF_TRANS_SER_NUM  IS  NULL                    
+           AND  PC.POL_NUM NOT IN                                 
+             (SELECT CI.POL_NUM                                   
+              FROM  CPM_CANCINFO   CI                             
+              WHERE PC.POL_NUM      =  CI.POL_NUM                 
+              AND   PC.POL_TERM     =  CI.POL_TERM                
+              AND   CI.OFF_TRANS_SER_NUM IS NULL                  
+              AND   CI.CANC_REINST_IND = 'C'                      
+              AND   CI.CANC_HOW_CODE   = '3'                      
+              AND ((PC.CNTL_STATE_CODE = 'WI' AND                 
+                  ((PC.EFF_INSURANCE_DATE = CI.CANC_EFF_DATE) OR  
+                  ((PC.EFF_INSURANCE_DATE ^= CI.CANC_EFF_DATE) AND
+                   (PC.EFF_INSURANCE_DATE < '2004-09-01'))))      
+                OR  (PC.CNTL_STATE_CODE ^= 'WI' AND               
+                  ((PC.EFF_INSURANCE_DATE = CI.TRANS_EFF_DATE) OR 
+                 ((PC.EFF_INSURANCE_DATE ^= CI.TRANS_EFF_DATE) AND
+                    (PC.EFF_INSURANCE_DATE < '2004-09-01'))))))   
+         ORDER BY  1, 2, 4                                        
+     END-EXEC.                                                    
+*RTS-1202460-END                                                  
+*RTS-1367370-BEG                                                  
+***------------  INCENTIVE DIVIDEND POL CURSOR  -------***        
+     EXEC  SQL                                                    
+      DECLARE    POL-CSR2  CURSOR FOR                             
+        SELECT DISTINCT                                           
+                       PC.POL_NUM,                                
+                       PC.POL_TERM,                               
+                       PC.CNTL_STATE_CODE,                        
+                       PC.PRODUCER_CODE,                          
+                       PC.EFF_INSURANCE_DATE,                     
+                       WCS.DIVIDEND_PLAN_CODE                     
+                                                                  
+         FROM  CPM_POLCORE1 PC,                                   
+               CPM_TRANSUMM TS,                                   
+               CPM_WCOMP WC,                                      
+               CPM_WCOMP_STATE WCS                                
+                                                                  
+       WHERE PC.POL_NUM                 =  TS.POL_NUM             
+         AND PC.POL_TERM                =  TS.POL_TERM            
+         AND PC.POL_NUM                 =  WC.POL_NUM             
+         AND PC.POL_TERM                =  WC.POL_TERM            
+         AND PC.POL_NUM                 =  WCS.POL_NUM            
+         AND PC.POL_TERM                =  WCS.POL_TERM           
+         AND PC.EFF_INSURANCE_DATE     < :WS-PICKOFF-TO-DATE      
+         AND PC.EFF_INSURANCE_DATE     > '2008-12-31'             
+         AND (NOT WCS.DIVIDEND_PLAN_CODE    IN                    
+                                    ('  ', '00', ' G',            
+                                     ' T', ' C', ' H',            
+                                     ' L', ' U', ' Y',            
+                                     'AC'))                       
+         AND TS.UNITSTAT_IND           ^=  'Y'                    
+         AND PC.OFF_TRANS_SER_NUM IS NULL                         
+         AND WC.OFF_TRANS_SER_NUM IS NULL                         
+         AND WCS.OFF_TRANS_SER_NUM IS NULL                        
+         AND PC.POL_NUM NOT IN                                    
+           (SELECT CI.POL_NUM                                     
+              FROM CPM_CANCINFO CI                                
+             WHERE PC.POL_NUM =    CI.POL_NUM                     
+               AND PC.POL_TERM    =  CI.POL_TERM                  
+               AND CI.OFF_TRANS_SER_NUM IS NULL                   
+               AND CI.CANC_REINST_IND = 'C'                       
+               AND CI.CANC_HOW_CODE = '3'                         
+               AND ((PC.CNTL_STATE_CODE = 'WI' AND                
+                 ((PC.EFF_INSURANCE_DATE = CI.CANC_EFF_DATE) OR   
+                 ((PC.EFF_INSURANCE_DATE ^= CI.CANC_EFF_DATE) AND 
+                  (PC.EFF_INSURANCE_DATE < '2004-09-01'))))       
+               OR (PC.CNTL_STATE_CODE ^= 'WI' AND                 
+                 ((PC.EFF_INSURANCE_DATE = CI.TRANS_EFF_DATE) OR  
+                ((PC.EFF_INSURANCE_DATE ^= CI.TRANS_EFF_DATE) AND 
+                   (PC.EFF_INSURANCE_DATE < '2004-09-01'))))))    
+         AND PC.POL_NUM IN                                        
+           (SELECT TS2.POL_NUM                                    
+              FROM CPM_TRANSUMM TS2                               
+             WHERE PC.POL_NUM   =  TS2.POL_NUM                    
+               AND PC.POL_TERM  =  TS2.POL_TERM                   
+               AND TS2.UNITSTAT_IND  ^=  'Y'                      
+     AND ((((SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),1,4)<             
+                                       :WS-REPORTING-YEAR) OR     
+          (SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),1,4) =              
+                                       :WS-REPORTING-YEAR AND     
+            SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),6,2) <             
+                                    :WS-REPORTING-MONTH)) AND     
+                     TS2.TRANS_TYPE_CODE IN ('ADFN', 'ADRV',      
+                                             'ADWV', 'ADRP',      
+                                             'ADCA')) OR          
+          (SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),1,4)=               
+                                     :WS-REPORTING-YEAR AND       
+            SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),6,2) =             
+                                 :WS-REPORTING-MONTH   AND        
+                     TS2.TRANS_TYPE_CODE IN ('ADFN', 'ADRV',      
+                                             'ADWV', 'ADRP',      
+                                             'ADCA', 'NBIS',      
+                                             'RCIS', 'PCNM',      
+                                             'REIS', 'ADVD',      
+                                             'CACA'))))           
+                                                                  
+       ORDER BY                                                   
+              PC.POL_NUM,                                         
+              PC.POL_TERM,                                        
+              PC.CNTL_STATE_CODE                                  
+     END-EXEC.                                                    
+*RTS-1367370-END                                                  
+***-----------------  WCOMP STATE CURSOR  -------------***        
+                                                                  
+     EXEC  SQL                                                    
+        DECLARE  ST-CSR  CURSOR FOR                               
+          SELECT  DISTINCT                                        
+                WS.POL_NUM,                                       
+                WS.POL_TERM,                                      
+                WS.COV_STATE_CODE                                 
+                                                                  
+          FROM   CPM_WCOMP_STATE  WS                              
+                                                                  
+         WHERE  WS.POL_NUM                 =  :EXT-POL-NUM        
+           AND  WS.POL_TERM                =  :EXT-POL-TERM       
+           AND (WS.TRANS_SER_NUM           =  :EXT-TRANS-SER-NUM  
+            OR  WS.TRANS_SER_NUM           <  :EXT-TRANS-SER-NUM) 
+           AND (WS.OFF_TRANS_SER_NUM       >  :EXT-TRANS-SER-NUM  
+            OR  WS.OFF_TRANS_SER_NUM  IS  NULL)                   
+                                                                  
+         ORDER BY  3                                              
+     END-EXEC.                                                    
+                                                                  
+                                                             EJECT
+******************************************************************
+*****          L I N K A G E    S E C T I O N                *****
+******************************************************************
+                                                                  
+ LINKAGE SECTION.                                                 
+                                                                  
+ 01  PARM-AREA.                                                   
+     02 FILLER                        PIC S9(04)  COMP.           
+     02 LS-REPORTING-DATE.                                        
+         03 LS-REPORTING-YEAR         PIC X(04).                  
+         03 LS-REPORTING-MONTH        PIC X(02).                  
+     02 LS-PARM-TO-DATE.                                          
+         03 LS-PARM-TO-YEAR           PIC X(04).                  
+         03 LS-PARM-TO-FILLER-1       PIC X(01).                  
+         03 LS-PARM-TO-MONTH          PIC X(02).                  
+         03 LS-PARM-TO-FILLER-2       PIC X(01).                  
+         03 LS-PARM-TO-DAY            PIC X(02).                  
+*RTS-1202460-B                                                    
+     02 LS-T-P-INDICATOR              PIC X(01).                  
+*RTS-1202460-E                                                    
+                                                                  
+                                                             EJECT
+******************************************************************
+*            ***************************************             *
+*            * P R O C E D U R E   D I V I S I O N *             *
+*            ***************************************             *
+******************************************************************
+                                                                  
+ PROCEDURE DIVISION    USING    PARM-AREA.                        
+                                                                  
+                                                                  
+******************************************************************
+*                   0 0 0 0 - M A I N L I N E                    *
+*                                                                *
+******************************************************************
+                                                                  
+ 0000-MAINLINE.                                                   
+                                                                  
+**   DISPLAY '    '.                                              
+**   DISPLAY '  *********************************************'.   
+**   DISPLAY '  **      C  L  S  W  C  U  0  1             **'.   
+**   DISPLAY '  **                                         **'.   
+**   DISPLAY '  **   CONTROL MODULE FOR UNIT STAT PICKOFF  **'.   
+**   DISPLAY '  ****-------------------------------------****'.   
+**   DISPLAY '  *********************************************'.   
+**   DISPLAY '    '.                                              
+                                                                  
+     PERFORM  0500-INITIALIZE.                                    
+                                                                  
+     PERFORM  1000-INIT-DATES-FROM-PARM.                          
+                                                                  
+     PERFORM  1500-INITIALIZE-RUN-DATE.                           
+                                                                  
+     IF NO-ERRORS                                                 
+         PERFORM  2000-GET-POLICY-INFO                            
+     END-IF.                                                      
+                                                                  
+     IF NO-ERRORS                                                 
+         PERFORM  9600-CLOSE-PREMIUM-FILE                         
+     END-IF.                                                      
+                                                                  
+     IF NO-ERRORS                                                 
+         PERFORM  9700-PRODUCE-REC-COUNT-REPORT                   
+     END-IF.                                                      
+                                                                  
+     IF NO-ERRORS                                                 
+         PERFORM  9800-PRODUCE-CANCEL-REPORTS                     
+     END-IF.                                                      
+                                                                  
+*RTS-1367370-BEG                                                  
+     IF NO-ERRORS                                                 
+         PERFORM  8800-CLOSE-INCV-DIVD-REPORT                     
+     END-IF.                                                      
+                                                                  
+*RTS-1367370-END                                                  
+     IF FATAL-ERROR                                               
+                                                                  
+         EXEC  SQL                                                
+               ROLLBACK                                           
+         END-EXEC                                                 
+                                                                  
+         MOVE  WS-RETURN-CODE  TO  RETURN-CODE                    
+     END-IF.                                                      
+                                                                  
+ 0000-EXIT.                                                       
+                                                                  
+     STOP RUN.                                                    
+                                                                  
+                                                                  
+******************************************************************
+*                 0 5 0 0 - I N I T I A L I Z E                  *
+*                                                                *
+*   -  INITIALIZE WORKING STORAGE                                *
+*                                                                *
+******************************************************************
+                                                                  
+ 0500-INITIALIZE.                                                 
+                                                                  
+     INITIALIZE   EXT-POL-DATA                                    
+                  EXT-PREM-REC-COUNT                              
+                  EXT-UNIT-STAT-TABLE                             
+                  CONTROL-STRUCTURE                               
+                  WS-WORK-FIELDS                                  
+                  HOLD-FIELDS                                     
+                  COMPARE-POL-NUM                                 
+                  SUBS-N-CTRS                                     
+                  WS-HOLD-COUNTERS                                
+                  WS-SWITCHES.                                    
+                                                                  
+     MOVE 'Y'     TO    WS-FIRST-FETCH-SW.                        
+                                                                  
+     MOVE 'Y'     TO    WS-FIRST-DATE-SW.                         
+                                                                  
+     MOVE 'Y'     TO    FIRST-POL-SW.                             
+                                                                  
+     MOVE 'N'     TO    EX-ERROR-CODE                             
+                        EXT-INTERSTATE-IND.                       
+                                                                  
+     OPEN OUTPUT  WC-PREMIUM-FILE.                                
+     IF  PREM-FILE-STATUS    NOT EQUAL  ZERO                      
+         SET  FATAL-ERROR            TO  TRUE                     
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  PREM-FILE-STATUS      TO  EI-US-FILE-STATUS        
+         MOVE  'WC-PREMIUM-FILE   '  TO  EI-US-SQL-OPERATION      
+         DISPLAY '***********************************'            
+         DISPLAY 'ERROR OPENING WC-PREMIUM-FILE     '             
+         DISPLAY 'FILE STATUS IS ' PREM-FILE-STATUS               
+         DISPLAY '***********************************'            
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+*RTS-1367370-BEG                                                  
+     OPEN OUTPUT  INCENT-DIVD-REPORT.                             
+     IF  INCDVD-STATUS       NOT EQUAL  ZERO                      
+         SET  FATAL-ERROR            TO  TRUE                     
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  INCDVD-STATUS         TO  EI-US-FILE-STATUS        
+         MOVE  'INCENT-DIVD-REPORT'  TO  EI-US-SQL-OPERATION      
+         DISPLAY '***********************************'            
+         DISPLAY 'ERROR OPENING INCENT-DIVD-REPORT  '             
+         DISPLAY 'FILE STATUS IS ' INCDVD-STATUS                  
+         DISPLAY '***********************************'            
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+*RTS-1367370-END                                                  
+                                                                  
+                                                                  
+******************************************************************
+*      1 0 0 0 - I N I T - D A T E S -  F R O M - P A R M        *
+*                                                                *
+*   -  GET REPORTING DATE  FROM  LS-REPORTING-DATE               *
+*                                                                *
+*   -  REPORTING-MONTH   =   LS-REPORTING-MONTH                  *
+*   -  REPORTING-YEAR    =   LS-REPORTING-YEAR                   *
+*   -  REPORTING-DATE    =   MONTH & YEAR = 19 MONTHS PRIOR      *
+*                            TO CURRENT DATE                     *
+*                                                                *
+*   -  GET PICKOFF-TO-DATE  FROM  LS-PARM-TO-DATE                *
+*                                                                *
+*   -  PICKOFF-TO-DATE   =   MONTH & YEAR = 18 MONTHS PRIOR      *
+*                            TO CURRENT DATE, DAY = 01           *
+******************************************************************
+                                                                  
+ 1000-INIT-DATES-FROM-PARM.                                       
+                                                                  
+     MOVE  LS-REPORTING-MONTH   TO        REPORTING-MONTH         
+                                          VALUATION-MONTH.        
+     MOVE  LS-REPORTING-YEAR    TO        REPORTING-YEAR          
+                                          VALUATION-YEAR.         
+     MOVE  '/'                  TO        VALUATION-FILLER.       
+                                                                  
+     MOVE  LS-PARM-TO-YEAR      TO        PICKOFF-TO-YEAR.        
+     MOVE  LS-PARM-TO-MONTH     TO        PICKOFF-TO-MM.          
+     MOVE  LS-PARM-TO-DAY       TO        PICKOFF-TO-DD.          
+     MOVE  '-'                  TO        PICKOFF-TO-FILLER-1     
+                                          PICKOFF-TO-FILLER-2.    
+                                                                  
+     MOVE  PICKOFF-TO-DATE      TO        WS-PICKOFF-TO-DATE.     
+*RTS-1202460-B                                                    
+     MOVE  LS-T-P-INDICATOR     TO        WS-T-P-INDICATOR.       
+*RTS-1202460-E                                                    
+*RTS-1367370-BEG                                                  
+     MOVE  REPORTING-MONTH      TO        WS-REPORTING-MONTH.     
+     MOVE  REPORTING-YEAR       TO        WS-REPORTING-YEAR.      
+*RTS-1367370-END                                                  
+                                                                  
+                                                                  
+******************************************************************
+*          1 5 0 0 - I N I T I A L I Z E - R U N - D A T E       *
+*                                                                *
+*   -  GET CURRENT DATE  FROM  SYSTEM DATE                       *
+*   -  BUILD RUN-DATE  FROM  CURRENT-DATE                        *
+*                                                                *
+******************************************************************
+                                                                  
+ 1500-INITIALIZE-RUN-DATE.                                        
+                                                                  
+     ACCEPT CNTL-CURR-DATE      FROM      DATE.                   
+     MOVE  '20'                 TO        CNTL-CURR-CENT          
+                                          CNTL-RUN-CC.            
+     MOVE  CNTL-CURR-YY         TO        CNTL-RUN-YY.            
+     MOVE  '/'                  TO        CNTL-RUN-FILLER-1.      
+     MOVE  CNTL-CURR-MM         TO        CNTL-RUN-MM.            
+     MOVE  '/'                  TO        CNTL-RUN-FILLER-2.      
+     MOVE  CNTL-CURR-DD         TO        CNTL-RUN-DD.            
+     MOVE  CNTL-RUN-DATE              TO  HDG-RUN-DATE.           
+                                                                  
+     MOVE  VALUATION-DATE             TO  HDG-VAL-DATE.           
+                                                                  
+                                                                  
+******************************************************************
+*            2 0 0 0 - G E T - P O L I C Y - I N F O             *
+*                                                                *
+*   - SELECT NEEDED DATA FROM  POLCORE1, TRANSUMM, WCOMP TABLES  *
+*                        INTO EXTERNAL COPYBOOK >> CWCUSPOL      *
+******************************************************************
+                                                                  
+ 2000-GET-POLICY-INFO.                                            
+                                                                  
+*RTS-1367370-BEG                                                  
+     MOVE  LS-T-P-INDICATOR     TO        WS-T-P-INDICATOR        
+     IF WS-T-P-INDICATOR = 'P' OR 'T'                             
+        MOVE  'N'     TO  END-CURSOR2-SW                          
+        PERFORM  2035-OPEN-POL-CSR2                               
+        IF NO-ERRORS                                              
+           PERFORM  2055-FETCH-POL-CSR2                           
+             UNTIL  END-CURSOR2 OR  FATAL-ERROR                   
+        END-IF                                                    
+        PERFORM  2075-CLOSE-POL-CSR2                              
+     END-IF.                                                      
+                                                                  
+*RTS-1367370-END                                                  
+*RTS-1202460-BEG                                                  
+     MOVE  LS-T-P-INDICATOR     TO        WS-T-P-INDICATOR        
+     IF WS-T-P-INDICATOR = 'P'                                    
+        MOVE  'N'     TO  END-CURSOR-SW                           
+        PERFORM  2020-OPEN-POL-CSR                                
+        IF NO-ERRORS                                              
+           PERFORM  2040-FETCH-POL-CSR                            
+             UNTIL  END-CURSOR  OR  FATAL-ERROR                   
+        END-IF                                                    
+        PERFORM  2060-CLOSE-POL-CSR                               
+     ELSE                                                         
+     IF WS-T-P-INDICATOR = 'T'                                    
+        MOVE  'N'     TO  END-CURSOR1-SW                          
+        PERFORM  2030-OPEN-POL-CSR1                               
+        IF NO-ERRORS                                              
+           PERFORM  2050-FETCH-POL-CSR1                           
+             UNTIL  END-CURSOR1 OR  FATAL-ERROR                   
+        END-IF                                                    
+        PERFORM  2070-CLOSE-POL-CSR1                              
+     END-IF                                                       
+     END-IF.                                                      
+*    MOVE  'N'     TO  END-CURSOR-SW.                             
+*                                                                 
+*    PERFORM  2020-OPEN-POL-CSR.                                  
+*                                                                 
+*    IF NO-ERRORS                                                 
+*       PERFORM  2040-FETCH-POL-CSR                               
+*         UNTIL  END-CURSOR  OR  FATAL-ERROR                      
+*    END-IF.                                                      
+*                                                                 
+*    PERFORM  2060-CLOSE-POL-CSR.                                 
+*RTS-1202460-END                                                  
+                                                                  
+                                                                  
+******************************************************************
+*             2 0 2 0 - O P E N - P O L - C S R                  *
+*                                                                *
+*   - OPEN  POL-CSR                                              *
+*                                                                *
+******************************************************************
+                                                                  
+ 2020-OPEN-POL-CSR.                                               
+                                                                  
+     EXEC  SQL                                                    
+             OPEN  POL-CSR                                        
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1005'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /OPEN'        TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+******************************************************************
+*              2 0 4 0 - F E T C H - P O L - C S R               *
+*                                                                *
+*  -  FETCH WCOMP POLICY DATA INTO EXTERNAL MEMBER > CWCUSPOL    *
+*                                                                *
+******************************************************************
+                                                                  
+ 2040-FETCH-POL-CSR.                                              
+                                                                  
+     INITIALIZE  DCLCPM-POLCORE1.                                 
+                                                                  
+     INITIALIZE  DCLCPM-TRANSUMM.                                 
+                                                                  
+     INITIALIZE  DCLCPM-WCOMP.                                    
+                                                                  
+     EXEC  SQL                                                    
+        FETCH  POL-CSR                                            
+          INTO                                                    
+                :DCLCPM-POLCORE1.POL-NUM,                         
+                :DCLCPM-POLCORE1.POL-TERM,                        
+                :DCLCPM-TRANSUMM.TRANS-EFF-DATE,                  
+                :DCLCPM-TRANSUMM.TRANS-SER-NUM,                   
+                :DCLCPM-TRANSUMM.TRANS-TYPE-CODE,                 
+*RTS-1274720-B                                                    
+                :DCLCPM-TRANSUMM.AUDIT-ARBITRY-IND,               
+*RTS-1274720-E                                                    
+                :DCLCPM-POLCORE1.CNTL-STATE-CODE,                 
+                :DCLCPM-POLCORE1.EXP-INSURANCE-DATE,              
+                :DCLCPM-POLCORE1.COMPANY-CODE,                    
+                :DCLCPM-POLCORE1.MULT-STATE-IND,                  
+                :DCLCPM-POLCORE1.TERM-ID,                         
+                :DCLCPM-POLCORE1.PRODUCER-CODE,                   
+                :DCLCPM-POLCORE1.BRANCH-OFF,                      
+                :DCLCPM-POLCORE1.EFF-INSURANCE-DATE,              
+                :DCLCPM-TRANSUMM.UNITSTAT-IND,                    
+                :DCLCPM-WCOMP.POL-TYPE,                           
+                :DCLCPM-WCOMP.EACH-ACCIDENT-LMT,                  
+                :DCLCPM-WCOMP.DISEASE-POLICY-LMT,                 
+                :DCLCPM-WCOMP.DISEASE-EA-EMP-LMT                  
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           IF FIRST-FETCH                                         
+               MOVE POL-NUM OF DCLCPM-POLCORE1 TO COMPARE-POL-NUM 
+               MOVE 'N'                      TO WS-FIRST-FETCH-SW 
+           END-IF                                                 
+           IF POL-NUM OF DCLCPM-POLCORE1  =  COMPARE-POL-NUM AND  
+              EFF-INSURANCE-DATE OF DCLCPM-POLCORE1 =             
+                                             COMPARE-EFF-DATE     
+               PERFORM  2080-MOVE-DCLGEN-TO-HOLD                  
+               PERFORM  3000-DETERMINE-WHICH-POLICY               
+           ELSE                                                   
+               PERFORM 4000-DETERMINE-WHICH-TRANS                 
+               MOVE POL-NUM OF DCLCPM-POLCORE1 TO COMPARE-POL-NUM 
+               MOVE EFF-INSURANCE-DATE OF DCLCPM-POLCORE1         
+                                              TO COMPARE-EFF-DATE 
+               PERFORM  2080-MOVE-DCLGEN-TO-HOLD                  
+               PERFORM  3000-DETERMINE-WHICH-POLICY               
+           END-IF                                                 
+        WHEN  100                                                 
+           SET  END-CURSOR              TO  TRUE                  
+           PERFORM 4000-DETERMINE-WHICH-TRANS                     
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1001'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /FETCH'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*           2 0 6 0 - C L O S E - P O L - C S R                  *
+*                                                                *
+*  -  CLOSE   POL-CSR                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 2060-CLOSE-POL-CSR.                                              
+                                                                  
+     EXEC  SQL                                                    
+             CLOSE  POL-CSR                                       
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+        WHEN  -501                                                
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           SET  FATAL-ERROR             TO  TRUE                  
+           MOVE  '1006'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /CLOSE'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                            EJECT 
+*RTS-1202460-BEG                                                  
+******************************************************************
+*             2 0 3 0 - O P E N - P O L - C S R 1                *
+*                                                                *
+*   - OPEN  POL-CSR1                                             *
+*                                                                *
+******************************************************************
+                                                                  
+ 2030-OPEN-POL-CSR1.                                              
+                                                                  
+     EXEC  SQL                                                    
+             OPEN  POL-CSR1                                       
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1005'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /OPEN'        TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+******************************************************************
+*              2 0 5 0 - F E T C H - P O L - C S R 1             *
+*                                                                *
+*  -  FETCH WCOMP POLICY DATA INTO EXTERNAL MEMBER > CWCUSPOL    *
+*                                                                *
+******************************************************************
+                                                                  
+ 2050-FETCH-POL-CSR1.                                             
+                                                                  
+     INITIALIZE  DCLCPM-POLCORE1.                                 
+                                                                  
+     INITIALIZE  DCLCPM-TRANSUMM.                                 
+                                                                  
+     INITIALIZE  DCLCPM-WCOMP.                                    
+                                                                  
+     EXEC  SQL                                                    
+        FETCH  POL-CSR1                                           
+          INTO                                                    
+                :DCLCPM-POLCORE1.POL-NUM,                         
+                :DCLCPM-POLCORE1.POL-TERM,                        
+                :DCLCPM-TRANSUMM.TRANS-EFF-DATE,                  
+                :DCLCPM-TRANSUMM.TRANS-SER-NUM,                   
+                :DCLCPM-TRANSUMM.TRANS-TYPE-CODE,                 
+                :DCLCPM-TRANSUMM.AUDIT-ARBITRY-IND,               
+                :DCLCPM-POLCORE1.CNTL-STATE-CODE,                 
+                :DCLCPM-POLCORE1.EXP-INSURANCE-DATE,              
+                :DCLCPM-POLCORE1.COMPANY-CODE,                    
+                :DCLCPM-POLCORE1.MULT-STATE-IND,                  
+                :DCLCPM-POLCORE1.TERM-ID,                         
+                :DCLCPM-POLCORE1.PRODUCER-CODE,                   
+                :DCLCPM-POLCORE1.BRANCH-OFF,                      
+                :DCLCPM-POLCORE1.EFF-INSURANCE-DATE,              
+                :DCLCPM-TRANSUMM.UNITSTAT-IND,                    
+                :DCLCPM-WCOMP.POL-TYPE,                           
+                :DCLCPM-WCOMP.EACH-ACCIDENT-LMT,                  
+                :DCLCPM-WCOMP.DISEASE-POLICY-LMT,                 
+                :DCLCPM-WCOMP.DISEASE-EA-EMP-LMT                  
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           IF FIRST-FETCH                                         
+               MOVE POL-NUM OF DCLCPM-POLCORE1 TO COMPARE-POL-NUM 
+               MOVE 'N'                      TO WS-FIRST-FETCH-SW 
+           END-IF                                                 
+           IF POL-NUM OF DCLCPM-POLCORE1  =  COMPARE-POL-NUM AND  
+              EFF-INSURANCE-DATE OF DCLCPM-POLCORE1 =             
+                                             COMPARE-EFF-DATE     
+               PERFORM  2080-MOVE-DCLGEN-TO-HOLD                  
+               PERFORM  3000-DETERMINE-WHICH-POLICY               
+           ELSE                                                   
+               PERFORM 4000-DETERMINE-WHICH-TRANS                 
+               MOVE POL-NUM OF DCLCPM-POLCORE1 TO COMPARE-POL-NUM 
+               MOVE EFF-INSURANCE-DATE OF DCLCPM-POLCORE1         
+                                              TO COMPARE-EFF-DATE 
+               PERFORM  2080-MOVE-DCLGEN-TO-HOLD                  
+               PERFORM  3000-DETERMINE-WHICH-POLICY               
+           END-IF                                                 
+        WHEN  100                                                 
+           SET  END-CURSOR1             TO  TRUE                  
+           PERFORM 4000-DETERMINE-WHICH-TRANS                     
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1001'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /FETCH'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*           2 0 7 0 - C L O S E - P O L - C S R 1                *
+*                                                                *
+*  -  CLOSE   POL-CSR1                                           *
+*                                                                *
+******************************************************************
+                                                                  
+ 2070-CLOSE-POL-CSR1.                                             
+                                                                  
+     EXEC  SQL                                                    
+             CLOSE  POL-CSR1                                      
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+        WHEN  -501                                                
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           SET  FATAL-ERROR             TO  TRUE                  
+           MOVE  '1006'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /CLOSE'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+*RTS-1202460-END                                                  
+*RTS-1367370-BEG                                                  
+******************************************************************
+*             2 0 3 5 - O P E N - P O L - C S R 2                *
+*                                                                *
+*   - OPEN  POL-CSR2                                             *
+*                                                                *
+******************************************************************
+                                                                  
+ 2035-OPEN-POL-CSR2.                                              
+                                                                  
+     EXEC  SQL                                                    
+             OPEN  POL-CSR2                                       
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1005'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /OPEN'        TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+******************************************************************
+*              2 0 5 5 - F E T C H - P O L - C S R 2             *
+*                                                                *
+*  -  FETCH WCOMP POLICY DATA INTO EXTERNAL MEMBER > CWCUSPOL    *
+*                                                                *
+******************************************************************
+                                                                  
+ 2055-FETCH-POL-CSR2.                                             
+                                                                  
+     INITIALIZE  DCLCPM-POLCORE1.                                 
+                                                                  
+     INITIALIZE  DCLCPM-TRANSUMM.                                 
+                                                                  
+     INITIALIZE  DCLCPM-WCOMP.                                    
+                                                                  
+     INITIALIZE  DCLCPM-WCOMP-STATE.                              
+                                                                  
+     EXEC  SQL                                                    
+        FETCH  POL-CSR2                                           
+          INTO                                                    
+                :DCLCPM-POLCORE1.POL-NUM,                         
+                :DCLCPM-POLCORE1.POL-TERM,                        
+                :DCLCPM-POLCORE1.CNTL-STATE-CODE,                 
+                :DCLCPM-POLCORE1.PRODUCER-CODE,                   
+                :DCLCPM-POLCORE1.EFF-INSURANCE-DATE,              
+                :DCLCPM-WCOMP-STATE.DIVIDEND-PLAN-CODE            
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           PERFORM  2090-MOVE-DCLGEN-TO-HOLD                      
+        WHEN  100                                                 
+           SET  END-CURSOR2             TO  TRUE                  
+            MOVE  HEADING-7             TO  INCENTIVE-DIVD-REC    
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+     MOVE  'TOTAL INCENTIVE DIVD UNIT COUNT:'  TO  DETAIL-DESC    
+     MOVE  WS-INC-DIVD-POLCOUNT           TO  DETAIL-COUNT        
+     MOVE  INC-DIVD-COUNT-DETAIL          TO  INCENTIVE-DIVD-REC  
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+            MOVE  HEADING-7             TO  INCENTIVE-DIVD-REC    
+           MOVE ZEROES TO WS-INC-DIVD-POLCOUNT                    
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*           2 0 7 5 - C L O S E - P O L - C S R 2                *
+*                                                                *
+*  -  CLOSE   POL-CSR2                                           *
+*                                                                *
+******************************************************************
+                                                                  
+ 2075-CLOSE-POL-CSR2.                                             
+                                                                  
+     EXEC  SQL                                                    
+             CLOSE  POL-CSR2                                      
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+        WHEN  -501                                                
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           SET  FATAL-ERROR             TO  TRUE                  
+           MOVE  '1006'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /CLOSE'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+******************************************************************
+*         2 0 9 0 - M O V E - D C L G N - T O - H O L D          *
+*                                                                *
+*   -    FOR INCENTIVE DIVIDEND POLICIES CSR (POL-CSR2)          *
+*                                                                *
+******************************************************************
+                                                                  
+ 2090-MOVE-DCLGEN-TO-HOLD.                                        
+                                                                  
+     MOVE POL-NUM OF DCLCPM-POLCORE1  TO HOLD-POL-NUM.            
+     MOVE POL-TERM OF DCLCPM-POLCORE1 TO HOLD-POL-TERM.           
+     MOVE CNTL-STATE-CODE             TO HOLD-CNTL-STATE-CODE.    
+     MOVE PRODUCER-CODE               TO HOLD-PRODUCER-CODE.      
+     MOVE EFF-INSURANCE-DATE          TO HOLD-EFF-INSURANCE-DATE. 
+     MOVE DIVIDEND-PLAN-CODE          TO WS-DIVIDEND-PLAN-CODE.   
+     PERFORM 2095-WRITE-INCDIVD-REPORT.                           
+     ADD  1 TO WS-INC-DIVD-POLCOUNT.                              
+                                                                  
+******************************************************************
+*      2 0 9 5 - W R I T E - I N C  D I V D  R E P O R T         *
+*                                                                *
+******************************************************************
+                                                                  
+ 2095-WRITE-INCDIVD-REPORT.                                       
+                                                                  
+     IF FIRST-POL                                                 
+        MOVE  +0              TO  HOLD-LINE-COUNTER               
+        MOVE  HEADING-1       TO  INCENTIVE-DIVD-REC              
+        WRITE  INCENTIVE-DIVD-REC                                 
+                                                                  
+        IF  INCDVD-STATUS         NOT EQUAL   ZERO                
+            DISPLAY '====COMING TO 2095 PARA=================='   
+            SET  FATAL-ERROR            TO  TRUE                  
+            INITIALIZE  ERROR-INFORMATION-US-RECORD               
+            DISPLAY '========================================='   
+            DISPLAY '==  ERROR WRITING TO INCENT-DIVD-REPORT=='   
+            DISPLAY '==  REC : '  INCENTIVE-DIVD-REC              
+            DISPLAY '==  FILE STATUS = ' INCDVD-STATUS            
+                                     '                   =='      
+            DISPLAY '========================================='   
+            MOVE  '00'                  TO  EI-US-FILLER          
+            MOVE  INCDVD-STATUS         TO  EI-US-FILE-STATUS     
+            MOVE  'INCENT-DIVD-REPORT'  TO  EI-US-SQL-OPERATION   
+            PERFORM 9900-FILE-ERROR                               
+        ELSE                                                      
+            MOVE  HEADING-2             TO  INCENTIVE-DIVD-REC    
+            MOVE  1                     TO  HOLD-LINE-CTRL        
+            ADD  +1                     TO  HOLD-LINE-COUNTER     
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-6             TO  INCENTIVE-DIVD-REC    
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-3             TO  INCENTIVE-DIVD-REC    
+            MOVE  2                     TO  HOLD-LINE-CTRL        
+            ADD  +2                     TO  HOLD-LINE-COUNTER     
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-6             TO  INCENTIVE-DIVD-REC    
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-4             TO  INCENTIVE-DIVD-REC    
+            MOVE  2                     TO  HOLD-LINE-CTRL        
+            ADD  +2                     TO  HOLD-LINE-COUNTER     
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-7             TO  INCENTIVE-DIVD-REC    
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-5             TO  INCENTIVE-DIVD-REC    
+            MOVE  3                     TO  HOLD-LINE-CTRL        
+            ADD  +3                     TO  HOLD-LINE-COUNTER     
+            MOVE 'N'  TO  FIRST-POL-SW                            
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            MOVE  HEADING-7             TO  INCENTIVE-DIVD-REC    
+            PERFORM  8700-WRITE-REPORT-HEADER                     
+                                                                  
+            PERFORM  8750-WRITE-REPORT-LINES                      
+        END-IF                                                    
+     ELSE                                                         
+         PERFORM  8750-WRITE-REPORT-LINES                         
+     END-IF.                                                      
+                                                                  
+                                                                  
+                                                                  
+                                                                  
+******************************************************************
+*         8 7 0 0 - W R I T E - R E P O R T - H E A D E R        *
+*                                                                *
+******************************************************************
+                                                                  
+ 8700-WRITE-REPORT-HEADER.                                        
+                                                                  
+     WRITE INCENTIVE-DIVD-REC.                                    
+                                                                  
+     IF  INCDVD-STATUS         NOT EQUAL   ZERO                   
+         DISPLAY '===COMING TO 8700 PARA========================' 
+         SET  FATAL-ERROR            TO  TRUE                     
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         DISPLAY '==============================================' 
+         DISPLAY '==  ERROR WRITING TO INCENT-DIVD-REPORT     ==' 
+         DISPLAY '==  REC : '  INCENTIVE-DIVD-REC                 
+         DISPLAY '==  FILE STATUS = ' INCDVD-STATUS               
+                                     '                        ==' 
+         DISPLAY '==============================================' 
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  INCDVD-STATUS         TO  EI-US-FILE-STATUS        
+         MOVE  'INCENT-DIVD-REPORT'  TO  EI-US-SQL-OPERATION      
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+                                                                  
+******************************************************************
+*         8 7 5 0 - W R I T E - R E P O R T - L I N E S          *
+*                                                                *
+******************************************************************
+                                                                  
+ 8750-WRITE-REPORT-LINES.                                         
+                                                                  
+         MOVE  HOLD-POL-NUM             TO  INCD-POL-NUM          
+         MOVE  HOLD-POL-TERM            TO  INCD-TERM             
+         MOVE  HOLD-CNTL-STATE-CODE     TO  INCD-STATE            
+         MOVE  HOLD-PRODUCER-CODE       TO  INCD-PROD-CODE        
+         MOVE  HOLD-EFF-INSURANCE-DATE  TO  INCD-POL-EFF-DATE     
+         MOVE  WS-DIVIDEND-PLAN-CODE    TO  INCD-DIVD-CODE        
+                                                                  
+         MOVE  INC-DIVD-DETAIL          TO  INCENTIVE-DIVD-REC    
+     WRITE INCENTIVE-DIVD-REC.                                    
+                                                                  
+                                                                  
+     IF  INCDVD-STATUS         NOT EQUAL   ZERO                   
+         DISPLAY '===COMING TO 8700 PARA========================' 
+         SET  FATAL-ERROR            TO  TRUE                     
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         DISPLAY '==============================================' 
+         DISPLAY '==  ERROR WRITING TO INCENT-DIVD-REPORT     ==' 
+         DISPLAY '==  REC : '  INCENTIVE-DIVD-REC                 
+         DISPLAY '==  FILE STATUS = ' INCDVD-STATUS               
+                                     '                        ==' 
+         DISPLAY '==============================================' 
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  INCDVD-STATUS         TO  EI-US-FILE-STATUS        
+         MOVE  'INCENT-DIVD-REPORT'  TO  EI-US-SQL-OPERATION      
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+                                                                  
+******************************************************************
+*    8 8 0 0 - C L O S E - I N C V - D I V D - R E P O R T       *
+*                                                                *
+******************************************************************
+                                                                  
+ 8800-CLOSE-INCV-DIVD-REPORT.                                     
+                                                                  
+            PERFORM  8700-WRITE-REPORT-HEADER .                   
+     CLOSE INCENT-DIVD-REPORT.                                    
+                                                                  
+     IF  INCDVD-STATUS    NOT EQUAL  ZERO                         
+         SET  FATAL-ERROR            TO  TRUE                     
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  INCDVD-STATUS         TO  EI-US-FILE-STATUS        
+         MOVE  'INCENT-DIVD-REPORT'  TO  EI-US-SQL-OPERATION      
+         DISPLAY '***********************************'            
+         DISPLAY 'ERROR CLOSING INCENT-DIVD-REPORT   '            
+         DISPLAY 'FILE STATUS IS ' INCDVD-STATUS                  
+         DISPLAY '***********************************'            
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+*RTS-1367370-END                                                  
+                                                                  
+******************************************************************
+*         2 0 8 0 - M O V E - D C L G N - T O - H O L D          *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 2080-MOVE-DCLGEN-TO-HOLD.                                        
+                                                                  
+     MOVE POL-NUM OF DCLCPM-POLCORE1  TO HOLD-POL-NUM.            
+     MOVE POL-TERM OF DCLCPM-POLCORE1 TO HOLD-POL-TERM.           
+     MOVE TRANS-EFF-DATE OF DCLCPM-TRANSUMM                       
+                                      TO HOLD-TRANS-EFF-DATE.     
+     MOVE TRANS-SER-NUM OF DCLCPM-TRANSUMM                        
+                                      TO HOLD-TRANS-SER-NUM.      
+     MOVE COMPANY-CODE OF DCLCPM-POLCORE1                         
+                                      TO HOLD-COMPANY-CODE.       
+     MOVE CNTL-STATE-CODE             TO HOLD-CNTL-STATE-CODE.    
+     MOVE EXP-INSURANCE-DATE          TO HOLD-EXP-INSURANCE-DATE. 
+     MOVE MULT-STATE-IND              TO HOLD-MULT-STATE-IND.     
+     MOVE TERM-ID                     TO HOLD-TERM-ID.            
+     MOVE PRODUCER-CODE               TO HOLD-PRODUCER-CODE.      
+     MOVE BRANCH-OFF                  TO HOLD-BRANCH-OFF.         
+     MOVE EFF-INSURANCE-DATE          TO HOLD-EFF-INSURANCE-DATE. 
+     MOVE POL-TYPE                    TO HOLD-POL-TYPE.           
+                                                                  
+     MOVE EACH-ACCIDENT-LMT           TO HOLD-EACH-ACCIDENT-LMT.  
+     MOVE DISEASE-POLICY-LMT          TO HOLD-DISEASE-POLICY-LMT. 
+     MOVE DISEASE-EA-EMP-LMT          TO HOLD-DISEASE-EA-EMP-LMT. 
+     MOVE TRANS-TYPE-CODE             TO HOLD-TRANS-TYPE.         
+*RTS-1274720-B                                                    
+     MOVE AUDIT-ARBITRY-IND           TO EXT-AUDIT-ARBITRY-IND.   
+*RTS-1274720-E                                                    
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      3 0 0 0 - D E T E R M I N E - W H I C H - P O L I C Y     *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 3000-DETERMINE-WHICH-POLICY.                                     
+                                                                  
+     MOVE HOLD-EFF-INSURANCE-DATE   TO  WS-EFF-INSURANCE-DATE.    
+     MOVE WS-EFF-INSURANCE-YEAR     TO  WS-POLICY-EFF-YY          
+                                        WS-POL-EFF-CCYY.          
+     MOVE WS-EFF-INSURANCE-MONTH    TO  WS-POLICY-EFF-MM          
+                                        WS-POL-EFF-MM.            
+     MOVE WS-EFF-INSURANCE-DAY      TO  WS-POL-EFF-DD.            
+     MOVE WS-POL-EFFECTIVE-DATE     TO  HOLD-POL-EFF-DATE.        
+                                                                  
+     MOVE HOLD-EXP-INSURANCE-DATE   TO  WS-EXP-INSURANCE-DATE.    
+     MOVE WS-EXP-INSURANCE-YEAR     TO  WS-POL-EXP-CCYY.          
+     MOVE WS-EXP-INSURANCE-MONTH    TO  WS-POL-EXP-MM.            
+     MOVE WS-EXP-INSURANCE-DAY      TO  WS-POL-EXP-DD.            
+     MOVE WS-POL-EXPIRATION-DATE    TO  HOLD-POL-EXP-DATE.        
+                                                                  
+     IF  WS-POLICY-EFF-YYMM   =   REPORTING-DATE                  
+         PERFORM 3100-PROCESS-FIRST-REPORTS                       
+     ELSE                                                         
+         PERFORM 3400-PROCESS-REVISED-POLICIES                    
+     END-IF.                                                      
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      3 1 0 0 - P R O C E S S - F I R S T - R E P O R T S       *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 3100-PROCESS-FIRST-REPORTS.                                      
+                                                                  
+     IF  HOLD-POL-NUM       =  COMPARE-POL-NUM                    
+         PERFORM 3200-SELECT-1ST-REPORT-TRANS                     
+     ELSE                                                         
+         IF  TX-SUB  =  0                                         
+             PERFORM 3200-SELECT-1ST-REPORT-TRANS                 
+     END-IF.                                                      
+                                                                  
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      3 2 0 0 - S E L E C T - 1 S T - R E P O R T - T R A N S   *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 3200-SELECT-1ST-REPORT-TRANS.                                    
+                                                                  
+     EVALUATE  TRUE                                               
+        WHEN  HOLD-TRANS-TYPE     = ('ADFN' OR 'ADRV' OR          
+                                     'ADWV' OR                    
+                                     'ADRP' OR 'ADCA' OR          
+                                     'NBIS' OR 'RCIS' OR          
+                                     'PCNM' OR 'REIS' OR          
+                                     'ADVD' OR 'CACA')            
+          ADD +1                   TO TX-SUB                      
+          MOVE HOLD-POL-NUM        TO WS-POLICY-NUMBER   (TX-SUB) 
+          MOVE HOLD-POL-TERM       TO WS-POLICY-TERM     (TX-SUB) 
+          MOVE HOLD-TRANS-SER-NUM  TO WS-TRANS-SER-NUM   (TX-SUB) 
+          MOVE HOLD-TRANS-TYPE     TO WS-TRANS-TYPE-CODE (TX-SUB) 
+       WHEN  OTHER                                                
+          CONTINUE                                                
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*    3 4 0 0 - P R O C E S S - R E V I S E D - P O L I C I E S   *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 3400-PROCESS-REVISED-POLICIES.                                   
+                                                                  
+     IF  HOLD-POL-NUM      =  COMPARE-POL-NUM                     
+         PERFORM 3600-SELECT-REVISED-TRANS                        
+     ELSE                                                         
+         IF  TX-SUB  =  0                                         
+             PERFORM 3600-SELECT-REVISED-TRANS                    
+     END-IF.                                                      
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      3 6 0 0 - S E L E C T - R E V I S E D - T R A N S         *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 3600-SELECT-REVISED-TRANS.                                       
+                                                                  
+     EVALUATE  TRUE                                               
+        WHEN  HOLD-TRANS-TYPE     = ('ADFN' OR 'ADRV' OR          
+                                     'ADWV' OR                    
+                                     'ADRP' OR 'ADCA')            
+          ADD +1                   TO TX-SUB                      
+          MOVE HOLD-POL-NUM        TO WS-POLICY-NUMBER   (TX-SUB) 
+          MOVE HOLD-POL-TERM       TO WS-POLICY-TERM     (TX-SUB) 
+          MOVE HOLD-TRANS-SER-NUM  TO WS-TRANS-SER-NUM   (TX-SUB) 
+          MOVE HOLD-TRANS-TYPE     TO WS-TRANS-TYPE-CODE (TX-SUB) 
+        WHEN  OTHER                                               
+           CONTINUE                                               
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      4 0 0 0 - D E T E R M I N E - W H I C H - T R A N S       *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 4000-DETERMINE-WHICH-TRANS.                                      
+                                                                  
+     IF  TX-SUB  =  0                                             
+         CONTINUE                                                 
+     END-IF                                                       
+     IF  WS-TRANS-TYPE-CODE (TX-SUB)  =   ('ADFN'  OR  'ADRV'  OR 
+                                           'ADWV' OR              
+                                           'ADRP'  OR  'ADCA'  OR 
+                                           'NBIS'  OR  'RCIS'  OR 
+                                           'REIS'  OR  'PCNM'  OR 
+                                           'CACA')                
+         MOVE WS-POLICY-NUMBER   (TX-SUB) TO  EXT-POL-NUM         
+         MOVE WS-POLICY-TERM     (TX-SUB) TO  EXT-POL-TERM        
+         MOVE WS-TRANS-SER-NUM   (TX-SUB) TO  EXT-TRANS-SER-NUM   
+         MOVE WS-TRANS-TYPE-CODE (TX-SUB) TO  EXT-TRANS-TYPE-CODE 
+         MOVE HOLD-CNTL-STATE-CODE        TO  EXT-CNTL-STATE-CODE 
+         MOVE HOLD-EXP-INSURANCE-DATE     TO                      
+                                          EXT-EXP-INSURANCE-DATE  
+         MOVE HOLD-EFF-INSURANCE-DATE     TO                      
+                                          EXT-EFF-INSURANCE-DATE  
+         MOVE HOLD-COMPANY-CODE           TO  EXT-COMPANY-CODE    
+         MOVE HOLD-MULT-STATE-IND         TO  EXT-MULT-STATE-IND  
+         MOVE HOLD-TERM-ID                TO  EXT-TERM-ID         
+         MOVE HOLD-PRODUCER-CODE          TO  EXT-PRODUCER-CODE   
+         MOVE HOLD-BRANCH-OFF             TO  EXT-BRANCH-OFF      
+         MOVE HOLD-POL-TYPE               TO  EXT-POL-TYPE        
+                                                                  
+         MOVE HOLD-EACH-ACCIDENT-LMT      TO                      
+                                          EXT-EACH-ACCIDENT-LMT   
+         MOVE HOLD-DISEASE-POLICY-LMT     TO                      
+                                          EXT-DISEASE-POLICY-LMT  
+         MOVE HOLD-DISEASE-EA-EMP-LMT     TO                      
+                                          EXT-DISEASE-EA-EMP-LMT  
+                                                                  
+         MOVE HOLD-RETROSPEC-RATE-IND     TO                      
+                                          EXT-RETROSPEC-RATE-IND  
+         MOVE HOLD-POL-EFF-DATE           TO  EXT-POL-EFF-DATE    
+         MOVE HOLD-POL-EXP-DATE           TO  EXT-POL-EXP-DATE    
+                                                                  
+         PERFORM  5200-GET-BILLING-INFO                           
+                                                                  
+*        IF  WS-TRANS-TYPE-CODE (TX-SUB)  =   'ADCA'              
+             PERFORM  5400-GET-CANCEL-INFO                        
+*        ELSE                                                     
+*            MOVE SPACES            TO  EXT-CANC-EFF-DATE         
+*                                       EXT-CANC-HOW-CODE         
+*                                       EXT-CANC-REASON-CODE      
+*        END-IF                                                   
+                                                                  
+         PERFORM  6000-GET-STATE-INFO                             
+     ELSE                                                         
+     IF  WS-TRANS-TYPE-CODE (TX-SUB)  =   'ADVD'                  
+         SUBTRACT  +2  FROM  TX-SUB                               
+         IF  WS-TRANS-TYPE-CODE (TX-SUB)  =  'ADVD'               
+             SUBTRACT  +2  FROM  TX-SUB                           
+         END-IF                                                   
+         MOVE WS-POLICY-NUMBER   (TX-SUB) TO  EXT-POL-NUM         
+         MOVE WS-POLICY-TERM     (TX-SUB) TO  EXT-POL-TERM        
+         MOVE WS-TRANS-SER-NUM   (TX-SUB) TO  EXT-TRANS-SER-NUM   
+         MOVE WS-TRANS-TYPE-CODE (TX-SUB) TO  EXT-TRANS-TYPE-CODE 
+         MOVE HOLD-CNTL-STATE-CODE        TO  EXT-CNTL-STATE-CODE 
+         MOVE HOLD-EXP-INSURANCE-DATE     TO                      
+                                          EXT-EXP-INSURANCE-DATE  
+         MOVE HOLD-EFF-INSURANCE-DATE     TO                      
+                                          EXT-EFF-INSURANCE-DATE  
+         MOVE HOLD-COMPANY-CODE           TO  EXT-COMPANY-CODE    
+         MOVE HOLD-MULT-STATE-IND         TO  EXT-MULT-STATE-IND  
+         MOVE HOLD-TERM-ID                TO  EXT-TERM-ID         
+         MOVE HOLD-PRODUCER-CODE          TO  EXT-PRODUCER-CODE   
+         MOVE HOLD-BRANCH-OFF             TO  EXT-BRANCH-OFF      
+         MOVE HOLD-POL-TYPE               TO  EXT-POL-TYPE        
+         MOVE HOLD-EACH-ACCIDENT-LMT      TO                      
+                                          EXT-EACH-ACCIDENT-LMT   
+         MOVE HOLD-DISEASE-POLICY-LMT     TO                      
+                                          EXT-DISEASE-POLICY-LMT  
+         MOVE HOLD-DISEASE-EA-EMP-LMT     TO                      
+                                          EXT-DISEASE-EA-EMP-LMT  
+         MOVE HOLD-RETROSPEC-RATE-IND     TO                      
+                                          EXT-RETROSPEC-RATE-IND  
+         MOVE HOLD-POL-EFF-DATE           TO  EXT-POL-EFF-DATE    
+         MOVE HOLD-POL-EXP-DATE           TO  EXT-POL-EXP-DATE    
+                                                                  
+         PERFORM  5200-GET-BILLING-INFO                           
+                                                                  
+*        IF  WS-TRANS-TYPE-CODE (TX-SUB)  =   'ADCA'              
+             PERFORM  5400-GET-CANCEL-INFO                        
+*        ELSE                                                     
+*            MOVE SPACES            TO  EXT-CANC-EFF-DATE         
+*                                       EXT-CANC-HOW-CODE         
+*                                       EXT-CANC-REASON-CODE      
+*        END-IF                                                   
+                                                                  
+         PERFORM  6000-GET-STATE-INFO                             
+     END-IF                                                       
+     END-IF.                                                      
+                                                                  
+     PERFORM  8500-CLEAR-TRANSACTION-TABLE.                       
+                                                                  
+                                                                  
+                                                            EJECT 
+******************************************************************
+*            5 2 0 0 - G E T - B I L L I N G - I N F O           *
+*                                                                *
+*   - SELECT BILL-PLAN FROM CPM_BILLDETL                         *
+*                                                                *
+******************************************************************
+ 5200-GET-BILLING-INFO.                                           
+                                                                  
+     INITIALIZE  DCLCPM-BILLDETL.                                 
+                                                                  
+     EXEC  SQL                                                    
+         SELECT  DISTINCT                                         
+            BILL_PLAN                                             
+         INTO                                                     
+           :DCLCPM-BILLDETL.BILL-PLAN                             
+         FROM  CPM_BILLDETL                                       
+        WHERE  POL_NUM                     = :EXT-POL-NUM         
+          AND  POL_TERM                    = :EXT-POL-TERM        
+          AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM   
+           OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM)  
+          AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM   
+           OR   OFF_TRANS_SER_NUM  IS  NULL)                      
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE SQLCODE                                             
+        WHEN 0                                                    
+           IF BILL-PLAN = '1'                                     
+               MOVE 'Y'              TO  EXT-BILL-PLAN            
+           ELSE                                                   
+               MOVE 'N'              TO  EXT-BILL-PLAN            
+           END-IF                                                 
+        WHEN 100                                                  
+               MOVE SPACE            TO  EXT-BILL-PLAN            
+        WHEN OTHER                                                
+           SET  FATAL-ERROR          TO TRUE                      
+           INITIALIZE ERROR-INFORMATION-US-RECORD                 
+           MOVE '1009'               TO  EI-US-MSG-CODE           
+           MOVE 'CPM_BILLDETL    '   TO  EI-US-SQL-OPERATION      
+           MOVE EXT-POL-NUM          TO  EI-US-POL-NUM            
+           MOVE EXT-POL-TERM         TO  EI-US-POL-TERM           
+           MOVE EXT-TRANS-SER-NUM    TO  EI-US-TRANS-SER-NUM      
+           PERFORM 9999-DB2-ERROR                                 
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*            5 4 0 0 - G E T - C A N C E L - I N F O             *
+*                                                                *
+*   - SELECT CANCELATION INFORMATION FROM CPM_CANCINFO           *
+*                                                                *
+*                                                                *
+******************************************************************
+ 5400-GET-CANCEL-INFO.                                            
+                                                                  
+     INITIALIZE  DCLCPM-CANCINFO.                                 
+                                                                  
+     EXEC  SQL                                                    
+         SELECT  DISTINCT                                         
+            CANC_REASON_CODE,                                     
+            CANC_HOW_CODE,                                        
+            CANC_EFF_DATE                                         
+         INTO                                                     
+           :DCLCPM-CANCINFO.CANC-REASON-CODE,                     
+           :DCLCPM-CANCINFO.CANC-HOW-CODE,                        
+           :DCLCPM-CANCINFO.CANC-EFF-DATE                         
+         FROM  CPM_CANCINFO                                       
+        WHERE  POL_NUM                     = :EXT-POL-NUM         
+          AND  POL_TERM                    = :EXT-POL-TERM        
+          AND   CANC_REINST_IND            = 'C'                  
+          AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM   
+           OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM)  
+          AND   OFF_TRANS_SER_NUM IS NULL                         
+*         AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM   
+*          OR   OFF_TRANS_SER_NUM  IS  NULL)                      
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE SQLCODE                                             
+        WHEN 0                                                    
+           MOVE CANC-EFF-DATE (1:2)    TO  WS-CANC-DATE-CC        
+           MOVE CANC-EFF-DATE (3:2)    TO  WS-CANC-DATE-YY        
+           MOVE CANC-EFF-DATE (6:2)    TO  WS-CANC-DATE-MM        
+           MOVE CANC-EFF-DATE (9:2)    TO  WS-CANC-DATE-DD        
+           MOVE WS-CANC-DATE           TO  EXT-CANC-EFF-DATE      
+           MOVE CANC-HOW-CODE          TO  EXT-CANC-HOW-CODE      
+           MOVE CANC-REASON-CODE       TO  WS-CANC-REASON-CODE    
+                                                                  
+           EVALUATE TRUE                                          
+              WHEN WS-CANC-REASON-CODE = '10'                     
+                  MOVE 'A'              TO  EXT-CANC-REASON-CODE  
+              WHEN WS-CANC-REASON-CODE = '11'                     
+                  MOVE 'B'              TO  EXT-CANC-REASON-CODE  
+              WHEN WS-CANC-REASON-CODE = '12'                     
+                  MOVE 'C'              TO  EXT-CANC-REASON-CODE  
+*RTS-1233300-B                                                    
+              WHEN WS-CANC-REASON-CODE = '13'                     
+                  MOVE 'D'              TO  EXT-CANC-REASON-CODE  
+*RTS-1233300-E                                                    
+              WHEN OTHER                                          
+                 MOVE WS-CANC-REAS-POS2 TO  EXT-CANC-REASON-CODE  
+           END-EVALUATE                                           
+                                                                  
+           IF EXT-TRANS-TYPE-CODE  = ('NBIS'  OR  'RCIS'  OR      
+                                      'REIS'  OR  'PCNM'  OR      
+                                      'ADFN'  OR  'ADRV'  OR      
+                                      'ADWV'  OR  'ADRP')         
+*                                     'ADRP'  OR  'CACA')         
+               IF EXT-EFF-INSURANCE-DATE  =  HOLD-TRANS-EFF-DATE  
+                 MOVE  SPACES           TO   EXT-CANC-EFF-DATE    
+                                             EXT-CANC-HOW-CODE    
+                                             EXT-CANC-REASON-CODE 
+               END-IF                                             
+           END-IF                                                 
+                                                                  
+        WHEN 100                                                  
+                MOVE SPACES            TO  EXT-CANC-EFF-DATE      
+                                           EXT-CANC-HOW-CODE      
+                                           EXT-CANC-REASON-CODE   
+        WHEN OTHER                                                
+           SET  FATAL-ERROR          TO TRUE                      
+           INITIALIZE ERROR-INFORMATION-US-RECORD                 
+           MOVE '1009'               TO  EI-US-MSG-CODE           
+           MOVE 'CPM_CANCINFO    '   TO  EI-US-SQL-OPERATION      
+           MOVE EXT-POL-NUM          TO  EI-US-POL-NUM            
+           MOVE EXT-POL-TERM         TO  EI-US-POL-TERM           
+           MOVE EXT-TRANS-SER-NUM    TO  EI-US-TRANS-SER-NUM      
+           PERFORM 9999-DB2-ERROR                                 
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      6 0 0 0 - G E T - S T A T E - I N F O                     *
+*                                                                *
+*   - SELECT NEEDED DATA FROM  WCOMP_STATE TABLE                 *
+*                        INTO EXTERNAL COPYBOOK >> CWCUSPOL      *
+******************************************************************
+                                                                  
+ 6000-GET-STATE-INFO.                                             
+                                                                  
+     MOVE  'N'     TO  END-ST-CURSOR-SW.                          
+                                                                  
+     PERFORM  6020-OPEN-ST-CSR.                                   
+                                                                  
+     IF NO-ERRORS                                                 
+        PERFORM  6040-FETCH-ST-CSR                                
+          UNTIL  END-ST-CURSOR  OR  FATAL-ERROR                   
+     END-IF.                                                      
+                                                                  
+     PERFORM  6060-CLOSE-ST-CSR.                                  
+                                                                  
+                                                                  
+******************************************************************
+*             6 0 2 0 - O P E N - S T - C S R                    *
+*                                                                *
+*   - OPEN  ST-CSR                                               *
+*                                                                *
+******************************************************************
+                                                                  
+ 6020-OPEN-ST-CSR.                                                
+                                                                  
+     EXEC  SQL                                                    
+             OPEN  ST-CSR                                         
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1005'                 TO  EI-US-MSG-CODE        
+           MOVE  'ST-CSR /OPEN'         TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+******************************************************************
+*              6 0 4 0 - F E T C H - S T - C S R                 *
+*                                                                *
+*  -  FETCH WCOMP STATE DATA INTO EXTERNAL MEMBER > CWCUSPOL     *
+*                                                                *
+******************************************************************
+                                                                  
+ 6040-FETCH-ST-CSR.                                               
+                                                                  
+     INITIALIZE  DCLCPM-WCOMP-STATE.                              
+                                                                  
+     EXEC  SQL                                                    
+        FETCH  ST-CSR                                             
+          INTO                                                    
+                :DCLCPM-WCOMP-STATE.POL-NUM,                      
+                :DCLCPM-WCOMP-STATE.POL-TERM,                     
+                :DCLCPM-WCOMP-STATE.COV-STATE-CODE                
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           PERFORM  6080-MOVE-DCLGEN-TO-HOLD                      
+           PERFORM  6070-INTERSTATE-SELECT                        
+           PERFORM  7000-CALL-BUILD-PROGRAMS                      
+        WHEN  100                                                 
+           SET  END-ST-CURSOR           TO  TRUE                  
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR             TO  TRUE                  
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           MOVE  '1001'                 TO  EI-US-MSG-CODE        
+           MOVE  'POL-CSR /FETCH'       TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*           6 0 6 0 - C L O S E - S T - C S R                    *
+*                                                                *
+*  -  CLOSE   ST-CSR                                             *
+*                                                                *
+******************************************************************
+                                                                  
+ 6060-CLOSE-ST-CSR.                                               
+                                                                  
+     EXEC  SQL                                                    
+             CLOSE  ST-CSR                                        
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+        WHEN  -501                                                
+           CONTINUE                                               
+        WHEN  OTHER                                               
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           SET  FATAL-ERROR             TO  TRUE                  
+           MOVE  '1006'                 TO  EI-US-MSG-CODE        
+           MOVE  'ST-CSR /CLOSE'        TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+******************************************************************
+*           6 0 7 0 - I N T E R S T A T E - S E L                *
+*                                                                *
+*  -  SELECT COUNT FOR INTERSTATE REPORTING                      *
+*                                                                *
+******************************************************************
+                                                                  
+ 6070-INTERSTATE-SELECT.                                          
+                                                                  
+     INITIALIZE  WS-INTERSTATE-CNT.                               
+                                                                  
+     EXEC  SQL                                                    
+         SELECT   COUNT (*)                                       
+           INTO  :WS-INTERSTATE-CNT                               
+           FROM   CPM_WCOMP_STATE                                 
+                                                                  
+          WHERE  POL_NUM            = :EXT-POL-NUM                
+            AND  POL_TERM           = :EXT-POL-TERM               
+            AND  NOT COV_STATE_CODE IN ('DE', 'PA', 'NJ', 'NY',   
+                                        'MA', 'MI', 'MN', 'CA')   
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+        WHEN  100                                                 
+           IF  WS-INTERSTATE-CNT  GREATER THAN ZERO               
+               MOVE  'Y'                TO  EXT-INTERSTATE-IND    
+           ELSE                                                   
+               MOVE  'N'                TO  EXT-INTERSTATE-IND    
+           END-IF                                                 
+        WHEN  OTHER                                               
+           INITIALIZE  ERROR-INFORMATION-US-RECORD                
+           SET  FATAL-ERROR             TO  TRUE                  
+           MOVE  '1007'                 TO  EI-US-MSG-CODE        
+           MOVE  'INSERSTATE CNT SELCT' TO  EI-US-SQL-OPERATION   
+           PERFORM  9999-DB2-ERROR                                
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+                                                            EJECT 
+******************************************************************
+*         6 0 8 0 - M O V E - D C L G N - T O - H O L D          *
+*                                                                *
+*   -                                                            *
+*                                                                *
+******************************************************************
+                                                                  
+ 6080-MOVE-DCLGEN-TO-HOLD.                                        
+                                                                  
+     MOVE COV-STATE-CODE              TO  HOLD-COV-STATE-CODE.    
+                                                                  
+     PERFORM  9000-CONVERT-STATE.                                 
+                                                                  
+     MOVE COV-STATE-CODE              TO  EXT-COV-STATE-CODE.     
+     MOVE HOLD-NUM-COV-STATE          TO  EXT-NUM-COV-STATE.      
+                                                                  
+                                                            EJECT 
+******************************************************************
+*      7 0 0 0 - C A L L - B U I L D - P R O G R A M S           *
+*                                                                *
+*   -  CALL  PROGRAMS  FOR  CREATING  PREMIUM  RECORDS           *
+*                                                                *
+******************************************************************
+                                                                  
+ 7000-CALL-BUILD-PROGRAMS.                                        
+                                                                  
+***  ==================>> GET / BUILD DATE RECORD                 
+     IF  NO-ERRORS                                                
+         IF FIRST-DATE                                            
+             PERFORM  7200-BUILD-DATE-RECORD                      
+             MOVE  'N'  TO  WS-FIRST-DATE-SW                      
+         END-IF                                                   
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K10-RECORD                  
+     IF  NO-ERRORS                                                
+         CALL 'CLSWCU10'                                          
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K20-RECORD                  
+     IF  NO-ERRORS                                                
+         CALL 'CLSWCU20'                                          
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K40-RECORD                  
+     IF  NO-ERRORS                                                
+         CALL 'CLSWCU30'                                          
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K60-RECORD                  
+     IF  NO-ERRORS                                                
+         CALL 'CLSWCU40'                                          
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K70-RECORD                  
+     IF  NO-ERRORS                                                
+         CALL 'CLSWCU50'                                          
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> GET / BUILD K90-RECORD                  
+     IF  NO-ERRORS                                                
+         PERFORM  7500-BUILD-TOTAL-RECORD                         
+     END-IF.                                                      
+                                                                  
+                                                                  
+***  ==================>> WRITE PREMIUM RECORDS                   
+     IF  NO-ERRORS                                                
+        PERFORM 8000-WRITE-PREMIUM-RECORDS                        
+            VARYING  WS-SUB  FROM  +1  BY  +1                     
+               UNTIL WS-SUB  GREATER  EXT-USTAT-SUB               
+     END-IF.                                                      
+                                                                  
+     INITIALIZE EXT-UNIT-STAT-TABLE.                              
+                                                                  
+                                                                  
+***  ==================>> UPDATE UNITSTAT_IND ON TRANSUMM TABLE   
+     IF  NO-ERRORS                                                
+         PERFORM  9500-UPDATE-TRANSUMM                            
+     END-IF.                                                      
+                                                                  
+                                                            EJECT 
+******************************************************************
+*    7 2 0 0 - B U I L D - D A T E - R E C O R D                 *
+*                                                                *
+*   - BUILD DATE RECORD  -  FIRST RECORD ON PREMIUM FILE AFTER   *
+*     BOTH CLAS AND WCOMP FILES ARE SORTED AND MERGED IN JOB     *
+*     PWCPM081                                                   *
+*                                                                *
+******************************************************************
+                                                                  
+ 7200-BUILD-DATE-RECORD.                                          
+                                                                  
+     MOVE  SPACES                  TO  K10-RECORD.                
+                                                                  
+     MOVE  LOW-VALUES              TO  K10-POLICY-NO.             
+     MOVE  REPORTING-DATE          TO  K10-EFF-DATE-CENTURY.      
+                                                                  
+     ADD  +1              TO  EXT-USTAT-SUB.                      
+     MOVE K10-RECORD      TO  EXT-USTAT-RECORD (EXT-USTAT-SUB).   
+                                                                  
+                                                                  
+                                                            EJECT 
+******************************************************************
+*    7 5 0 0 - B U I L D - T O T A L - R E C O R D               *
+*                                                                *
+*   - BUILD K90-RECORD                                           *
+*                                                                *
+*                                                                *
+******************************************************************
+                                                                  
+ 7500-BUILD-TOTAL-RECORD.                                         
+                                                                  
+     MOVE  SPACES                  TO  K90-RECORD.                
+                                                                  
+     MOVE '90'                     TO  K90-CARD-KIND.             
+     MOVE '10'                     TO  K90-REPORT-NO.             
+     MOVE EXT-POL-NUM              TO  K90-POLICY-NO.             
+     MOVE EXT-NUM-COV-STATE        TO  K90-STATE.                 
+                                                                  
+     MOVE EXT-POL-EFF-DATE         TO  K90-EFF-DATE-CENTURY.      
+                                                                  
+     MOVE EXT-POL-EXP-DATE         TO  K90-FROM-DATE-CENTURY      
+                                       K90-TO-DATE-CENTURY.       
+                                                                  
+     MOVE EXT-PAYROLL-TOTAL        TO  K90-PAYROLL-TOTAL-N.       
+     MOVE EXT-EXPOSURE-OT-PAYROLL  TO  K90-EXPOSURE-OT-PAYROLL-N. 
+     MOVE EXT-MANUAL-PREM-TOTAL    TO  K90-MANUAL-PREM-TOTAL-N.   
+     MOVE EXT-STANDARD-PREM-TOTAL  TO  K90-STANDARD-PREM-TOTAL-N. 
+     MOVE EXT-PREM-DISC            TO  K90-PREM-DISC-N.           
+                                                                  
+     ADD  +1              TO  EXT-USTAT-SUB.                      
+     MOVE K90-RECORD      TO  EXT-USTAT-RECORD (EXT-USTAT-SUB).   
+                                                                  
+                                                                  
+                                                            EJECT 
+******************************************************************
+*    8 0 0 0 - W R I T E -  P R E M I U M - R E C O R D S        *
+*                                                                *
+*   - WRITE PREMIUM RECORDS  FROM  EXTERNAL RECORDS              *
+*                                                                *
+*                                                                *
+******************************************************************
+                                                                  
+ 8000-WRITE-PREMIUM-RECORDS.                                      
+                                                                  
+     WRITE WC-PREMIUM-REC FROM EXT-USTAT-RECORD (WS-SUB).         
+                                                                  
+     IF  PREM-FILE-STATUS     NOT EQUAL   ZERO                    
+         SET  FATAL-ERROR            TO TRUE                      
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         DISPLAY '==============================================' 
+         DISPLAY '==  ERROR WRITING TO WC-PREMIUM-FILE        ==' 
+         DISPLAY '==  REC : '  WC-PREMIUM-REC                     
+         DISPLAY '==  FILE STATUS = ' PREM-FILE-STATUS            
+                                     '                        ==' 
+         DISPLAY '==============================================' 
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  PREM-FILE-STATUS      TO  EI-US-FILE-STATUS        
+         MOVE  'WC-PREMIUM-FILE   '  TO  EI-US-SQL-OPERATION      
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+                                                                  
+     ADD   +1    TO    EXT-PREMIUM-REC-CNT.                       
+                                                                  
+                                                            EJECT 
+******************************************************************
+*    8 5 0 0 - C L E A R - T R A N S A C T I O N - T A B L E     *
+*                                                                *
+*   -  CLEAR WS-TRANSACTION-TABLE IN WORKING STORAGE             *
+*                                                                *
+******************************************************************
+                                                                  
+ 8500-CLEAR-TRANSACTION-TABLE.                                    
+                                                                  
+     INITIALIZE TX-SUB.                                           
+                                                                  
+*    PERFORM  20  TIMES                                           
+     PERFORM  500  TIMES                                          
+         MOVE  SPACES  TO  WS-TRANS-INFO (TX-SUB)                 
+         ADD   +1      TO  TX-SUB                                 
+     END-PERFORM.                                                 
+                                                                  
+     INITIALIZE TX-SUB.                                           
+                                                                  
+                                                            EJECT 
+******************************************************************
+*              9 0 0 0 - C O N V E R T - S T A T E               *
+*                                                                *
+*   -  CONVERT THE STATE FROM  ALPHABETIC (NJ) TO NUMERIC (29)   *
+*                                                                *
+******************************************************************
+                                                                  
+ 9000-CONVERT-STATE.                                              
+                                                                  
+     EXEC SQL                                                     
+          SELECT  DISTINCT                                        
+                    STATE,                                        
+                    ISO_STATE_CODE                                
+            INTO    :DCLCCW-STATE.STATE,                          
+                    :DCLCCW-STATE.ISO-STATE-CODE                  
+            FROM   CCW_STATE                                      
+           WHERE   STATE = :HOLD-COV-STATE-CODE                   
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE  SQLCODE                                            
+        WHEN  0                                                   
+           MOVE  ISO-STATE-CODE      TO  HOLD-NUM-COV-STATE       
+        WHEN  OTHER                                               
+           SET  FATAL-ERROR            TO TRUE                    
+           INITIALIZE ERROR-INFORMATION-US-RECORD                 
+           MOVE '1009'                 TO  EI-US-MSG-CODE         
+           MOVE 'CCW_STATE/ POL ST'    TO  EI-US-SQL-OPERATION    
+           MOVE EXT-POL-NUM            TO  EI-US-POL-NUM          
+           MOVE EXT-POL-TERM           TO  EI-US-POL-TERM         
+           MOVE EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM    
+           PERFORM 9999-DB2-ERROR                                 
+     END-EVALUATE.                                                
+                                                                  
+                                                            EJECT 
+***************************************************************** 
+*  9 5 0 0 - U P D A T E - T R A N S U M M                      * 
+*                                                               * 
+*    -MARK  UNITSTAT_IND  WITH  'Y'  FOR  PICKED-OFF  POLICY    * 
+*                                                               * 
+***************************************************************** 
+                                                                  
+ 9500-UPDATE-TRANSUMM.                                            
+                                                                  
+*1313810-TESTING-BEG*                                             
+*    DISPLAY ' '.                                                 
+*    DISPLAY '>> WE ARE IN MODULE CLSWCU01 PARA 9500-UPDATE-TS'.  
+*    DISPLAY '>> POL-NUM =  ' EXT-POL-NUM.                        
+*    DISPLAY ' '.                                                 
+*1313810-TESTING-END*                                             
+*RTS-1202460-B                                                    
+     MOVE  LS-T-P-INDICATOR     TO        WS-T-P-INDICATOR.       
+     IF WS-T-P-INDICATOR = 'T'                                    
+     EXEC SQL                                                     
+          UPDATE  CPM_TRANSUMM                                    
+             SET  UNITSTAT_IND       =  'T'                       
+                                                                  
+           WHERE  POL_NUM            = :EXT-POL-NUM               
+             AND  POL_TERM           = :EXT-POL-TERM              
+     END-EXEC                                                     
+     ELSE                                                         
+*RTS-1202460-E                                                    
+     EXEC SQL                                                     
+          UPDATE  CPM_TRANSUMM                                    
+             SET  UNITSTAT_IND       =  'Y'                       
+                                                                  
+           WHERE  POL_NUM            = :EXT-POL-NUM               
+             AND  POL_TERM           = :EXT-POL-TERM              
+     END-EXEC.                                                    
+                                                                  
+     EVALUATE SQLCODE                                             
+       WHEN  0                                                    
+          CONTINUE                                                
+       WHEN  OTHER                                                
+          SET  FATAL-ERROR            TO TRUE                     
+          INITIALIZE ERROR-INFORMATION-US-RECORD                  
+          MOVE '1003'                 TO  EI-US-MSG-CODE          
+          MOVE 'CPM_TRANSUMM     '    TO  EI-US-SQL-OPERATION     
+          MOVE EXT-POL-NUM            TO  EI-US-POL-NUM           
+          MOVE EXT-POL-TERM           TO  EI-US-POL-TERM          
+          MOVE EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM     
+          DISPLAY '>>>>>>>>TRANSUMM UPDATE UNSUCCESSFUL!!!!'      
+          DISPLAY '>>>SQLCODE = ' SQLCODE                         
+          DISPLAY '>>POL-NUM = ' EXT-POL-NUM                      
+     END-EVALUATE.                                                
+                                                                  
+                                                                  
+***************************************************************** 
+*                                                               * 
+*        9 6 0 0 - C L O S E - P R E M I U M - F I L E          * 
+*                                                               * 
+* CLOSE PREMIUM FILE                                            * 
+*                                                               * 
+***************************************************************** 
+                                                                  
+ 9600-CLOSE-PREMIUM-FILE.                                         
+                                                                  
+     CLOSE  WC-PREMIUM-FILE.                                      
+                                                                  
+     IF  PREM-FILE-STATUS     NOT EQUAL   ZERO                    
+         SET  FATAL-ERROR            TO TRUE                      
+         INITIALIZE  ERROR-INFORMATION-US-RECORD                  
+         DISPLAY '==============================================' 
+         DISPLAY '==  ERROR  CLOSING  WC-PREMIUM-FILE         ==' 
+         DISPLAY '==  FILE STATUS = ' PREM-FILE-STATUS            
+                                     '                        ==' 
+         DISPLAY '==============================================' 
+         MOVE  '00'                  TO  EI-US-FILLER             
+         MOVE  PREM-FILE-STATUS      TO  EI-US-FILE-STATUS        
+         MOVE  'WC-PREMIUM-FILE   '  TO  EI-US-SQL-OPERATION      
+         PERFORM 9900-FILE-ERROR                                  
+     END-IF.                                                      
+                                                                  
+                                                            EJECT 
+***************************************************************** 
+*                                                               * 
+*    9 7 0 0 - P R O D U C E - R E C - C O U N T - R E P O R T  * 
+*                                                               * 
+* CALL CLSWCU90 TO PRODUCE THE TOTAL PREMIUM RECORD COUNT REPORT* 
+*                                                               * 
+***************************************************************** 
+                                                                  
+ 9700-PRODUCE-REC-COUNT-REPORT.                                   
+                                                                  
+     CALL 'CLSWCU90'.                                             
+                                                                  
+                                                            EJECT 
+***************************************************************** 
+*                                                               * 
+*   9 8 0 0 - P R O D U C E - C A N C E L - R E P O R T S       * 
+*                                                               * 
+* CALL CLSWCU95 AND CLSWCU96  -  TO PRODUCE FLAT CANCEL REPORTS * 
+*                                                               * 
+***************************************************************** 
+                                                                  
+ 9800-PRODUCE-CANCEL-REPORTS.                                     
+                                                                  
+     CALL 'CLSWCU95'.                                             
+                                                                  
+     CALL 'CLSWCU96'.                                             
+                                                                  
+                                                            EJECT 
+***************************************************************** 
+*  9 9 0 0 - F I L E - E R R O R                                * 
+*                                                               * 
+*     CLSWCU99 IS CALLED WHEN A FILE STATUS ERROR OCCURS.       * 
+***************************************************************** 
+                                                                  
+ 9900-FILE-ERROR.                                                 
+                                                                  
+     CALL 'CLSWCU99'            USING  WORK-FILLER                
+                                       WS-MODULE-NAME.            
+                                                                  
+******************************************************************
+*                9 9 9 9 - D B 2 - E R R O R                     *
+*                                                                *
+*   -  CALL  CLSWCU99  FOR DB2 ERROR PROCESSING                  *
+*                                                                *
+******************************************************************
+                                                                  
+ 9999-DB2-ERROR.                                                  
+                                                                  
+     CALL 'CLSWCU99'     USING   SQLCA                            
+                                 WS-MODULE-NAME.                  
+                                                                  

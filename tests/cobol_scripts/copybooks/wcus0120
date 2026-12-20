@@ -1,0 +1,4 @@
+000010 01  POLICY-SWITCHES.                                                     
+000020     02  FIRST-REPORT-SW                              PIC X.              
+000030     02  PREMIUM-CORRECTION-SW                        PIC X.              
+000040     02  LOSS-CORRECTION-SW                           PIC X.              

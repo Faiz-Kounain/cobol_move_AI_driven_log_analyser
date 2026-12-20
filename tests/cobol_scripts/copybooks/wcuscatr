@@ -1,0 +1,8 @@
+000010 01  CATR-RECD.                                                           
+000020     02  CATR-TBL OCCURS 1000 TIMES INDEXED BY CT.                WCUSCATR
+000030         03  CATR-STATE                              PIC XX.              
+000040         03  CATR-NO-OF-CLAIMS COMP-3                PIC S999.            
+000050         03  CATR-TOTAL-CLAIM  COMP-3                PIC S9(8).           
+000060         03  CATR-NO.                                                     
+000070              04  CATR-NO-N                          PIC 99.              
+000080         03  CATR-DATA                               PIC X(12).           

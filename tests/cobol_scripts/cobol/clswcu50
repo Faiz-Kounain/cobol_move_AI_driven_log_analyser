@@ -1,0 +1,520 @@
+00001  IDENTIFICATION DIVISION.                                         08/17/04
+00002  PROGRAM-ID.     CLSWCU50.                                        CLSWCU50
+00003  AUTHOR.         Y KANEPS.                                        07 LV010
+00004  DATE-WRITTEN.   APRIL, 2001.                                     CLSWCU50
+00005  DATE-COMPILED.                                                   CLSWCU50
+00006                                                                   CLSWCU50
+00007 ******************************************************************CLSWCU50
+00008 * ************************************************************** *CLSWCU50
+00009 * *                                                            * *CLSWCU50
+00010 * *                 C  L  S  W  C  U  5  0                     * *CLSWCU50
+00011 * *                                                            * *CLSWCU50
+00012 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU50
+00013 * *                                                            * *CLSWCU50
+00014 * *    BUILDS RECORD 70:  WCOMP UNIT STAT PICKOFF CYCLE        * *CLSWCU50
+00015 * *                                                            * *CLSWCU50
+00016 * *       <> BUILDS EXPERIENCE MOD RECORD K70                  * *CLSWCU50
+00017 * *                                                            * *CLSWCU50
+00018 * *                                              DB2 :  Y      * *CLSWCU50
+00019 * *                                                    NCAL    * *CLSWCU50
+00020 * ************************************************************** *CLSWCU50
+00021 ******************************************************************CLSWCU50
+00022                                                                   CLSWCU50
+00023 ******************************************************************CLSWCU50
+00024 *  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *CLSWCU50
+00025 ******************************************************************CLSWCU50
+00026 *  04/01     24924 YK  NEW PROGRAM                               *CLSWCU50
+00027 *  01/02     24924 YK  MICHIGAN MERIT RATING REPORTED AS EXP MOD *   CL**8
+00028 *  03/03     24898 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *   CL**9
+00029 *  08/04     24898 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *   CL*10
+00027 *  25/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *        
+      *                 RECOMPILE MODULE AND RELINK                    *        
+00030 ******************************************************************CLSWCU50
+00031                                                                   CLSWCU50
+00032                                                                   CLSWCU50
+00033                                                                   CLSWCU50
+00034  ENVIRONMENT DIVISION.                                            CLSWCU50
+00035  CONFIGURATION SECTION.                                           CLSWCU50
+00036                                                                   CLSWCU50
+00037 *SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           CLSWCU50
+00038  SOURCE-COMPUTER.     IBM-370-3081.                               CLSWCU50
+00039  OBJECT-COMPUTER.     IBM-370-3081.                               CLSWCU50
+00040                                                                   CLSWCU50
+00041 ***----------------------------------------------------------***  CLSWCU50
+00042                                                                   CLSWCU50
+00043  INPUT-OUTPUT SECTION.                                            CLSWCU50
+00044  FILE-CONTROL.                                                    CLSWCU50
+00045                                                                   CLSWCU50
+00046                                                                   CLSWCU50
+00047 ***-----------------------------------------------------------*** CLSWCU50
+00048                                                                   CLSWCU50
+00049  DATA DIVISION.                                                   CLSWCU50
+00050  FILE SECTION.                                                    CLSWCU50
+00051                                                                   CLSWCU50
+00052                                                                   CLSWCU50
+00053 ******************************************************************CLSWCU50
+00054 *****    W O R K I N G     S T O R A G E    S E C T I O N    *****CLSWCU50
+00055 ******************************************************************CLSWCU50
+00056                                                                   CLSWCU50
+00057  WORKING-STORAGE SECTION.                                         CLSWCU50
+00058                                                                   CLSWCU50
+00059  01  WORKING-STORAGE-LABEL          PIC  X(36) VALUE              CLSWCU50
+00060      'CLSWCU50 WORKING STORAGE STARTS HERE'.                      CLSWCU50
+00061                                                                   CLSWCU50
+00062  01  WS-MODULE-NAME                 PIC  X(08) VALUE 'CLSWCU50'.  CLSWCU50
+00063                                                                   CLSWCU50
+00064 ***-----------------  EXTERNAL  FIELDS  ---------------------***  CLSWCU50
+00065                                                                   CLSWCU50
+00066  01  EXTERNAL-CODES           IS  EXTERNAL.                       CLSWCU50
+00067      05  EX-ERROR-CODE             PIC  X(01).                    CLSWCU50
+00068          88  NO-ERRORS                   VALUE 'N'.               CLSWCU50
+00069          88  FATAL-ERROR                 VALUE 'Y'.               CLSWCU50
+00070                                                                   CLSWCU50
+00071  01  EXT-ANNIV-RATE-DT        IS  EXTERNAL.                       CLSWCU50
+00072      05  EXT-ANNIV-RATE-DATE       PIC  9(08).                    CLSWCU50
+00073                                                                   CLSWCU50
+00074 ***-----------------  COPY  STATEMENTS  ---------------------***  CLSWCU50
+00075                                                                   CLSWCU50
+00076      COPY  CWCUSTBL.                                              CLSWCU50
+00077                                                                   CLSWCU50
+00078      COPY  CWCUSCNT.                                              CLSWCU50
+00079                                                                   CLSWCU50
+00080      COPY  WCUS0070.                                              CLSWCU50
+00081                                                                   CLSWCU50
+00082      COPY  CWCUSERR.                                              CLSWCU50
+00083                                                                   CLSWCU50
+00084                                                                   CLSWCU50
+00085 ***------------------    WORK  AREA    ----------------------***  CLSWCU50
+00086                                                                   CLSWCU50
+00087  01  WS-SWITCHES.                                                 CLSWCU50
+00088      05  END-ST-COV-CURSOR-SW         PIC  X(01)  VALUE 'N'.      CLSWCU50
+00089          88  END-ST-COV-CURSOR                    VALUE 'Y'.      CLSWCU50
+00090      05  SPLIT-PERIOD-SW              PIC X(01)   VALUE 'N'.      CLSWCU50
+00091          88  SPLIT-PERIOD                         VALUE 'Y'.      CLSWCU50
+00092                                                                   CLSWCU50
+00093  01  WORK-FILLER                      PIC  X(136) VALUE SPACES.   CLSWCU50
+00094                                                                   CLSWCU50
+00095  01  WS-WORK-FIELDS.                                              CLSWCU50
+00096      05  WS-EXPER-MOD-STAT            PIC  X(01).                 CLSWCU50
+00097      05  WS-P1-EXP-MOD-FACT           PIC  9(01)V999.             CLSWCU50
+00098      05  WS-P2-EXP-MOD-FACT           PIC  9(01)V999.             CLSWCU50
+00099      05  WS-P1-PREM-SUB-EXPMOD        PIC  S9(09)V99.             CLSWCU50
+00100      05  WS-P2-PREM-SUB-EXPMOD        PIC  S9(09)V99.             CLSWCU50
+00101      05  WS-P1-PREM-AFT-EXPMOD        PIC  S9(09)V99.             CLSWCU50
+00102      05  WS-P2-PREM-AFT-EXPMOD        PIC  S9(09)V99.             CLSWCU50
+00103                                                                   CLSWCU50
+00104                                                                   CLSWCU50
+00105 ***-----------------  INCLUDE  STATEMENTS  ------------------***  CLSWCU50
+00106                                                                   CLSWCU50
+00107      EXEC  SQL                                                    CLSWCU50
+00108               INCLUDE  CWCUSPOL                                   CLSWCU50
+00109      END-EXEC.                                                    CLSWCU50
+00110                                                                   CLSWCU50
+00111      EXEC  SQL                                                    CLSWCU50
+00112               INCLUDE  CPMWST                                     CLSWCU50
+00113      END-EXEC.                                                    CLSWCU50
+00114                                                                   CLSWCU50
+00115      EXEC  SQL                                                    CLSWCU50
+00116               INCLUDE  CPMWSTCV                                   CLSWCU50
+00117      END-EXEC.                                                    CLSWCU50
+00118                                                                   CLSWCU50
+00119      EXEC  SQL                                                    CLSWCU50
+00120               INCLUDE  SQLCA                                      CLSWCU50
+00121      END-EXEC.                                                    CLSWCU50
+00122                                                                   CLSWCU50
+00123 ***--------------  STATE COVERAGE CURSOR  ------------***         CLSWCU50
+00124                                                                   CLSWCU50
+00125      EXEC  SQL                                                    CLSWCU50
+00126         DECLARE  ST-COV-CSR  CURSOR FOR                           CLSWCU50
+00127           SELECT  DISTINCT                                        CLSWCU50
+00128                 PERIOD_CODE,                                      CLSWCU50
+00129                 STAT_CODE_FACTOR                                  CLSWCU50
+00130                                                                   CLSWCU50
+00131           FROM   CPM_WCOMP_ST_COV                                 CLSWCU50
+00132                                                                   CLSWCU50
+00133          WHERE  POL_NUM                     = :EXT-POL-NUM        CLSWCU50
+00134            AND  POL_TERM                    = :EXT-POL-TERM       CLSWCU50
+00135            AND  COV_STATE_CODE              = :EXT-COV-STATE-CODE CLSWCU50
+00136            AND  SPECIAL_STAT_CODE           = '9898'              CLSWCU50
+00137            AND  STAT_CODE_FACTOR            ^= 0.0                   CL**8
+00138            AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM  CLSWCU50
+00139             OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM) CLSWCU50
+00140            AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM  CLSWCU50
+00141             OR   OFF_TRANS_SER_NUM  IS  NULL)                     CLSWCU50
+00142                                                                   CLSWCU50
+00143          ORDER BY  1                                              CLSWCU50
+00144      END-EXEC.                                                    CLSWCU50
+00145                                                                   CLSWCU50
+00146                                                              EJECTCLSWCU50
+00147 ******************************************************************CLSWCU50
+00148 *****          L I N K A G E    S E C T I O N                *****CLSWCU50
+00149 ******************************************************************CLSWCU50
+00150                                                                   CLSWCU50
+00151  LINKAGE SECTION.                                                 CLSWCU50
+00152                                                                   CLSWCU50
+00153                                                              EJECTCLSWCU50
+00154 ******************************************************************CLSWCU50
+00155 *            ***************************************             *CLSWCU50
+00156 *            * P R O C E D U R E   D I V I S I O N *             *CLSWCU50
+00157 *            ***************************************             *CLSWCU50
+00158 ******************************************************************CLSWCU50
+00159                                                                   CLSWCU50
+00160  PROCEDURE DIVISION.                                              CLSWCU50
+00161                                                                   CLSWCU50
+00162                                                                   CLSWCU50
+00163 ******************************************************************CLSWCU50
+00164 *                   0 0 0 0 - M A I N L I N E                    *CLSWCU50
+00165 *                                                                *CLSWCU50
+00166 ******************************************************************CLSWCU50
+00167                                                                   CLSWCU50
+00168  0000-MAINLINE.                                                   CLSWCU50
+00169                                                                   CLSWCU50
+00170 **   DISPLAY '    '.                                              CLSWCU50
+00171 **   DISPLAY '  *********************************************'.   CLSWCU50
+00172 **   DISPLAY '  **      C  L  S  W  C  U  5  0             **'.   CLSWCU50
+00173 **   DISPLAY '  **                                         **'.   CLSWCU50
+00174 **   DISPLAY '  **   PICK-OFF INFO FOR EXP-MOD RECORD K70  **'.   CLSWCU50
+00175 **   DISPLAY '  ****-------------------------------------****'.   CLSWCU50
+00176 **   DISPLAY '  *********************************************'.   CLSWCU50
+00177 **   DISPLAY '    '.                                              CLSWCU50
+00178                                                                   CLSWCU50
+00179      PERFORM  0500-INITIALIZE.                                    CLSWCU50
+00180                                                                   CLSWCU50
+00181      PERFORM  1000-GET-ST-COV-INFO.                               CLSWCU50
+00182                                                                   CLSWCU50
+00183  0000-EXIT.                                                       CLSWCU50
+00184                                                                   CLSWCU50
+00185      GOBACK.                                                      CLSWCU50
+00186                                                                   CLSWCU50
+00187                                                                   CLSWCU50
+00188 ******************************************************************CLSWCU50
+00189 *                 0 5 0 0 - I N I T I A L I Z E                  *CLSWCU50
+00190 *                                                                *CLSWCU50
+00191 *   -  INITIALIZE WORKING STORAGE                                *CLSWCU50
+00192 *                                                                *CLSWCU50
+00193 ******************************************************************CLSWCU50
+00194                                                                   CLSWCU50
+00195  0500-INITIALIZE.                                                 CLSWCU50
+00196                                                                   CLSWCU50
+00197      INITIALIZE  WS-WORK-FIELDS                                   CLSWCU50
+00198                  WS-SWITCHES.                                     CLSWCU50
+00199                                                                   CLSWCU50
+00200                                                                   CLSWCU50
+00201 ******************************************************************CLSWCU50
+00202 *            1 0 0 0 - G E T - S T - C O V - I N F O             *CLSWCU50
+00203 *                                                                *CLSWCU50
+00204 *   - SELECT NEEDED DATA FROM THE WCOMP_ST_COV TABLE             *CLSWCU50
+00205 *                                                                *CLSWCU50
+00206 ******************************************************************CLSWCU50
+00207                                                                   CLSWCU50
+00208  1000-GET-ST-COV-INFO.                                            CLSWCU50
+00209                                                                   CLSWCU50
+00210      MOVE  'N'     TO  END-ST-COV-CURSOR-SW.                      CLSWCU50
+00211                                                                   CLSWCU50
+00212      PERFORM  1020-OPEN-ST-COV-CSR.                               CLSWCU50
+00213                                                                   CLSWCU50
+00214      IF NO-ERRORS                                                 CLSWCU50
+00215          PERFORM  1040-FETCH-ST-COV-CSR                           CLSWCU50
+00216            UNTIL  END-ST-COV-CURSOR  OR  FATAL-ERROR                 CL**4
+00217      END-IF.                                                      CLSWCU50
+00218                                                                   CLSWCU50
+00219      PERFORM  1060-CLOSE-ST-COV-CSR.                              CLSWCU50
+00220                                                                   CLSWCU50
+00221                                                                   CLSWCU50
+00222 ******************************************************************CLSWCU50
+00223 *             1 0 2 0 - O P E N - S T - C O V - C S R            *CLSWCU50
+00224 *                                                                *CLSWCU50
+00225 *   - OPEN  ST-COV-CSR                                           *CLSWCU50
+00226 *                                                                *CLSWCU50
+00227 ******************************************************************CLSWCU50
+00228                                                                   CLSWCU50
+00229  1020-OPEN-ST-COV-CSR.                                            CLSWCU50
+00230                                                                   CLSWCU50
+00231      EXEC  SQL                                                    CLSWCU50
+00232              OPEN  ST-COV-CSR                                     CLSWCU50
+00233      END-EXEC.                                                    CLSWCU50
+00234                                                                   CLSWCU50
+00235      EVALUATE  SQLCODE                                            CLSWCU50
+00236         WHEN  0                                                   CLSWCU50
+00237            CONTINUE                                               CLSWCU50
+00238         WHEN  OTHER                                               CLSWCU50
+00239            SET  FATAL-ERROR             TO  TRUE                  CLSWCU50
+00240            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU50
+00241            MOVE  '1005'                 TO  EI-US-MSG-CODE        CLSWCU50
+00242            MOVE  'ST-COV-CSR/OPEN'      TO  EI-US-SQL-OPERATION   CLSWCU50
+00243            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU50
+00244            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU50
+00245            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU50
+00246            PERFORM  9999-DB2-ERROR                                CLSWCU50
+00247      END-EVALUATE.                                                CLSWCU50
+00248                                                                   CLSWCU50
+00249                                                                   CLSWCU50
+00250 ******************************************************************CLSWCU50
+00251 *              1 0 4 0 - F E T C H - S T - C O V - C S R         *CLSWCU50
+00252 *                                                                *CLSWCU50
+00253 *  -  FETCH WCOMP STATE COVERAGE DATA                            *CLSWCU50
+00254 *                                                                *CLSWCU50
+00255 ******************************************************************CLSWCU50
+00256                                                                   CLSWCU50
+00257  1040-FETCH-ST-COV-CSR.                                           CLSWCU50
+00258                                                                   CLSWCU50
+00259      INITIALIZE  DCLCPM-WCOMP-ST-COV.                             CLSWCU50
+00260                                                                   CLSWCU50
+00261      EXEC  SQL                                                    CLSWCU50
+00262         FETCH  ST-COV-CSR                                         CLSWCU50
+00263           INTO                                                    CLSWCU50
+00264                 :DCLCPM-WCOMP-ST-COV.PERIOD-CODE,                 CLSWCU50
+00265                 :DCLCPM-WCOMP-ST-COV.STAT-CODE-FACTOR             CLSWCU50
+00266      END-EXEC.                                                    CLSWCU50
+00267                                                                   CLSWCU50
+00268      EVALUATE  SQLCODE                                            CLSWCU50
+00269         WHEN  0                                                   CLSWCU50
+00270            PERFORM  2000-GET-STATE-INFO                           CLSWCU50
+00271         WHEN  100                                                 CLSWCU50
+00272            SET  END-ST-COV-CURSOR       TO  TRUE                  CLSWCU50
+00273         WHEN  OTHER                                               CLSWCU50
+00274            SET  FATAL-ERROR             TO  TRUE                  CLSWCU50
+00275            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU50
+00276            MOVE  '1001'                 TO  EI-US-MSG-CODE        CLSWCU50
+00277            MOVE  'ST-COV-CSR/FETCH'     TO  EI-US-SQL-OPERATION   CLSWCU50
+00278            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU50
+00279            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU50
+00280            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU50
+00281            PERFORM  9999-DB2-ERROR                                CLSWCU50
+00282      END-EVALUATE.                                                CLSWCU50
+00283                                                                   CLSWCU50
+00284                                                             EJECT CLSWCU50
+00285 ******************************************************************CLSWCU50
+00286 *           1 0 6 0 - C L O S E - S T - C O V - C S R            *CLSWCU50
+00287 *                                                                *CLSWCU50
+00288 *  -  CLOSE   ST-COV-CSR                                         *CLSWCU50
+00289 *                                                                *CLSWCU50
+00290 ******************************************************************CLSWCU50
+00291                                                                   CLSWCU50
+00292  1060-CLOSE-ST-COV-CSR.                                           CLSWCU50
+00293                                                                   CLSWCU50
+00294      EXEC  SQL                                                    CLSWCU50
+00295              CLOSE  ST-COV-CSR                                    CLSWCU50
+00296      END-EXEC.                                                    CLSWCU50
+00297                                                                   CLSWCU50
+00298      EVALUATE  SQLCODE                                            CLSWCU50
+00299         WHEN  0                                                   CLSWCU50
+00300         WHEN  -501                                                CLSWCU50
+00301            CONTINUE                                               CLSWCU50
+00302         WHEN  OTHER                                               CLSWCU50
+00303            SET  FATAL-ERROR             TO  TRUE                  CLSWCU50
+00304            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU50
+00305            MOVE  '1006'                 TO  EI-US-MSG-CODE        CLSWCU50
+00306            MOVE  'ST-COV-CSR/CLOSE'     TO  EI-US-SQL-OPERATION   CLSWCU50
+00307            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU50
+00308            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU50
+00309            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU50
+00310            PERFORM  9999-DB2-ERROR                                CLSWCU50
+00311      END-EVALUATE.                                                CLSWCU50
+00312                                                                   CLSWCU50
+00313                                                             EJECT CLSWCU50
+00314 ******************************************************************CLSWCU50
+00315 *            2 0 0 0 - G E T - S T A T E - I N F O               *CLSWCU50
+00316 *                                                                *CLSWCU50
+00317 *   - SELECT NEEDED DATA FROM THE WCOMP_STATE TABLE              *CLSWCU50
+00318 *                                                                *CLSWCU50
+00319 ******************************************************************CLSWCU50
+00320                                                                   CLSWCU50
+00321  2000-GET-STATE-INFO.                                             CLSWCU50
+00322                                                                   CLSWCU50
+00323      INITIALIZE  DCLCPM-WCOMP-STATE.                              CLSWCU50
+00324                                                                   CLSWCU50
+00325      EXEC  SQL                                                    CLSWCU50
+00326         SELECT  DISTINCT                                          CLSWCU50
+00327                 P1_EXP_MOD_FACT,                                  CLSWCU50
+00328                 P2_EXP_MOD_FACT,                                  CLSWCU50
+00329                 P1_EXP_MOD_STATUS,                                CLSWCU50
+00330                 P2_EXP_MOD_STATUS,                                CLSWCU50
+00331                 P1_PREM_SUB_EXPMOD,                               CLSWCU50
+00332                 P2_PREM_SUB_EXPMOD,                               CLSWCU50
+00333                 P1_PREM_AFT_EXPMOD,                               CLSWCU50
+00334                 P2_PREM_AFT_EXPMOD                                CLSWCU50
+00335           INTO                                                    CLSWCU50
+00336                 :DCLCPM-WCOMP-STATE.P1-EXP-MOD-FACT,              CLSWCU50
+00337                 :DCLCPM-WCOMP-STATE.P2-EXP-MOD-FACT,              CLSWCU50
+00338                 :DCLCPM-WCOMP-STATE.P1-EXP-MOD-STATUS,            CLSWCU50
+00339                 :DCLCPM-WCOMP-STATE.P2-EXP-MOD-STATUS,            CLSWCU50
+00340                 :DCLCPM-WCOMP-STATE.P1-PREM-SUB-EXPMOD,           CLSWCU50
+00341                 :DCLCPM-WCOMP-STATE.P2-PREM-SUB-EXPMOD,           CLSWCU50
+00342                 :DCLCPM-WCOMP-STATE.P1-PREM-AFT-EXPMOD,           CLSWCU50
+00343                 :DCLCPM-WCOMP-STATE.P2-PREM-AFT-EXPMOD            CLSWCU50
+00344           FROM  CPM_WCOMP_STATE                                   CLSWCU50
+00345          WHERE  POL_NUM                     = :EXT-POL-NUM        CLSWCU50
+00346            AND  POL_TERM                    = :EXT-POL-TERM       CLSWCU50
+00347            AND  COV_STATE_CODE              = :EXT-COV-STATE-CODE CLSWCU50
+00348            AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM  CLSWCU50
+00349             OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM) CLSWCU50
+00350            AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM  CLSWCU50
+00351             OR   OFF_TRANS_SER_NUM  IS  NULL)                     CLSWCU50
+00352      END-EXEC.                                                    CLSWCU50
+00353                                                                   CLSWCU50
+00354      EVALUATE  SQLCODE                                            CLSWCU50
+00355         WHEN  0                                                   CLSWCU50
+00356            PERFORM 3000-BUILD-K70-RECORD                          CLSWCU50
+00357         WHEN  100                                                 CLSWCU50
+00358            CONTINUE                                               CLSWCU50
+00359         WHEN  OTHER                                               CLSWCU50
+00360            SET  FATAL-ERROR             TO  TRUE                  CLSWCU50
+00361            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU50
+00362            MOVE  '1009'                 TO  EI-US-MSG-CODE        CLSWCU50
+00363            MOVE  'WCOMP_STATE  '        TO  EI-US-SQL-OPERATION   CLSWCU50
+00364            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU50
+00365            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU50
+00366            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU50
+00367            PERFORM  9999-DB2-ERROR                                CLSWCU50
+00368      END-EVALUATE.                                                CLSWCU50
+00369                                                                   CLSWCU50
+00370                                                             EJECT CLSWCU50
+00371 ******************************************************************CLSWCU50
+00372 *      3 0 0 0 - B U I L D - K 7 0 - R E C O R D                 *CLSWCU50
+00373 *                                                                *CLSWCU50
+00374 *   -  MOVE EXP-MOD INFORMATION TO K70-RECORD FIELDS             *CLSWCU50
+00375 *                                                                *CLSWCU50
+00376 ******************************************************************CLSWCU50
+00377                                                                   CLSWCU50
+00378  3000-BUILD-K70-RECORD.                                           CLSWCU50
+00379                                                                   CLSWCU50
+00380      MOVE  SPACES                     TO  K70-RECORD.             CLSWCU50
+00381                                                                   CLSWCU50
+00382      MOVE '70'                        TO  K70-CARD-KIND.          CLSWCU50
+00383      MOVE '10'                        TO  K70-REPORT-NO.          CLSWCU50
+00384      MOVE EXT-POL-NUM                 TO  K70-POLICY-NO.          CLSWCU50
+00385      MOVE EXT-NUM-COV-STATE           TO  K70-STATE.              CLSWCU50
+00386                                                                   CLSWCU50
+00387      MOVE EXT-POL-EFF-DATE            TO  K70-EFF-DATE-CENTURY.   CLSWCU50
+00388                                                                   CLSWCU50
+00389      IF EXT-ANNIV-RATE-DATE   NUMERIC   AND                       CLSWCU50
+00390         EXT-ANNIV-RATE-DATE   GREATER THAN ZEROS                  CLSWCU50
+00391          SET SPLIT-PERIOD             TO  TRUE.                   CLSWCU50
+00392                                                                   CLSWCU50
+00393      IF  SPLIT-PERIOD                                             CLSWCU50
+00394          IF  PERIOD-CODE  =  '1'                                  CLSWCU50
+00395              MOVE EXT-ANNIV-RATE-DATE   TO  K70-TO-DATE-CENTURY   CLSWCU50
+00396                                             K70-FROM-DATE-CENTURY CLSWCU50
+00397 *YBK         MOVE P1-EXP-MOD-FACT       TO  WS-P1-EXP-MOD-FACT       CL**2
+00398              MOVE STAT-CODE-FACTOR      TO  WS-P1-EXP-MOD-FACT       CL**2
+00399              MOVE P1-PREM-SUB-EXPMOD    TO  WS-P1-PREM-SUB-EXPMOD CLSWCU50
+00400              MOVE P1-PREM-AFT-EXPMOD    TO  WS-P1-PREM-AFT-EXPMOD CLSWCU50
+00401              MOVE WS-P1-EXP-MOD-FACT    TO  K70-EXPER-MOD-N       CLSWCU50
+00402              MOVE WS-P1-PREM-SUB-EXPMOD TO  K70-MANUAL-PREM-N     CLSWCU50
+00403              MOVE WS-P1-PREM-AFT-EXPMOD TO  K70-STANDARD-PREM-N   CLSWCU50
+00404              PERFORM 3020-DEVELOP-1ST-EXP-MOD-STAT                CLSWCU50
+00405          ELSE                                                     CLSWCU50
+00406          IF  PERIOD-CODE  =  '2'                                  CLSWCU50
+00407              IF  EXT-CANC-EFF-DATE   >   ZEROS                    CLSWCU50
+00408                 MOVE EXT-CANC-EFF-DATE TO K70-FROM-DATE-CENTURY   CLSWCU50
+00409                                           K70-TO-DATE-CENTURY     CLSWCU50
+00410              ELSE                                                 CLSWCU50
+00411                 MOVE EXT-POL-EXP-DATE TO  K70-FROM-DATE-CENTURY   CLSWCU50
+00412                                           K70-TO-DATE-CENTURY     CLSWCU50
+00413              END-IF                                               CLSWCU50
+00414 *YBK         MOVE P2-EXP-MOD-FACT       TO  WS-P2-EXP-MOD-FACT       CL**2
+00415              MOVE STAT-CODE-FACTOR      TO  WS-P2-EXP-MOD-FACT       CL**3
+00416              MOVE P2-PREM-SUB-EXPMOD    TO  WS-P2-PREM-SUB-EXPMOD CLSWCU50
+00417              MOVE P2-PREM-AFT-EXPMOD    TO  WS-P2-PREM-AFT-EXPMOD CLSWCU50
+00418              MOVE WS-P2-EXP-MOD-FACT    TO  K70-EXPER-MOD-N       CLSWCU50
+00419              MOVE WS-P2-PREM-SUB-EXPMOD TO  K70-MANUAL-PREM-N     CLSWCU50
+00420              MOVE WS-P2-PREM-AFT-EXPMOD TO  K70-STANDARD-PREM-N   CLSWCU50
+00421              PERFORM 3040-DEVELOP-2ND-EXP-MOD-STAT                CLSWCU50
+00422          END-IF                                                   CLSWCU50
+00423          END-IF                                                   CLSWCU50
+00424      ELSE                                                         CLSWCU50
+00425          IF  EXT-CANC-EFF-DATE   >   ZEROS                        CLSWCU50
+00426              MOVE  EXT-CANC-EFF-DATE  TO  K70-FROM-DATE-CENTURY   CLSWCU50
+00427                                           K70-TO-DATE-CENTURY     CLSWCU50
+00428          ELSE                                                     CLSWCU50
+00429              MOVE  EXT-POL-EXP-DATE   TO  K70-FROM-DATE-CENTURY   CLSWCU50
+00430                                           K70-TO-DATE-CENTURY     CLSWCU50
+00431          END-IF                                                   CLSWCU50
+00432 *YBK     MOVE P1-EXP-MOD-FACT         TO  WS-P1-EXP-MOD-FACT         CL**2
+00433          MOVE STAT-CODE-FACTOR        TO  WS-P1-EXP-MOD-FACT         CL**2
+00434          MOVE P1-PREM-SUB-EXPMOD      TO  WS-P1-PREM-SUB-EXPMOD   CLSWCU50
+00435          MOVE P1-PREM-AFT-EXPMOD      TO  WS-P1-PREM-AFT-EXPMOD   CLSWCU50
+00436          MOVE WS-P1-EXP-MOD-FACT      TO  K70-EXPER-MOD-N         CLSWCU50
+00437          MOVE WS-P1-PREM-SUB-EXPMOD   TO  K70-MANUAL-PREM-N       CLSWCU50
+00438          MOVE WS-P1-PREM-AFT-EXPMOD   TO  K70-STANDARD-PREM-N     CLSWCU50
+00439          PERFORM 3020-DEVELOP-1ST-EXP-MOD-STAT                    CLSWCU50
+00440      END-IF.                                                      CLSWCU50
+00441                                                                   CLSWCU50
+00442      MOVE WS-EXPER-MOD-STAT            TO  K70-EXPER-MOD-STAT.    CLSWCU50
+00443                                                                   CLSWCU50
+00444      ADD  +1              TO  EXT-USTAT-SUB.                      CLSWCU50
+00445      MOVE K70-RECORD      TO  EXT-USTAT-RECORD (EXT-USTAT-SUB).   CLSWCU50
+00446                                                                   CLSWCU50
+00447                                                              EJECTCLSWCU50
+00448 ******************************************************************CLSWCU50
+00449 *    3 0 2 0 - D E V E L O P - 1 S T - E X P - M O D - S T A T   *CLSWCU50
+00450 *                                                                *CLSWCU50
+00451 *  -  DEVELOP EXPERIENCE MOD STATUS :                            *CLSWCU50
+00452 *     > FOR FINAL MOD,       MOVE  'F'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00453 *     > FOR TENTATIVE MOD,   MOVE  'T'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00454 *     > FOR CONTINGENT MOD,  MOVE  'C'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00455 *                                                                *CLSWCU50
+00456 ******************************************************************CLSWCU50
+00457                                                                   CLSWCU50
+00458  3020-DEVELOP-1ST-EXP-MOD-STAT.                                   CLSWCU50
+00459                                                                   CLSWCU50
+00460      EVALUATE TRUE                                                CLSWCU50
+00461         WHEN P1-EXP-MOD-STATUS  =  'FINAL     '                   CLSWCU50
+00462            MOVE 'F'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00463         WHEN P1-EXP-MOD-STATUS  =  'TENTATIVE '                   CLSWCU50
+00464            MOVE 'T'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00465         WHEN P1-EXP-MOD-STATUS  =  'CONTINGENT'                   CLSWCU50
+00466            MOVE 'C'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00467         WHEN OTHER                                                CLSWCU50
+00468            MOVE ' '                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00469      END-EVALUATE.                                                CLSWCU50
+00470                                                                   CLSWCU50
+00471                                                              EJECTCLSWCU50
+00472 ******************************************************************CLSWCU50
+00473 *    3 0 4 0 - D E V E L O P - 2 N D - E X P - M O D - S T A T   *CLSWCU50
+00474 *                                                                *CLSWCU50
+00475 *  -  DEVELOP EXPERIENCE MOD STATUS :                            *CLSWCU50
+00476 *     > FOR FINAL MOD,       MOVE  'F'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00477 *     > FOR TENTATIVE MOD,   MOVE  'T'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00478 *     > FOR CONTINGENT MOD,  MOVE  'C'  TO  K70-EXPER-MOD-STAT   *CLSWCU50
+00479 *                                                                *CLSWCU50
+00480 ******************************************************************CLSWCU50
+00481                                                                   CLSWCU50
+00482  3040-DEVELOP-2ND-EXP-MOD-STAT.                                   CLSWCU50
+00483                                                                   CLSWCU50
+00484      EVALUATE TRUE                                                CLSWCU50
+00485         WHEN P2-EXP-MOD-STATUS  =  'FINAL     '                   CLSWCU50
+00486            MOVE 'F'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00487         WHEN P2-EXP-MOD-STATUS  =  'TENTATIVE '                   CLSWCU50
+00488            MOVE 'T'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00489         WHEN P2-EXP-MOD-STATUS  =  'CONTINGENT'                   CLSWCU50
+00490            MOVE 'C'                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00491         WHEN OTHER                                                CLSWCU50
+00492            MOVE ' '                  TO   WS-EXPER-MOD-STAT       CLSWCU50
+00493      END-EVALUATE.                                                CLSWCU50
+00494                                                                   CLSWCU50
+00495                                                              EJECTCLSWCU50
+00496 ***************************************************************** CLSWCU50
+00497 *  9 9 0 0 - F I L E - E R R O R                                * CLSWCU50
+00498 *                                                               * CLSWCU50
+00499 *     CLSWCU99 IS CALLED WHEN A FILE STATUS ERROR OCCURS.       * CLSWCU50
+00500 ***************************************************************** CLSWCU50
+00501                                                                   CLSWCU50
+00502  9900-FILE-ERROR.                                                 CLSWCU50
+00503                                                                   CLSWCU50
+00504      CALL 'CLSWCU99'            USING  WORK-FILLER                CLSWCU50
+00505                                        WS-MODULE-NAME.            CLSWCU50
+00506                                                                   CLSWCU50
+00507 ******************************************************************CLSWCU50
+00508 *                9 9 9 9 - D B 2 - E R R O R                     *CLSWCU50
+00509 *                                                                *CLSWCU50
+00510 *   -  CALL  CLSWCU99  FOR DB2 ERROR PROCESSING                  *CLSWCU50
+00511 *                                                                *CLSWCU50
+00512 ******************************************************************CLSWCU50
+00513                                                                   CLSWCU50
+00514  9999-DB2-ERROR.                                                  CLSWCU50
+00515                                                                   CLSWCU50
+00516      CALL 'CLSWCU99'     USING   SQLCA                            CLSWCU50
+00517                                  WS-MODULE-NAME.                  CLSWCU50
+00518                                                                   CLSWCU50

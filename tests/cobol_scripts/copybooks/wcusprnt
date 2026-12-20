@@ -1,0 +1,18 @@
+000010 01  PRT-LINK-RECD.                                                       
+000020     03  PL-TRANSMITTAL-IND                     PIC X.            WCUSPRNT
+000030     03  PL-REC-KEY.                                                      
+000040       04  PL-TRANSMITTAL-KEY.                                            
+000050         05  PL-TYPE-RPT                        PIC X.                    
+000061         05  PL-COMPANY                         PIC XX.                   
+000070         05  PL-STATE                           PIC XX.                   
+000071         05  PL-EFF-DATE-CENTURY.                                         
+000072             06  PL-EFF-CENT                    PIC XX.                   
+000073             06  PL-EFF-DATE.                                             
+000080                 07  PL-EFF-YR                  PIC XX.                   
+000090                 07  PL-EFF-MO                  PIC XX.                   
+000090                 07  PL-EFF-DAY                 PIC XX.                   
+000100         05  PL-TYPE-TRANSMITTAL                PIC XX.                   
+000111       04  PL-POLICY                            PIC X(10).                
+000120       04  PL-PAGE                              PIC 99.                   
+000130       04  PL-LINE                              PIC 99.                   
+000140     03  PL-DATA                                PIC X(312).               

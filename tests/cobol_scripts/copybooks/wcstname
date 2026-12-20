@@ -1,0 +1,60 @@
+000010 01  STATE-CONVERSION-TABLE.                                              
+000020     02 STATE-NAMES.                                              WCSTNAME
+000030         03 FILLER   PIC X(25) VALUE 'ALABAMA             ALAB.'.         
+000040         03 FILLER   PIC X(25) VALUE 'ARIZONA             ARIZ.'.         
+000050         03 FILLER   PIC X(25) VALUE 'ARKANSAS            ARK. '.         
+000060         03 FILLER   PIC X(25) VALUE 'CALIFORNIA          CALIF'.         
+000070         03 FILLER   PIC X(25) VALUE 'COLORADO            COLO.'.         
+000080         03 FILLER   PIC X(25) VALUE 'CONNECTICUT         CONN.'.         
+000090         03 FILLER   PIC X(25) VALUE 'DELAWARE            DEL. '.         
+000100         03 FILLER   PIC X(25) VALUE 'DISTRICT OF COLUMBIAD.C. '.         
+000110         03 FILLER   PIC X(25) VALUE 'FLORIDA             FLA. '.         
+000120         03 FILLER   PIC X(25) VALUE 'GEORGIA             GA.  '.         
+000130         03 FILLER   PIC X(25) VALUE 'IDAHO               IDA. '.         
+000140         03 FILLER   PIC X(25) VALUE 'ILLINOIS            ILL. '.         
+000150         03 FILLER   PIC X(25) VALUE 'INDIANA             IND. '.         
+000160         03 FILLER   PIC X(25) VALUE 'IOWA                IOWA '.         
+000170         03 FILLER   PIC X(25) VALUE 'KANSAS              KANS.'.         
+000180         03 FILLER   PIC X(25) VALUE 'KENTUCKY            KY.  '.         
+000190         03 FILLER   PIC X(25) VALUE 'LOUISIANA           LA.  '.         
+000200         03 FILLER   PIC X(25) VALUE 'MAINE               ME.  '.         
+000210         03 FILLER   PIC X(25) VALUE 'MARYLAND            MD.  '.         
+000220         03 FILLER   PIC X(25) VALUE 'MASSACHUSETTS       MASS.'.         
+000230         03 FILLER   PIC X(25) VALUE 'MICHIGAN            MICH.'.         
+000240         03 FILLER   PIC X(25) VALUE 'MINNESOTA           MINN.'.         
+000250         03 FILLER   PIC X(25) VALUE 'MISSISSIPPI         MISS.'.         
+000260         03 FILLER   PIC X(25) VALUE 'MISSOURI            MO.  '.         
+000270         03 FILLER   PIC X(25) VALUE 'MONTANA             MONT.'.         
+000280         03 FILLER   PIC X(25) VALUE 'NEBRASKA            NEBR.'.         
+000290         03 FILLER   PIC X(25) VALUE 'NEVADA              NEV. '.         
+000300         03 FILLER   PIC X(25) VALUE 'NEW HAMPSHIRE       N.H. '.         
+000310         03 FILLER   PIC X(25) VALUE 'NEW JERSEY          N.J. '.         
+000320         03 FILLER   PIC X(25) VALUE 'NEW MEXICO          N.M. '.         
+000330         03 FILLER   PIC X(25) VALUE 'NEW YORK            N.Y. '.         
+000340         03 FILLER   PIC X(25) VALUE 'NORTH CAROLINA      N.C. '.         
+000350         03 FILLER   PIC X(25) VALUE 'NORTH DAKOTA        N.D. '.         
+000360         03 FILLER   PIC X(25) VALUE 'OHIO                OHIO.'.         
+000370         03 FILLER   PIC X(25) VALUE 'OKLAHOMA            OKLA.'.         
+000380         03 FILLER   PIC X(25) VALUE 'OREGON              ORE. '.         
+000390         03 FILLER   PIC X(25) VALUE 'PENNSYLVANIA        PA.  '.         
+000400         03 FILLER   PIC X(25) VALUE 'RHODE ISLAND        R.I. '.         
+000410         03 FILLER   PIC X(25) VALUE 'SOUTH CAROLINA      S.C. '.         
+000420         03 FILLER   PIC X(25) VALUE 'SOUTH DAKOTA        S.D. '.         
+000430         03 FILLER   PIC X(25) VALUE 'TENNESSEE           TENN.'.         
+000440         03 FILLER   PIC X(25) VALUE 'TEXAS               TEX. '.         
+000450         03 FILLER   PIC X(25) VALUE 'UTAH                UTAH.'.         
+000460         03 FILLER   PIC X(25) VALUE 'VERMONT             VT.  '.         
+000470         03 FILLER   PIC X(25) VALUE 'VIRGINIA            VA.  '.         
+000480         03 FILLER   PIC X(25) VALUE 'WASHINGTON          WASH.'.         
+000490         03 FILLER   PIC X(25) VALUE 'WEST VIRGINIA       W.VA.'.         
+000500         03 FILLER   PIC X(25) VALUE 'WISCONSIN           WISC.'.         
+000510         03 FILLER   PIC X(25) VALUE 'WYOMING             WYO .'.         
+000520         03 FILLER   PIC X(25) VALUE 'CANADA              CANA.'.         
+000530         03 FILLER   PIC X(25) VALUE '                        .'.         
+000540         03 FILLER   PIC X(25) VALUE 'HAWAII              HAWA.'.         
+000550         03 FILLER   PIC X(25) VALUE '                        .'.         
+000560         03 FILLER   PIC X(25) VALUE 'ALASKA              ALAS.'.         
+000570     02  STATE-OCCURS  REDEFINES  STATE-NAMES    OCCURS 54                
+000580             INDEXED BY ST-NAME-SUB.                                      
+000590        03 STATES      PIC X(20).                                         
+000600        03 STATES-5POS PIC X(5).                                          

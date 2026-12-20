@@ -1,0 +1,73 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_NAMEINFO)                                     *        
+      *        LIBRARY(TC1.DB2.SRCLIB.D(CPMNMIN))                      *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_NAMEINFO TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             SUBINSD_SEQ_NBR                CHAR(3) NOT NULL,                   
+             ABBR_ALPHA_ST_TEXT             CHAR(2) NOT NULL,                   
+             INSD_TYPE_CODE                 CHAR(2) NOT NULL,                   
+             MAIL_POSTAL_ZIP                CHAR(10) NOT NULL,                  
+             WORK_PHONE                     CHAR(15) NOT NULL,                  
+             OTHER_PHONE                    CHAR(15) NOT NULL,                  
+             INSD_CITY_TEXT                 VARCHAR(28) NOT NULL,               
+             CONTACT_NAME                   VARCHAR(25) NOT NULL,               
+             INSD_ADDRESS_TEXT              VARCHAR(35) NOT NULL,               
+             INSD_ADDRESS_TEXT2             VARCHAR(35) NOT NULL,               
+             CONTACT_PHONE                  CHAR(15) NOT NULL,                  
+             DAYS_NOTIFICATION              CHAR(4) NOT NULL,                   
+             DAYS_NOTIF_CACA                CHAR(4) NOT NULL,                   
+             DAYS_NOTIF_OTHER               CHAR(4) NOT NULL,                   
+             DAYS_NOTIF_REIN                CHAR(4) NOT NULL                    
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_NAMEINFO                       *        
+      ******************************************************************        
+       01  DCLCPM-NAMEINFO.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 SUBINSD-SEQ-NBR      PIC X(3).                                    
+           10 ABBR-ALPHA-ST-TEXT   PIC X(2).                                    
+           10 INSD-TYPE-CODE       PIC X(2).                                    
+           10 MAIL-POSTAL-ZIP      PIC X(10).                                   
+           10 WORK-PHONE           PIC X(15).                                   
+           10 OTHER-PHONE          PIC X(15).                                   
+           10 INSD-CITY-TEXT.                                                   
+              49 INSD-CITY-TEXT-LEN                                             
+                 PIC S9(4) USAGE COMP.                                          
+              49 INSD-CITY-TEXT-TEXT                                            
+                 PIC X(28).                                                     
+           10 CONTACT-NAME.                                                     
+              49 CONTACT-NAME-LEN                                               
+                 PIC S9(4) USAGE COMP.                                          
+              49 CONTACT-NAME-TEXT                                              
+                 PIC X(25).                                                     
+           10 INSD-ADDRESS-TEXT.                                                
+              49 INSD-ADDRESS-TEXT-LEN                                          
+                 PIC S9(4) USAGE COMP.                                          
+              49 INSD-ADDRESS-TEXT-TEXT                                         
+                 PIC X(35).                                                     
+           10 INSD-ADDRESS-TEXT2.                                               
+              49 INSD-ADDRESS-TEXT2-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 INSD-ADDRESS-TEXT2-TEXT                                        
+                 PIC X(35).                                                     
+           10 CONTACT-PHONE        PIC X(15).                                   
+           10 DAYS-NOTIFICATION    PIC X(4).                                    
+           10 DAYS-NOTIF-CACA      PIC X(4).                                    
+           10 DAYS-NOTIF-OTHER     PIC X(4).                                    
+           10 DAYS-NOTIF-REIN      PIC X(4).                                    
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 20      *        
+      ******************************************************************        

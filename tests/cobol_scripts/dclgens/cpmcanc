@@ -1,0 +1,59 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_CANCINFO)                                     *        
+      *        LIBRARY(TC1.DB2.SRCLIB(CPMCANC))                        *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_CANCINFO TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             NEW_POL_NUM                    CHAR(10) NOT NULL,                  
+             NEW_POL_TERM                   SMALLINT NOT NULL,                  
+             NEW_POL_FORM                   CHAR(4) NOT NULL,                   
+             NEW_POL_EFF_DATE               DATE,                               
+             CANC_REASON_CODE               CHAR(2) NOT NULL,                   
+             CANC_REINST_IND                CHAR(1) NOT NULL,                   
+             CANC_HOW_CODE                  CHAR(1) NOT NULL,                   
+             CANC_INS_IND                   CHAR(1) NOT NULL,                   
+             RENWL_TYPE_IND                 CHAR(1) NOT NULL,                   
+             CANC_EFF_DATE                  DATE NOT NULL,                      
+             CANC_CAL_DATE                  DATE,                               
+             ADJ_WAIVED                     CHAR(1) NOT NULL,                   
+             REINST_REASON_TEXT             VARCHAR(20) NOT NULL,               
+             CANCEL_DESC1                   VARCHAR(40) NOT NULL                
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_CANCINFO                       *        
+      ******************************************************************        
+       01  DCLCPM-CANCINFO.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 NEW-POL-NUM          PIC X(10).                                   
+           10 NEW-POL-TERM         PIC S9(4) USAGE COMP.                        
+           10 NEW-POL-FORM         PIC X(4).                                    
+           10 NEW-POL-EFF-DATE     PIC X(10).                                   
+           10 CANC-REASON-CODE     PIC X(2).                                    
+           10 CANC-REINST-IND      PIC X(1).                                    
+           10 CANC-HOW-CODE        PIC X(1).                                    
+           10 CANC-INS-IND         PIC X(1).                                    
+           10 RENWL-TYPE-IND       PIC X(1).                                    
+           10 CANC-EFF-DATE        PIC X(10).                                   
+           10 CANC-CAL-DATE        PIC X(10).                                   
+           10 ADJ-WAIVED           PIC X(1).                                    
+           10 REINST-REASON-TEXT.                                               
+              49 REINST-REASON-TEXT-LEN  PIC S9(4) USAGE COMP.                  
+              49 REINST-REASON-TEXT-TEXT  PIC X(20).                            
+           10 CANCEL-DESC1.                                                     
+              49 CANCEL-DESC1-LEN  PIC S9(4) USAGE COMP.                        
+              49 CANCEL-DESC1-TEXT  PIC X(40).                                  
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 19      *        
+      ******************************************************************        

@@ -1,0 +1,27 @@
+************************************************************************00010000
+       01 MN-ELECTRONIC-TRANSMITTAL.                                    00010100
+************************************************************************00010200
+          02 MN-TRANSMITTAL-RECORD.                                     00010300
+             05 MN-LABEL                       PIC  X(014).             00010400
+             05 MN-E-MAIL-ADDRESS              PIC  X(031).             00010500
+             05 MN-TRANSMITTAL-RECORD-TYPE     PIC  X(002).             00010600
+             05 MN-DATA-TYPE                   PIC  X(003).             00010700
+             05 MN-DATA-RECEIVER-STATE         PIC  9(005).             00010800
+             05 MN-TRANSMISSION-VERSION.                                00010900
+                10 MN-VERSION-JULIAN-DATE      PIC  X(005).             00011000
+                10 MN-VERSION-CONSTANT         PIC  X(001).             00012000
+                10 MN-VERSION-NUMBER           PIC  X(002).             00013000
+             05 MN-SUBMISSION-TYPE-CODE        PIC  X(001).             00014000
+             05 MN-SUBMISSION-REPLACED         PIC  X(008).             00015000
+             05 MN-DATA-PROVIDER-NUMBER        PIC  9(005).             00016000
+             05 MN-DATA-PROVIDER-CONTACT       PIC  X(025).             00017000
+             05 MN-RECEIPT-INDICATOR           PIC  X(001).             00018000
+             05 MN-DATA-PROVIDER-PHONE         PIC  9(010).             00019000
+             05 MN-DATA-PROVIDER-PHONE-EXT     PIC  X(006).             00020000
+             05 MN-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).             00030000
+             05 MN-DATE-PROCESSED              PIC  9(008).             00040000
+             05 MN-MAIL-RECEIPT-TO-STREET      PIC  X(060).             00050000
+             05 MN-MAIL-RECEIPT-TO-CITY        PIC  X(030).             00060000
+             05 MN-MAIL-RECEIPT-TO-STATE       PIC  X(002).             00070000
+             05 MN-MAIL-RECEIPT-TO-ZIP         PIC  X(009).             00080000
+             05 FILLER                         PIC  X(012).             00090000

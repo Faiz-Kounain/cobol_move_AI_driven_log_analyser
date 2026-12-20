@@ -1,0 +1,343 @@
+00001  ID DIVISION.                                                     07/26/12
+00002  PROGRAM-ID. R88287WC.                                            WCOMP087
+00003 *              PROGRAM CONVERTED BY                               07 LV016
+00004 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP087
+00005 *              CONVERSION DATE 05/28/97 01:45:14.                 WCOMP087
+00006 *DATE-COMPILED.                                                   WCOMP087
+00007 *REMARKS.                                                         WCOMP087
+00008 ****************************************************************  WCOMP087
+00009 *    CATALOG NAME  -  WCOMP087.                                   WCOMP087
+00010 *    PROGRAM NAME  -  MERGE SERIAL NUMBERS TO MASTER.             WCOMP087
+00011 *    OS CONVERSION -  10/06/83                                    WCOMP087
+00012 *    PROCESSING    -  THIS MODULE SORTS THE TEMPORARY SERIAL      WCOMP087
+00013 *                     NUMBERS AND MERGES THEM INTO THE NEW UNIT   WCOMP087
+00014 *                     STAT MASTER.                                WCOMP087
+00015 ****************************************************************  WCOMP087
+00016 *    05/16/78 - B.KISAC - SOURCE CODE DOCUMENTED.                 WCOMP087
+00017 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP087
+00018 *S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96      RAO          CL**7
+00019 *S23434 - INCREASE LENGTH OF UNIT STAT MASTER TO 350.   Y. KANEPS    CL**7
+00020 *S22313 - RECOMPILE FOR COPYBOOK WCUSCORR.              Y. KANEPS    CL**8
+00021 *S24924 - RECOMPILE FOR COPYBOOK WCUSCORR.              Y. KANEPS    CL**9
+00022 * 07/12  1361821  07    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL     CL*14
+00023 ****************************************************************  WCOMP087
+00024                                                                   WCOMP087
+00025  ENVIRONMENT DIVISION.                                            WCOMP087
+00026  CONFIGURATION SECTION.                                           WCOMP087
+00027  SOURCE-COMPUTER. IBM-370-3031.                                   WCOMP087
+00028  OBJECT-COMPUTER. IBM-370-3031.                                   WCOMP087
+00029                                                                   WCOMP087
+00030  INPUT-OUTPUT SECTION.                                            WCOMP087
+00031                                                                   WCOMP087
+00032  FILE-CONTROL.                                                    WCOMP087
+00033                                                                   WCOMP087
+00034      SELECT  TEMP-MASTER  ASSIGN TO   TEMPMAS.                    WCOMP087
+00035      SELECT  NEW-MASTER   ASSIGN TO   NEWMAST.                    WCOMP087
+00036      SELECT  SERIAL-FILE  ASSIGN TO   TEMPSER.                    WCOMP087
+00037      SELECT  SORT-FILE    ASSIGN TO   SORTWK01                    WCOMP087
+00038                                       SORTWK02                    WCOMP087
+00039                                       SORTWK03.                   WCOMP087
+00040                                                                   WCOMP087
+00041  DATA DIVISION.                                                   WCOMP087
+00042  FILE SECTION.                                                    WCOMP087
+00043                                                                   WCOMP087
+00044 **********                                                        WCOMP087
+00045 * TEMPORARY UNIT STAT MASTER - INPUT- 350 BYTES                      CL**7
+00046 **********                                                        WCOMP087
+00047  FD  TEMP-MASTER                                                  WCOMP087
+00048      RECORDING MODE IS F                                          WCOMP087
+00049      BLOCK CONTAINS 0 RECORDS                                     WCOMP087
+00050                                .                                  WCOMP087
+00051                                                                   WCOMP087
+00052  01  CORR-RECORD. COPY WCUSCORR REPLACING                            CL*14
+00053                                   ==01  SORT-RECORD.== BY ====.      CL**5
+00054                                                                   WCOMP087
+00055                                                                   WCOMP087
+00056 **********                                                        WCOMP087
+00057 * NEW UNIT STAT MASTER - OUTPUT - 350 BYTES                          CL**7
+00058 **********                                                        WCOMP087
+00059  FD  NEW-MASTER                                                   WCOMP087
+00060      RECORDING MODE IS F                                          WCOMP087
+00061      BLOCK CONTAINS 0 RECORDS                                     WCOMP087
+00062                                      .                            WCOMP087
+00063 *01  NEW-MASTER-RECORD                                 PIC X(140).   CL**2
+00064 **** W.O 20302                                                       CL**7
+00065 *01  NEW-MASTER-RECORD                                 PIC X(215).   CL**7
+00066 **** W.O 23434                                                       CL**7
+00067 *RTS-1361821-B                                                       CL*12
+00068 *01  NEW-MASTER-RECORD                                 PIC X(350).   CL*12
+00069  01  NEW-MASTER-RECORD                                 PIC X(400).   CL*12
+00070 *RTS-1361821-E                                                       CL*12
+00071                                                                   WCOMP087
+00072 **********                                                        WCOMP087
+00073 * SERIAL FILE - DISK INPUT - 22 BYTES                             WCOMP087
+00074 **********                                                        WCOMP087
+00075  FD  SERIAL-FILE                                                  WCOMP087
+00076      BLOCK CONTAINS 0 RECORDS                                     WCOMP087
+00077                                  .                                WCOMP087
+00078                                                                   WCOMP087
+00079  01  SERIAL-RECORD                                     PIC X(22). WCOMP087
+00080                                                                   WCOMP087
+00081 **********                                                        WCOMP087
+00082 * SORT FILE (FOR SERIAL NO FILE) - 22 BYTES                       WCOMP087
+00083 **********                                                        WCOMP087
+00084  SD  SORT-FILE                                                    WCOMP087
+00085                                .                                  WCOMP087
+00086                                                                   WCOMP087
+00087  01  SORT-RECORD.                                                 WCOMP087
+00088      05  SORT-REC1.                                               WCOMP087
+00089          10  FILLER                                  PIC X(3).    WCOMP087
+00090          10  SORT-KEY.                                            WCOMP087
+00091              15  SORT-POLICY                         PIC X(7).    WCOMP087
+00092              15  SORT-EFF-YR                         PIC XX.      WCOMP087
+00093              15  SORT-EFF-MO                         PIC XX.      WCOMP087
+00094              15  SORT-STATE                          PIC XX.      WCOMP087
+00095          10  SORT-RPT-TYPE                           PIC X.       WCOMP087
+00096          10  SORT-SERIAL-NO                          PIC X(5).    WCOMP087
+00097 *Y2K                                                              WCOMP087
+00098      05  Y2K-SORT-EFF-CC                             PIC XX.      WCOMP087
+00099                                                                   WCOMP087
+00100 ***************** WORKING STORAGE ******************************* WCOMP087
+00101                                                                   WCOMP087
+00102  WORKING-STORAGE SECTION.                                         WCOMP087
+00103  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      WCOMP087
+00104                                                                   WCOMP087
+00105  77  NO-TEMPS        VALUE ZEROS PIC S9(8).                       WCOMP087
+00106  77  NO-SERIALS      VALUE ZEROS PIC S9(8).                       WCOMP087
+00107  77  NO-NEWMASTERS   VALUE ZEROS PIC S9(8).                       WCOMP087
+00108  77  SORT-SIZE  VALUE +192000                          PIC S9(6). WCOMP087
+00109  77  SORT-ERROR VALUE +4871                            PIC S9(4). WCOMP087
+00110 *Y2K TEMP FIELDS.                                                 WCOMP087
+00111  77  Y2K-EOF-SW                           PIC X VALUE 'N'.        WCOMP087
+00112      88  EOF                                    VALUE 'Y'.        WCOMP087
+00113  01  Y2K-MASTER-SORT-KEY.                                         WCOMP087
+00114      02 Y2K-MASTER-SORT-POLICY            PIC X(07).              WCOMP087
+00115      02 Y2K-MASTER-SORT-EFF-YR            PIC X(02).              WCOMP087
+00116      02 Y2K-MASTER-SORT-EFF-MO            PIC X(02).              WCOMP087
+00117      02 Y2K-MASTER-SORT-STATE             PIC X(02).              WCOMP087
+00118                                                                   WCOMP087
+00119  01  Y2K-MASTER-SORT-RETURN-KEY.                                  WCOMP087
+00120      02 Y2K-MASTER-SORT-RETURN-POLICY     PIC X(07).              WCOMP087
+00121      02 Y2K-MASTER-SORT-RETURN-EFF-CC     PIC X(02).              WCOMP087
+00122      02 Y2K-MASTER-SORT-RETURN-EFF-YR     PIC X(02).              WCOMP087
+00123      02 Y2K-MASTER-SORT-RETURN-EFF-MO     PIC X(02).              WCOMP087
+00124      02 Y2K-MASTER-SORT-RETURN-STATE      PIC X(02).              WCOMP087
+00125                                                                   WCOMP087
+00126  01  Y2K-SORT-KEY.                                                WCOMP087
+00127      05  Y2K-SORT-POLICY                         PIC X(7).        WCOMP087
+00128      05  Y2K-EFF-CC                              PIC XX.          WCOMP087
+00129      05  Y2K-SORT-EFF-YR                         PIC XX.          WCOMP087
+00130      05  Y2K-SORT-EFF-MO                         PIC XX.          WCOMP087
+00131      05  Y2K-SORT-STATE                          PIC XX.          WCOMP087
+00132 *Y2K ENDED                                                        WCOMP087
+00133                                                                   WCOMP087
+00134  01  FILLER.                                                      WCOMP087
+00135      02 MASTER-KEY.                                               WCOMP087
+00136          04 MK-POLICY                     PIC X(10).              WCOMP087
+00137          04 MK-EFF-YR                     PIC XX.                 WCOMP087
+00138          04 MK-EFF-MO                     PIC XX.                 WCOMP087
+00139          04 MK-STATE                      PIC XX.                 WCOMP087
+00140                                                                   WCOMP087
+00141      02 FILLER  REDEFINES MASTER-KEY.                             WCOMP087
+00142          04 FILLER                        PIC X(03).              WCOMP087
+00143          04 MASTER-SORT-KEY               PIC X(13).              WCOMP087
+00144              EJECT                                                WCOMP087
+00145                                                                   WCOMP087
+00146 ****************** PROCEDURE DIVISION *************************** WCOMP087
+00147                                                                   WCOMP087
+00148  PROCEDURE DIVISION.                                              WCOMP087
+00149                                                                   WCOMP087
+00150 * SORT SERIAL NO FILE - (POLICY/EFF DATE/STATE)                   WCOMP087
+00151                                                                   WCOMP087
+00152      MOVE SORT-SIZE TO SORT-CORE-SIZE.                            WCOMP087
+00153      MOVE SPACES TO MASTER-KEY.                                   WCOMP087
+00154                                                                   WCOMP087
+00155 *    SORT SORT-FILE                                               WCOMP087
+00156 *        ON ASCENDING KEY SORT-KEY                                WCOMP087
+00157 *        USING SERIAL-FILE                                        WCOMP087
+00158 *        OUTPUT PROCEDURE IS 0010-RETURN-SORT-FILE THRU 0090-END. WCOMP087
+00159 *Y2K                                                              WCOMP087
+00160      SORT SORT-FILE                                               WCOMP087
+00161          ON ASCENDING KEY SORT-POLICY                             WCOMP087
+00162                           Y2K-SORT-EFF-CC                         WCOMP087
+00163                           SORT-EFF-YR                             WCOMP087
+00164                           SORT-EFF-MO                             WCOMP087
+00165                           SORT-STATE                              WCOMP087
+00166          INPUT  PROCEDURE IS 0005-Y2K-SORT-FILE    THRU 0005-END  WCOMP087
+00167          OUTPUT PROCEDURE IS 0010-RETURN-SORT-FILE THRU 0090-END. WCOMP087
+00168                                                                   WCOMP087
+00169      IF SORT-RETURN NOT EQUAL TO ZERO                             WCOMP087
+00170          MOVE SORT-ERROR TO RETURN-CODE                           WCOMP087
+00171          DISPLAY 'SORT UNSUCCESSFUL'.                             WCOMP087
+00172                                                                   WCOMP087
+00173 * PRINT CONTROL TOTALS                                            WCOMP087
+00174      DISPLAY  'NO TEMPMASTS  '  NO-TEMPS.                         WCOMP087
+00175      DISPLAY  'NO SERIALS    '  NO-SERIALS.                       WCOMP087
+00176      DISPLAY  'NO NEWMASTERS '  NO-NEWMASTERS.                    WCOMP087
+00177                                                                   WCOMP087
+00178 * CLOSE FILES                                                     WCOMP087
+00179      CLOSE TEMP-MASTER.                                           WCOMP087
+00180      CLOSE NEW-MASTER.                                            WCOMP087
+00181                                                                   WCOMP087
+00182 * EOJ                                                             WCOMP087
+00183      STOP RUN.                                                    WCOMP087
+00184                                                                   WCOMP087
+00185 ****************** Y2K-SORT INPUT SECTION ************************WCOMP087
+00186  0005-Y2K-SORT-FILE    SECTION.                                   WCOMP087
+00187 *********                                                         WCOMP087
+00188      OPEN INPUT SERIAL-FILE.                                      WCOMP087
+00189                                                                   WCOMP087
+00190      READ  SERIAL-FILE                                            WCOMP087
+00191            AT END MOVE 'Y'        TO Y2K-EOF-SW.                  WCOMP087
+00192                                                                   WCOMP087
+00193      PERFORM Y2K-READ-AND-RELEASE THRU Y2K-READ-EXIT              WCOMP087
+00194              UNTIL  EOF.                                          WCOMP087
+00195                                                                   WCOMP087
+00196   0005-END. EXIT.                                                 WCOMP087
+00197                                                                   WCOMP087
+00198  Y2K-READ-AND-RELEASE.                                            WCOMP087
+00199      MOVE  SERIAL-RECORD  TO   SORT-REC1.                         WCOMP087
+00200 *                                                                 WCOMP087
+00201      IF SORT-EFF-YR    < '49'                                     WCOMP087
+00202         MOVE  '20'        TO    Y2K-SORT-EFF-CC                   WCOMP087
+00203      ELSE                                                         WCOMP087
+00204         MOVE  '19'        TO    Y2K-SORT-EFF-CC.                  WCOMP087
+00205                                                                   WCOMP087
+00206      RELEASE SORT-RECORD.                                         WCOMP087
+00207      READ  SERIAL-FILE                                            WCOMP087
+00208           AT END MOVE 'Y'        TO Y2K-EOF-SW.                   WCOMP087
+00209                                                                   WCOMP087
+00210  Y2K-READ-EXIT.                                                   WCOMP087
+00211      EXIT.                                                        WCOMP087
+00212                                                                   WCOMP087
+00213 ****************** SORT OUTPUT SECTION ***************************WCOMP087
+00214  0010-RETURN-SORT-FILE SECTION.                                   WCOMP087
+00215 *********                                                         WCOMP087
+00216      IF SORT-RETURN NOT EQUAL ZEROES                              WCOMP087
+00217          GO TO 0090-END.                                          WCOMP087
+00218                                                                   WCOMP087
+00219 * OPEN FILES                                                      WCOMP087
+00220      OPEN  INPUT   TEMP-MASTER                                    WCOMP087
+00221      OPEN  OUTPUT  NEW-MASTER.                                    WCOMP087
+00222                                                                   WCOMP087
+00223 * READ TEMPORARY UNIT STAT MASTER                                 WCOMP087
+00224  0020-READ-TEMP.                                                  WCOMP087
+00225      READ TEMP-MASTER                                             WCOMP087
+00226           AT END                                                  WCOMP087
+00227              GO TO 0080-COMPLETE-SORT.                            WCOMP087
+00228      ADD 1 TO NO-TEMPS.                                           WCOMP087
+00229                                                                   WCOMP087
+00230 * GET SERIAL NO REC FROM SORT                                     WCOMP087
+00231  0030-RETURN-SORT.                                                WCOMP087
+00232      RETURN SORT-FILE                                             WCOMP087
+00233          AT END                                                   WCOMP087
+00234             GO TO 0060-WRITE-NEW-MASTER.                          WCOMP087
+00235      ADD 1 TO NO-SERIALS.                                         WCOMP087
+00236                                                                   WCOMP087
+00237 * COPY UNIT STAT MASTER, ADDING SERIAL # TO REC 40                WCOMP087
+00238  0040-COMPARE.                                                    WCOMP087
+00239      IF C-CARD-KIND = '40'                                        WCOMP087
+00240         NEXT SENTENCE                                             WCOMP087
+00241      ELSE                                                         WCOMP087
+00242           WRITE NEW-MASTER-RECORD FROM CORR-RECORD                WCOMP087
+00243           ADD 1 TO NO-NEWMASTERS                                  WCOMP087
+00244           PERFORM 0020-READ-TEMP                                  WCOMP087
+00245           GO TO 0040-COMPARE.                                     WCOMP087
+00246      MOVE C-POLICY-NO    TO MK-POLICY.                            WCOMP087
+00247      MOVE C-EFF-YR       TO MK-EFF-YR.                            WCOMP087
+00248      MOVE C-EFF-MO       TO MK-EFF-MO.                            WCOMP087
+00249      MOVE C-STATE        TO MK-STATE.                             WCOMP087
+00250                                                                   WCOMP087
+00251 * COMPARE MAST & SERIAL # REC                                     WCOMP087
+00252  0050-MATCH-TO-MASTER.                                            WCOMP087
+00253                                                                   WCOMP087
+00254 * MAST LOW - COPY TO NEW MAST                                     WCOMP087
+00255 *Y2K BEGIN                                                        WCOMP087
+00256      MOVE MASTER-SORT-KEY  TO  Y2K-MASTER-SORT-KEY.               WCOMP087
+00257      IF Y2K-MASTER-SORT-EFF-YR < '49'                             WCOMP087
+00258         MOVE '20' TO Y2K-MASTER-SORT-RETURN-EFF-CC                WCOMP087
+00259      ELSE                                                         WCOMP087
+00260         MOVE '19' TO Y2K-MASTER-SORT-RETURN-EFF-CC.               WCOMP087
+00261      MOVE Y2K-MASTER-SORT-POLICY TO Y2K-MASTER-SORT-RETURN-POLICY.WCOMP087
+00262      MOVE Y2K-MASTER-SORT-EFF-YR TO Y2K-MASTER-SORT-RETURN-EFF-YR.WCOMP087
+00263      MOVE Y2K-MASTER-SORT-EFF-MO TO Y2K-MASTER-SORT-RETURN-EFF-MO.WCOMP087
+00264      MOVE Y2K-MASTER-SORT-STATE  TO Y2K-MASTER-SORT-RETURN-STATE. WCOMP087
+00265                                                                   WCOMP087
+00266      MOVE SORT-POLICY      TO  Y2K-SORT-POLICY.                   WCOMP087
+00267      MOVE SORT-EFF-YR      TO  Y2K-SORT-EFF-YR.                   WCOMP087
+00268      MOVE SORT-EFF-MO      TO  Y2K-SORT-EFF-MO.                   WCOMP087
+00269      MOVE SORT-STATE       TO  Y2K-SORT-STATE.                    WCOMP087
+00270      IF Y2K-SORT-EFF-YR    <  '49'                                WCOMP087
+00271         MOVE '20'          TO  Y2K-EFF-CC                         WCOMP087
+00272      ELSE                                                         WCOMP087
+00273         MOVE '19'          TO  Y2K-EFF-CC.                        WCOMP087
+00274                                                                   WCOMP087
+00275 *Y2K IF MASTER-SORT-KEY LESS THAN SORT-KEY                        WCOMP087
+00276      IF Y2K-MASTER-SORT-RETURN-KEY LESS THAN Y2K-SORT-KEY         WCOMP087
+00277          WRITE NEW-MASTER-RECORD FROM CORR-RECORD                 WCOMP087
+00278          ADD 1 TO NO-NEWMASTERS                                   WCOMP087
+00279          PERFORM 0020-READ-TEMP                                   WCOMP087
+00280          GO TO 0040-COMPARE.                                      WCOMP087
+00281                                                                   WCOMP087
+00282 * SERIAL # LOW - BYPASS REC                                       WCOMP087
+00283      MOVE MASTER-SORT-KEY  TO  Y2K-MASTER-SORT-KEY.               WCOMP087
+00284      IF Y2K-MASTER-SORT-EFF-YR < '49'                             WCOMP087
+00285         MOVE '20' TO Y2K-MASTER-SORT-RETURN-EFF-CC                WCOMP087
+00286      ELSE                                                         WCOMP087
+00287         MOVE '19' TO Y2K-MASTER-SORT-RETURN-EFF-CC.               WCOMP087
+00288      MOVE Y2K-MASTER-SORT-POLICY TO Y2K-MASTER-SORT-RETURN-POLICY.WCOMP087
+00289      MOVE Y2K-MASTER-SORT-EFF-YR TO Y2K-MASTER-SORT-RETURN-EFF-YR.WCOMP087
+00290      MOVE Y2K-MASTER-SORT-EFF-MO TO Y2K-MASTER-SORT-RETURN-EFF-MO.WCOMP087
+00291      MOVE Y2K-MASTER-SORT-STATE  TO Y2K-MASTER-SORT-RETURN-STATE. WCOMP087
+00292                                                                   WCOMP087
+00293      MOVE SORT-POLICY      TO  Y2K-SORT-POLICY.                   WCOMP087
+00294      MOVE SORT-EFF-YR      TO  Y2K-SORT-EFF-YR.                   WCOMP087
+00295      MOVE SORT-EFF-MO      TO  Y2K-SORT-EFF-MO.                   WCOMP087
+00296      MOVE SORT-STATE       TO  Y2K-SORT-STATE.                    WCOMP087
+00297      IF Y2K-SORT-EFF-YR    <  '49'                                WCOMP087
+00298         MOVE '20'          TO  Y2K-EFF-CC                         WCOMP087
+00299      ELSE                                                         WCOMP087
+00300         MOVE '19'          TO  Y2K-EFF-CC.                        WCOMP087
+00301 *Y2K IF  MASTER-SORT-KEY GREATER THAN SORT-KEY                    WCOMP087
+00302      IF  Y2K-MASTER-SORT-RETURN-KEY GREATER THAN Y2K-SORT-KEY     WCOMP087
+00303          PERFORM 0030-RETURN-SORT                                 WCOMP087
+00304          GO TO 0050-MATCH-TO-MASTER.                              WCOMP087
+00305 *Y2K END.                                                         WCOMP087
+00306                                                                   WCOMP087
+00307 * MATCH - UPDATE 40 REC                                           WCOMP087
+00308      IF SORT-RPT-TYPE = '1'                                       WCOMP087
+00309          MOVE SORT-SERIAL-NO TO C40-FIRST-RPT-SERIAL-NO.          WCOMP087
+00310      IF SORT-RPT-TYPE = '6'                                       WCOMP087
+00311          MOVE SORT-SERIAL-NO TO C40-LOSS-SERIAL-NO.               WCOMP087
+00312      IF SORT-RPT-TYPE = '7'                                       WCOMP087
+00313          MOVE SORT-SERIAL-NO TO C40-PREM-CORR-SERIAL-NO.          WCOMP087
+00314                                                                   WCOMP087
+00315 * WRITE NEW UNIT STAT MAST REC                                    WCOMP087
+00316      WRITE NEW-MASTER-RECORD FROM CORR-RECORD.                    WCOMP087
+00317      ADD 1 TO NO-NEWMASTERS.                                      WCOMP087
+00318                                                                   WCOMP087
+00319 * GO GET NEXT REC                                                 WCOMP087
+00320      GO TO 0020-READ-TEMP.                                        WCOMP087
+00321                                                                   WCOMP087
+00322 * WRITE NEW UNIT STAT MAST REC                                    WCOMP087
+00323  0060-WRITE-NEW-MASTER.                                           WCOMP087
+00324      WRITE NEW-MASTER-RECORD FROM CORR-RECORD.                    WCOMP087
+00325      ADD 1 TO NO-NEWMASTERS.                                      WCOMP087
+00326                                                                   WCOMP087
+00327 * READ TEMP UNIT STAT MAST FILE                                   WCOMP087
+00328      READ TEMP-MASTER AT END GO TO 0090-END.                      WCOMP087
+00329      ADD 1 TO NO-TEMPS.                                           WCOMP087
+00330      GO TO 0060-WRITE-NEW-MASTER.                                 WCOMP087
+00331                                                                   WCOMP087
+00332 * END OF TEMP UNIT STAT MAST INPUT FILE - READ THRU SERIAL NO     WCOMP087
+00333 *        RECS & ACCUM COUNT                                       WCOMP087
+00334  0080-COMPLETE-SORT.                                              WCOMP087
+00335      RETURN SORT-FILE AT END GO TO 0090-END.                      WCOMP087
+00336      ADD 1 TO NO-SERIALS.                                         WCOMP087
+00337      GO TO 0080-COMPLETE-SORT.                                    WCOMP087
+00338                                                                   WCOMP087
+00339 * END OF SORT OUTPUT                                              WCOMP087
+00340  0090-END SECTION.                                                WCOMP087
+00341      DISPLAY 'END OUTPUT'.                                        WCOMP087
+00342  LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                WCOMP087
+00343      CALL 'ILBOABN0' USING LCP-ABND-CODE.                         WCOMP087

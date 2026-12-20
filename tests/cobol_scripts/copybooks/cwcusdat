@@ -1,0 +1,54 @@
+      ******************************************************************00010000
+      *     C L A S - DATES USED IN WC UNIT STAT CYCLE                 *        
+      *                                                                *        
+      *        REPORTING, VALUATION, PICKOFF, CURRENT AND RUN DATES    *00011000
+      *        ARE INITIALIZED IN PROGRAM CLSWCU01 FOR UNIT STAT       *00011000
+      *                                                                *        
+      *  CREATED BY : Y.KANEPS    05/01                                *        
+      *  REVISED BY : X.XXXXXX    __/__                                *        
+      *                                                                *        
+      *    COPYBOOK : CWCUSDAT                       LENGTH :  ?? POS. *        
+      *     USED IN : CLSWCU01, CLSWCU90, CLSWCU99     INIT : CLSWCU01 *        
+      *                                                                *        
+      *                                                                *        
+      *   1. REPORTING DATE  CCYYMM       REPORTING-DATE (FROM PARM)   *        
+      *                      MM/CCYY      VALUATION-DATE               *        
+      *   2. PICKOFF TO DATE CCYY-MM-DD   PICK-OFF-TO-DATE (FROM PARM) *        
+      *   3. CURRENT DATE    CCYYMMDD     CNTL-CURRENT-DATE -          *        
+      *                                                  (FROM SYSTEM) *        
+      *                      MM/DD/CCYY   CNTL-RUN-DATE                *        
+      *                                                                *        
+      ******************************************************************00020000
+       01  CONTROL-STRUCTURE              IS EXTERNAL.                          
+           05  REPORTING-DATE.                                                  
+               10  REPORTING-YEAR.                                              
+                   15  REPT-DATE-CC        PIC X(02).                           
+                   15  REPT-DATE-YY        PIC X(02).                           
+               10  REPORTING-MONTH         PIC X(02).                           
+           05  PICKOFF-TO-DATE.                                                 
+               10  PICKOFF-TO-YEAR.                                             
+                   15  PICKOFF-TO-CC       PIC X(02).                           
+                   15  PICKOFF-TO-YY       PIC X(02).                           
+               10  PICKOFF-TO-FILLER-1     PIC X(01).                           
+               10  PICKOFF-TO-MM           PIC X(02).                           
+               10  PICKOFF-TO-FILLER-2     PIC X(01).                           
+               10  PICKOFF-TO-DD           PIC X(02).                           
+           05  VALUATION-DATE.                                                  
+               10  VALUATION-MONTH         PIC X(02).                           
+               10  VALUATION-FILLER        PIC X(01).                           
+               10  VALUATION-YEAR.                                              
+                   15  VALUATION-CC        PIC X(02).                           
+                   15  VALUATION-YY        PIC X(02).                           
+           05  CNTL-CURRENT-DATE.                                               
+               10  CNTL-CURR-CENT          PIC X(02).                           
+               10  CNTL-CURR-DATE.                                              
+                   15  CNTL-CURR-YY        PIC X(02).                           
+                   15  CNTL-CURR-MM        PIC X(02).                           
+                   15  CNTL-CURR-DD        PIC X(02).                           
+           05  CNTL-RUN-DATE.                                                   
+               10  CNTL-RUN-MM             PIC X(02).                           
+               10  CNTL-RUN-FILLER-1       PIC X(01).                           
+               10  CNTL-RUN-DD             PIC X(02).                           
+               10  CNTL-RUN-FILLER-2       PIC X(01).                           
+               10  CNTL-RUN-CC             PIC X(02).                           
+               10  CNTL-RUN-YY             PIC X(02).                           

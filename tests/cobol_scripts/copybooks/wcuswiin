@@ -1,0 +1,24 @@
+************************************************************************        
+       01  WI-INIT-ELECTRONIC-TRANS.                                            
+************************************************************************        
+           02 WI-INIT-TRANSMITTAL.                                              
+              05 FILLER                PIC  X(014) VALUE SPACE.                 
+              05 FILLER                PIC  X(031) VALUE SPACE.                 
+              05 FILLER                PIC  X(002) VALUE SPACE.                 
+              05 FILLER                PIC  X(003) VALUE SPACE.                 
+              05 FILLER                PIC  9(005) VALUE ZERO.                  
+              05 FILLER                PIC  X(008) VALUE SPACE.                 
+              05 FILLER                PIC  X(001) VALUE SPACE.                 
+              05 FILLER                PIC  X(008) VALUE SPACE.                 
+              05 FILLER                PIC  9(005) VALUE ZERO.                  
+              05 FILLER                PIC  X(025) VALUE SPACE.                 
+              05 FILLER                PIC  X(001) VALUE SPACE.                 
+              05 FILLER                PIC  9(010) VALUE ZERO.                  
+              05 FILLER                PIC  X(006) VALUE SPACE.                 
+              05 FILLER                PIC  9(010) VALUE ZERO.                  
+              05 FILLER                PIC  9(008) VALUE ZERO.                  
+              05 FILLER                PIC  X(060) VALUE SPACE.                 
+              05 FILLER                PIC  X(030) VALUE SPACE.                 
+              05 FILLER                PIC  X(002) VALUE SPACE.                 
+              05 FILLER                PIC  X(009) VALUE SPACE.                 
+              05 FILLER                PIC  X(012) VALUE SPACE.                 

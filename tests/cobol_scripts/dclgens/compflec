@@ -1,0 +1,26 @@
+-               01  COMP-REC-A.                                                  00010000                   G-LEN2000                
+                    05  A-COMPANY-CODE                PIC 9(2).                  00020000 POS   1  LEN   2                           
+                    05  A-COMPANY-RECORD-ID           PIC X(1).                  00030000 POS   3  LEN   1                           
+                    05  A-COMPANY-NAME                PIC X(50).                 00040000 POS   4  LEN  50                           
+                    05  A-COMPANY-ISO-NO              PIC 9(4).                  00050000 POS  54  LEN   4                           
+                    05  ADDRESS-LINE-1                PIC X(254).                00060000 POS  58  LEN 254                           
+                    05  ADDRESS-LINE-2                PIC X(254).                00070000 POS 312  LEN 254                           
+                    05  CITY                          PIC X(254).                00080000 POS 566  LEN 254                           
+                    05  STATE-CD                      PIC 9(2).                  00090000 POS 820  LEN   2                           
+                    05  A-COMPANY-ZIP                 PIC X(10).                 00100000 POS 822  LEN  10                           
+                    05  A-COMPANY-PHONE-NO            PIC X(12).                 00110000 POS 832  LEN  12                           
+                    05  A-COMPANY-IRS-ID              PIC X(15).                 00120000 POS 844  LEN  15                           
+                    05  A-COMPANY-MSO-NO              PIC X(4).                  00130000 POS 859  LEN   4                           
+                    05  A-COMPANY-ABBREV              PIC X(10).                 00140000 POS 863  LEN  10                           
+                    05  A-COMPANY-SAA-CODE            PIC X(4).                  00150000 POS 873  LEN   4                           
+                    05  A-COMPANY-URB-CODE            PIC X(4).                  00160000 POS 877  LEN   4                           
+                    05  START-DT                      PIC X(10).                 00170000 POS 881  LEN  10                           
+                    05  A-COMPANY-SEQUENCE-NO         PIC X(11).                 00180001 POS 891  LEN  11                           
+                    05  A-COMPANY-SEQ-NO REDEFINES A-COMPANY-SEQUENCE-NO         00190001                                            
+                                                      PIC X(11).                 00191001 POS 891  LEN  11                           
+                    05  A-COMPANY-SCRD-CODE           PIC X(4).                  00200001 POS 902  LEN   4                           
+                    05  A-COMPANY-SCRF-CODE           PIC X(4).                  00210001 POS 906  LEN   4                           
+                    05  A-COMPANY-NCRF-CODE           PIC X(4).                  00220001 POS 910  LEN   4                           
+                    05 FILLER                         PIC X(1087).               00230001 POS 914  LEN1087                           
+                                                                                                                                     
+                                                                                             TOTAL LEN2000                           

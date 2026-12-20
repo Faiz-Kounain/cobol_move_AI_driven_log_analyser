@@ -1,0 +1,27 @@
+************************************************************************00010000
+       01 PA-ELECTRONIC-TRANSMITTAL.                                    00010111
+************************************************************************00011000
+          02 PA-TRANSMITTAL-RECORD.                                     00021011
+             05 PA-LABEL                       PIC  X(014).             00023011
+             05 PA-E-MAIL-ADDRESS              PIC  X(031).             00024011
+             05 PA-TRANSMITTAL-RECORD-TYPE     PIC  X(002).             00025011
+             05 PA-DATA-TYPE                   PIC  X(003).             00026011
+             05 PA-DATA-RECEIVER-STATE         PIC  9(005).             00027011
+             05 PA-TRANSMISSION-VERSION.                                00028011
+                10 PA-VERSION-JULIAN-DATE      PIC  X(005).             00028111
+                10 PA-VERSION-CONSTANT         PIC  X(001).             00028211
+                10 PA-VERSION-NUMBER           PIC  X(002).             00028311
+             05 PA-SUBMISSION-TYPE-CODE        PIC  X(001).             00029011
+             05 PA-SUBMISSION-REPLACED         PIC  X(008).             00030011
+             05 PA-DATA-PROVIDER-NUMBER        PIC  9(005).             00040011
+             05 PA-DATA-PROVIDER-CONTACT       PIC  X(025).             00050011
+             05 PA-RECEIPT-INDICATOR           PIC  X(001).             00060011
+             05 PA-DATA-PROVIDER-PHONE         PIC  9(010).             00070011
+             05 PA-DATA-PROVIDER-PHONE-EXT     PIC  X(006).             00080011
+             05 PA-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).             00090011
+             05 PA-DATE-PROCESSED              PIC  9(008).             00100011
+             05 PA-MAIL-RECEIPT-TO-STREET      PIC  X(060).             00110011
+             05 PA-MAIL-RECEIPT-TO-CITY        PIC  X(030).             00120011
+             05 PA-MAIL-RECEIPT-TO-STATE       PIC  X(002).             00130011
+             05 PA-MAIL-RECEIPT-TO-ZIP         PIC  X(009).             00140011
+             05 FILLER                         PIC  X(012).             00150010

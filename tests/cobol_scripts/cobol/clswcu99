@@ -1,0 +1,642 @@
+00001  IDENTIFICATION DIVISION.                                         07/13/01
+00002  PROGRAM-ID.     CLSWCU99.                                        CLSWCU99
+00003  AUTHOR.         Y KANEPS.                                        01 LV002
+00004  DATE-WRITTEN.   MAY 04, 2001.                                    CLSWCU99
+00005  DATE-COMPILED.                                                   CLSWCU99
+00006                                                                   CLSWCU99
+00007 ******************************************************************CLSWCU99
+00008 ******************************************************************CLSWCU99
+00009 * *                                                            * *CLSWCU99
+00010 * *                 C  L  S  W  C  U  9  9                     * *CLSWCU99
+00011 * *                                                            * *CLSWCU99
+00012 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU99
+00013 * *                                                            * *CLSWCU99
+00014 * *     ERROR HANDLING MODULE FOR UNIT STAT PICKOFF CYCLE      * *CLSWCU99
+00015 * *                                                            * *CLSWCU99
+00016 * *                                                            * *CLSWCU99
+00017 * *                                              DB2 :  Y      * *CLSWCU99
+00018 * *                                                    NCAL    * *CLSWCU99
+00019 **                                                              **CLSWCU99
+00020 ******************************************************************CLSWCU99
+00021 ******************************************************************CLSWCU99
+00022                                                                   CLSWCU99
+00023 ******************************************************************CLSWCU99
+00024 *  DATE   LVL  SYS#   BY  ------------ DESCRIPTION -----------   *CLSWCU99
+00025 ******************************************************************CLSWCU99
+00026 *  05/01       24924  YK  NEW PROGRAM                            *CLSWCU99
+00027 *  25/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *        
+      *                 RECOMPILE MODULE AND RELINK                    *        
+00027 ******************************************************************CLSWCU99
+00028                                                                   CLSWCU99
+00029  ENVIRONMENT DIVISION.                                            CLSWCU99
+00030                                                                   CLSWCU99
+00031  CONFIGURATION SECTION.                                           CLSWCU99
+00032                                                                   CLSWCU99
+00033 *SOURCE-COMPUTER.  IBM-370-3081 WITH DEBUGGING MODE.              CLSWCU99
+00034  SOURCE-COMPUTER.  IBM-370-3081.                                  CLSWCU99
+00035  OBJECT-COMPUTER.  IBM-370-3081.                                  CLSWCU99
+00036                                                                   CLSWCU99
+00037  INPUT-OUTPUT SECTION.                                            CLSWCU99
+00038  FILE-CONTROL.                                                    CLSWCU99
+00039                                                                   CLSWCU99
+00040      SELECT  ERROR-PRINT-FILE    ASSIGN TO  ERRPRNT               CLSWCU99
+00041                                  FILE STATUS IS HOLD-FILE-STATUS. CLSWCU99
+00042                                                           EJECT   CLSWCU99
+00043 ******************************************************************CLSWCU99
+00044 ******************************************************************CLSWCU99
+00045 **                                                              **CLSWCU99
+00046 **                 D A T A  -  D I V I S I O N                  **CLSWCU99
+00047 **                                                              **CLSWCU99
+00048 ******************************************************************CLSWCU99
+00049 ******************************************************************CLSWCU99
+00050  DATA DIVISION.                                                   CLSWCU99
+00051  FILE SECTION.                                                    CLSWCU99
+00052                                                                   CLSWCU99
+00053  FD  ERROR-PRINT-FILE                                             CLSWCU99
+00054      LABEL RECORDS ARE OMITTED                                    CLSWCU99
+00055      RECORD CONTAINS 132 CHARACTERS.                              CLSWCU99
+00056                                                                   CLSWCU99
+00057  01  ERROR-PRINT-REC.                                             CLSWCU99
+00058      05  FILLER                   PIC X(132).                     CLSWCU99
+00059                                                                   CLSWCU99
+00060                                                       EJECT       CLSWCU99
+00061 ******************************************************************CLSWCU99
+00062 *                                                                *CLSWCU99
+00063 *                 W O R K I N G - S T O R A G E                  *CLSWCU99
+00064 *                                                                *CLSWCU99
+00065 ******************************************************************CLSWCU99
+00066                                                                   CLSWCU99
+00067  WORKING-STORAGE SECTION.                                         CLSWCU99
+00068                                                                   CLSWCU99
+00069  01  FILLER                       PIC X(36)  VALUE                CLSWCU99
+00070          'CLSWCU99 WORKING STORAGE STARTS HERE'.                  CLSWCU99
+00071                                                                   CLSWCU99
+00072  01  CONSTANT-FIELDS.                                             CLSWCU99
+00073      05  MODULE-NAME              PIC X(08)   VALUE 'CLSWCU99'.   CLSWCU99
+00074                                                                   CLSWCU99
+00075 ******************************************************************CLSWCU99
+00076 *    E X T E R N A L       A R E A                               *CLSWCU99
+00077 ******************************************************************CLSWCU99
+00078                                                                   CLSWCU99
+00079  01  EXTERNAL-CODES        IS  EXTERNAL.                          CLSWCU99
+00080      05  EX-ERROR-CODE            PIC X(01).                      CLSWCU99
+00081          88  NO-ERRORS                VALUE 'N'.                  CLSWCU99
+00082          88  FATAL-ERROR              VALUE 'Y'.                  CLSWCU99
+00083                                                                   CLSWCU99
+00084 ******************************************************************CLSWCU99
+00085 *    H O S T     V A R I A B L E S                               *CLSWCU99
+00086 ******************************************************************CLSWCU99
+00087                                                                   CLSWCU99
+00088  01  HOST-VARIABLES.                                              CLSWCU99
+00089      05  HOST-MSG-CODE                PIC X(04)  VALUE SPACES.    CLSWCU99
+00090                                                                   CLSWCU99
+00091 ******************************************************************CLSWCU99
+00092 *    L I T E R A L S                                             *CLSWCU99
+00093 ******************************************************************CLSWCU99
+00094                                                                   CLSWCU99
+00095  01  HOLD-LITERALS.                                               CLSWCU99
+00096      05  HOLD-NO-ERROR-MSG            PIC X(45)                   CLSWCU99
+00097          VALUE 'MESSAGE_CODE     NOT FOUND ON MESSAGE TABLE  '.   CLSWCU99
+00098      05  HOLD-ERROR-MSG               PIC X(45)                   CLSWCU99
+00099          VALUE 'ERROR SELECTING FROM MESSAGE TABLE CLSWCU99  '.   CLSWCU99
+00100      05  HOLD-ERROR-MSG-DP            PIC X(45)                   CLSWCU99
+00101          VALUE 'ERROR UPDATING TRANSUMM TABLE '.                  CLSWCU99
+00102      05  FILE-STATUS-LITERAL          PIC X(14)                   CLSWCU99
+00103                                       VALUE 'FILE STATUS = '.     CLSWCU99
+00104                                                                   CLSWCU99
+00105 ******************************************************************CLSWCU99
+00106 *    H O L D     A R E A                                         *CLSWCU99
+00107 ******************************************************************CLSWCU99
+00108                                                                   CLSWCU99
+00109                                                                   CLSWCU99
+00110  01  HOLD-NUMBER-OF-PRINT-LINES.                                  CLSWCU99
+00111      05  HOLD-LINE-COUNTER            PIC S9(04) VALUE +0  COMP.  CLSWCU99
+00112      05  HOLD-SQL-ERR-COUNTER         PIC S9(04) VALUE +0  COMP.  CLSWCU99
+00113                                                                   CLSWCU99
+00114  01  HOLD-COMP-FIELDS.                                            CLSWCU99
+00115      05  HOLD-LINE-CTRL               PIC S9(04) VALUE +0  COMP.  CLSWCU99
+00116                                                                   CLSWCU99
+00117  01  HOLD-AREA.                                                   CLSWCU99
+00118      05  HOLD-FILE-STATUS             PIC X(02)  VALUE SPACES.    CLSWCU99
+00119      05  HOLD-FILE-STATUS-R           REDEFINES HOLD-FILE-STATUS  CLSWCU99
+00120                                       PIC 9(02).                  CLSWCU99
+00121      05  HOLD-PAGE-COUNT              PIC 9(03)  VALUE ZEROES.    CLSWCU99
+00122      05  HOLD-ERROR-MSG-LITERAL-51.                               CLSWCU99
+00123          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU99
+00124          10  HOLD-ERROR-MSG-LITERAL-50 PIC X(50) VALUE SPACE.     CLSWCU99
+00125                                                                   CLSWCU99
+00126                                                                   CLSWCU99
+00127 ******************************************************************CLSWCU99
+00128 *    S W I T C H E S                                             *CLSWCU99
+00129 ******************************************************************CLSWCU99
+00130                                                                   CLSWCU99
+00131  01  WS-SWITCHES.                                                 CLSWCU99
+00132      05  ERROR-SW                     PIC X(01)  VALUE  'N'.      CLSWCU99
+00133          88  NO-ERROR                            VALUE  'N'.      CLSWCU99
+00134          88  FATAL-ERR                           VALUE  'Y'.      CLSWCU99
+00135                                                                   CLSWCU99
+00136      05  ERROR-PRINT-OPEN-SW          PIC X(01)  VALUE  'N'.      CLSWCU99
+00137          88  ERROR-PRINT-OPEN                    VALUE  'Y'.      CLSWCU99
+00138                                                                   CLSWCU99
+00139      05  SUPPRESS-SQL-LINES-SW        PIC X(01)  VALUE  'N'.      CLSWCU99
+00140          88  SUPPRESS-SQL-LINES                  VALUE  'Y'.      CLSWCU99
+00141                                                                   CLSWCU99
+00142 ******************************************************************CLSWCU99
+00143 *    D B 2    E R R O R     A R E A                              *CLSWCU99
+00144 ******************************************************************CLSWCU99
+00145                                                                   CLSWCU99
+00146  01  DSNTIAR                     PIC X(08)  VALUE 'DSNTIAR'.      CLSWCU99
+00147  01  DB2-ERROR-TEXT-LEN          PIC S9(09) COMP VALUE +79.       CLSWCU99
+00148                                                                   CLSWCU99
+00149  01  DB2-ERROR-MESSAGE.                                           CLSWCU99
+00150      05  DB2-ERROR-LEN           PIC S9(4) COMP VALUE +632.       CLSWCU99
+00151      05  DB2-ERROR-TEXT          PIC X(79)   OCCURS 8             CLSWCU99
+00152                                  INDEXED BY DB2-ERR-INDEX.        CLSWCU99
+00153                                                                   CLSWCU99
+00154 ******************************************************************CLSWCU99
+00155 *    H E A D I N G S                                             *CLSWCU99
+00156 ******************************************************************CLSWCU99
+00157                                                                   CLSWCU99
+00158  01  HEADING-1.                                                   CLSWCU99
+00159      05  FILLER                       PIC X(18)  VALUE            CLSWCU99
+00160          'RUN DATE..........'.                                    CLSWCU99
+00161      05  HDG1-RUN-DATE                PIC X(10)  VALUE SPACES.    CLSWCU99
+00162      05  FILLER                       PIC X(23)  VALUE SPACES.    CLSWCU99
+00163      05  HDG-COMPANY-NAME             PIC X(45)  VALUE            CLSWCU99
+00164          'SELECTIVE INSURANCE GROUP, INC.              '.         CLSWCU99
+00165      05  FILLER                       PIC X(17)  VALUE SPACES.    CLSWCU99
+00166      05  FILLER                       PIC X(19)  VALUE            CLSWCU99
+00167          'REPORT=RCLSM8101002'.                                      CL**2
+00168                                                                   CLSWCU99
+00169  01  HEADING-2.                                                   CLSWCU99
+00170      05  FILLER                       PIC X(18)  VALUE            CLSWCU99
+00171          'VALUATION DATE....'.                                    CLSWCU99
+00172      05  HDG2-VAL-DATE                PIC X(07)  VALUE SPACES.    CLSWCU99
+00173      05  FILLER                       PIC X(23)  VALUE SPACES.    CLSWCU99
+00174      05  FILLER                       PIC X(35)  VALUE            CLSWCU99
+00175          '     CLAS UNIT STAT ERROR REPORT   '.                   CLSWCU99
+00176      05  FILLER                       PIC X(30)  VALUE SPACES.    CLSWCU99
+00177      05  FILLER                       PIC X(06)  VALUE            CLSWCU99
+00178                                       'PAGE  '.                   CLSWCU99
+00179      05  HDG2-PAGE-NO                 PIC ZZ9    VALUE ZERO.      CLSWCU99
+00180      05  FILLER                       PIC X(10)  VALUE SPACES.    CLSWCU99
+00181                                                                   CLSWCU99
+00182  01  ERROR-PRINT-HDR-1.                                           CLSWCU99
+00183      05  FILLER                       PIC X(16)  VALUE SPACE.     CLSWCU99
+00184      05  FILLER                       PIC X(07)  VALUE            CLSWCU99
+00185                                                  'POLICY '.       CLSWCU99
+00186      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00187      05  FILLER                       PIC X(05)  VALUE            CLSWCU99
+00188                                                  'TRANS'.         CLSWCU99
+00189      05  FILLER                       PIC X(101) VALUE SPACE.     CLSWCU99
+00190                                                                   CLSWCU99
+00191  01  ERROR-PRINT-HDR-2.                                           CLSWCU99
+00192      05  FILLER                       PIC X(13)  VALUE            CLSWCU99
+00193                                                  'POLICY NUMBER'. CLSWCU99
+00194      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00195      05  FILLER                       PIC X(07)  VALUE 'TERM NO'. CLSWCU99
+00196      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00197      05  FILLER                       PIC X(03)  VALUE 'NUM'.     CLSWCU99
+00198      05  FILLER                       PIC X(05)  VALUE SPACE.     CLSWCU99
+00199      05  FILLER                       PIC X(08)  VALUE            CLSWCU99
+00200                                                       'PROGRAM '. CLSWCU99
+00201      05  FILLER                       PIC X(14)  VALUE SPACE.     CLSWCU99
+00202      05  FILLER                       PIC X(20)  VALUE            CLSWCU99
+00203                                           'EXPLANATION OF ERROR'. CLSWCU99
+00204      05  FILLER                       PIC X(56)  VALUE SPACE.     CLSWCU99
+00205                                                                   CLSWCU99
+00206  01  ERROR-PRINT-UNDERLINE-2.                                     CLSWCU99
+00207      05  FILLER                       PIC X(13)  VALUE            CLSWCU99
+00208                                                  '_____________'. CLSWCU99
+00209      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00210      05  FILLER                       PIC X(07)  VALUE '_______'. CLSWCU99
+00211      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00212      05  FILLER                       PIC X(05)  VALUE '_____'.   CLSWCU99
+00213      05  FILLER                       PIC X(03)  VALUE SPACE.     CLSWCU99
+00214      05  FILLER                       PIC X(07)  VALUE '_______'. CLSWCU99
+00215      05  FILLER                       PIC X(15)  VALUE SPACE.     CLSWCU99
+00216      05  FILLER                       PIC X(20)  VALUE            CLSWCU99
+00217                                           '____________________'. CLSWCU99
+00218      05  FILLER                       PIC X(56)  VALUE SPACE.     CLSWCU99
+00219                                                                   CLSWCU99
+00220  01  ERROR-PRINT-INFO.                                            CLSWCU99
+00221      05  PT-POL-NUM                   PIC X(10)  VALUE SPACE.     CLSWCU99
+00222      05  FILLER                       PIC X(06)  VALUE SPACE.     CLSWCU99
+00223      05  PT-POL-TERM                  PIC ZZZ9   VALUE ZERO.      CLSWCU99
+00224      05  FILLER                       PIC X(05)  VALUE SPACE.     CLSWCU99
+00225      05  PT-TRANS-SER-NUM             PIC ZZZ9   VALUE ZERO.      CLSWCU99
+00226      05  FILLER                       PIC X(05)  VALUE SPACE.     CLSWCU99
+00227      05  PT-PROGRAM-NAME              PIC X(08)  VALUE SPACE.     CLSWCU99
+00228      05  FILLER                       PIC X(06)  VALUE SPACE.     CLSWCU99
+00229      05  PT-ERROR-TEXT.                                           CLSWCU99
+00230          10  PT-SEARCH-FIELD          PIC X(19)  VALUE SPACE.     CLSWCU99
+00231          10  PT-ERROR-MSG             PIC X(51)  VALUE SPACE.     CLSWCU99
+00232          10  FILLER                   PIC X(14)  VALUE SPACE.     CLSWCU99
+00233      05  FILLER  REDEFINES  PT-ERROR-TEXT.                        CLSWCU99
+00234          10  PT-FILE-STATUS-LITERAL   PIC X(14).                  CLSWCU99
+00235          10  PT-FILE-STATUS           PIC X(02).                  CLSWCU99
+00236          10  PT-FILLER-1              PIC X(01).                  CLSWCU99
+00237          10  PT-ERROR-MSG-R           PIC X(50).                  CLSWCU99
+00238          10  PT-FILLER-2              PIC X(17).                  CLSWCU99
+00239                                                                   CLSWCU99
+00240  01  ERROR-PRINT-INFO-SQL.                                        CLSWCU99
+00241      05  FILLER                       PIC X(47)  VALUE SPACE.     CLSWCU99
+00242      05  PT-SQL-LINES.                                            CLSWCU99
+00243          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU99
+00244          10  PT-SQL-LINE-CODE         PIC X(08)  VALUE SPACE.     CLSWCU99
+00245          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU99
+00246          10  PT-SQL-LINE-DESC         PIC X(75)  VALUE SPACE.     CLSWCU99
+00247                                                                   CLSWCU99
+00248 ******************************************************************CLSWCU99
+00249 *    C O P Y B O O K S                                           *CLSWCU99
+00250 ******************************************************************CLSWCU99
+00251                                                                   CLSWCU99
+00252  COPY CWCUSDAT.                                                   CLSWCU99
+00253                                                                   CLSWCU99
+00254      EXEC SQL                                                     CLSWCU99
+00255          INCLUDE CWCUSERR                                         CLSWCU99
+00256      END-EXEC.                                                    CLSWCU99
+00257                                                                   CLSWCU99
+00258 ******************************************************************CLSWCU99
+00259 *    I N C L U D E S                                             *CLSWCU99
+00260 ******************************************************************CLSWCU99
+00261                                                                   CLSWCU99
+00262      EXEC SQL                                                     CLSWCU99
+00263          INCLUDE CCWMGTXT                                         CLSWCU99
+00264      END-EXEC.                                                    CLSWCU99
+00265                                                                   CLSWCU99
+00266      EXEC SQL                                                     CLSWCU99
+00267          INCLUDE SQLCA                                            CLSWCU99
+00268      END-EXEC.                                                    CLSWCU99
+00269                                                                   CLSWCU99
+00270      EXEC SQL                                                     CLSWCU99
+00271           INCLUDE CPMTRSM                                         CLSWCU99
+00272      END-EXEC.                                                    CLSWCU99
+00273                                                                   CLSWCU99
+00274                                                                   CLSWCU99
+00275 ******************************************************************CLSWCU99
+00276 *    L I N K A G E - S E C T I O N                               *CLSWCU99
+00277 ******************************************************************CLSWCU99
+00278                                                           EJECT   CLSWCU99
+00279  LINKAGE SECTION.                                                 CLSWCU99
+00280                                                                   CLSWCU99
+00281  COPY CLSTPOL.                                                    CLSWCU99
+00282  01  LS-SQLCA                    PIC X(136).                      CLSWCU99
+00283                                                                   CLSWCU99
+00284  01  LS-MODULE-NAME              PIC X(08).                       CLSWCU99
+00285                                                           EJECT   CLSWCU99
+00286 ******************************************************************CLSWCU99
+00287 *                                                                *CLSWCU99
+00288 *               P R O C E D U R E  D I V I S I O N               *CLSWCU99
+00289 *                                                                *CLSWCU99
+00290 ******************************************************************CLSWCU99
+00291                                                                   CLSWCU99
+00292  PROCEDURE DIVISION  USING  LS-SQLCA                              CLSWCU99
+00293                             LS-MODULE-NAME.                       CLSWCU99
+00294                                                                   CLSWCU99
+00295 ******************************************************************CLSWCU99
+00296 *                                                                *CLSWCU99
+00297 *                         0000-MAINLINE                          *CLSWCU99
+00298 *                                                                *CLSWCU99
+00299 ******************************************************************CLSWCU99
+00300                                                                   CLSWCU99
+00301  0000-MAINLINE.                                                   CLSWCU99
+00302                                                                   CLSWCU99
+00303 D    DISPLAY '-----------CLSWCU99---------------'.                CLSWCU99
+00304 D    DISPLAY 'LS-SQLCA       = ' LS-SQLCA.                        CLSWCU99
+00305 D    DISPLAY 'LS-MODULE-NAME = ' LS-MODULE-NAME.                  CLSWCU99
+00306 D    DISPLAY 'EI-US-POL-NUM       = ' EI-US-POL-NUM.              CLSWCU99
+00307 D    DISPLAY 'EI-US-POL-TERM      = ' EI-US-POL-TERM.             CLSWCU99
+00308 D    DISPLAY 'EI-US-TRANS-SER-NUM = ' EI-US-TRANS-SER-NUM.        CLSWCU99
+00309 D    DISPLAY 'EI-US-MSG-CODE      = ' EI-US-MSG-CODE.             CLSWCU99
+00310 D    DISPLAY '----------------------------------'.                CLSWCU99
+00311                                                                   CLSWCU99
+00312      MOVE LS-SQLCA             TO  SQLCA.                         CLSWCU99
+00313                                                                   CLSWCU99
+00314      IF  FATAL-ERROR                                              CLSWCU99
+00315          EVALUATE SQLCODE                                         CLSWCU99
+00316              WHEN   100                                           CLSWCU99
+00317              WHEN  -811                                           CLSWCU99
+00318                  IF  EI-US-POL-NUM  EQUAL  SPACES                 CLSWCU99
+00319                      CONTINUE                                     CLSWCU99
+00320                  ELSE                                             CLSWCU99
+00321                      DISPLAY '>>POLICY IN UNIT STAT ERROR>>>'     CLSWCU99
+00322                      PERFORM   4000-UPDATE-TRANSUMM               CLSWCU99
+00323                  END-IF                                           CLSWCU99
+00324          END-EVALUATE                                             CLSWCU99
+00325      END-IF.                                                      CLSWCU99
+00326                                                                   CLSWCU99
+00327      EVALUATE  SQLCODE                                            CLSWCU99
+00328          WHEN  -805                                               CLSWCU99
+00329          WHEN  -911                                               CLSWCU99
+00330          WHEN  -923                                               CLSWCU99
+00331          WHEN  -924                                               CLSWCU99
+00332          WHEN  -904                                               CLSWCU99
+00333              SET  FATAL-ERROR  TO  TRUE                           CLSWCU99
+00334          WHEN  -803                                               CLSWCU99
+00335              IF  EI-US-POL-NUM  EQUAL  SPACES                     CLSWCU99
+00336                  CONTINUE                                         CLSWCU99
+00337              ELSE                                                 CLSWCU99
+00338                  DISPLAY '>>>>>DUPLICATE POLICY>>>>>>'            CLSWCU99
+00339                  PERFORM   4000-UPDATE-TRANSUMM                   CLSWCU99
+00340              END-IF                                               CLSWCU99
+00341      END-EVALUATE.                                                CLSWCU99
+00342                                                                   CLSWCU99
+00343      INITIALIZE ERROR-SW                                          CLSWCU99
+00344                 SUPPRESS-SQL-LINES-SW.                            CLSWCU99
+00345                                                                   CLSWCU99
+00346      EVALUATE  SQLCODE                                            CLSWCU99
+00347          WHEN   100                                               CLSWCU99
+00348          WHEN  -811                                               CLSWCU99
+00349              MOVE 'Y' TO SUPPRESS-SQL-LINES-SW                    CLSWCU99
+00350      END-EVALUATE.                                                CLSWCU99
+00351                                                                   CLSWCU99
+00352      PERFORM 0100-OPEN-PRINT-FILE.                                CLSWCU99
+00353                                                                   CLSWCU99
+00354      IF (HOLD-LINE-COUNTER = +00)  OR                             CLSWCU99
+00355         (HOLD-LINE-COUNTER > +50)                                 CLSWCU99
+00356          MOVE +7         TO HOLD-LINE-COUNTER                     CLSWCU99
+00357          PERFORM  0200-PRINT-HEADINGS                             CLSWCU99
+00358      END-IF.                                                      CLSWCU99
+00359                                                                   CLSWCU99
+00360      PERFORM  0300-FORMAT-AND-WRITE-MSG.                          CLSWCU99
+00361                                                                   CLSWCU99
+00362      IF ERROR-PRINT-OPEN                                          CLSWCU99
+00363          PERFORM 0700-CLOSE-PRINT-FILE                            CLSWCU99
+00364      END-IF.                                                      CLSWCU99
+00365                                                                   CLSWCU99
+00366  0000-EXIT.                                                       CLSWCU99
+00367      GOBACK.                                                      CLSWCU99
+00368                                                                   CLSWCU99
+00369 ******************************************************************CLSWCU99
+00370 *                                                                *CLSWCU99
+00371 *                    0100-OPEN-PRINT-FILE                        *CLSWCU99
+00372 *                                                                *CLSWCU99
+00373 ******************************************************************CLSWCU99
+00374                                                                   CLSWCU99
+00375  0100-OPEN-PRINT-FILE.                                            CLSWCU99
+00376                                                                   CLSWCU99
+00377      OPEN OUTPUT ERROR-PRINT-FILE.                                CLSWCU99
+00378                                                                   CLSWCU99
+00379      IF  HOLD-FILE-STATUS NOT EQUAL ZERO                          CLSWCU99
+00380 *        MOVE  'Y'       TO  ERROR-SW                             CLSWCU99
+00381          SET  FATAL-ERROR      TO  TRUE                           CLSWCU99
+00382          DISPLAY '********************************'               CLSWCU99
+00383          DISPLAY 'BAD OPEN FILE STATUS IN CLSWCU99'               CLSWCU99
+00384          DISPLAY 'FILE STATUS = ' HOLD-FILE-STATUS                CLSWCU99
+00385          DISPLAY '********************************'               CLSWCU99
+00386          MOVE  'N'             TO  ERROR-PRINT-OPEN-SW            CLSWCU99
+00387      ELSE                                                         CLSWCU99
+00388          MOVE  'Y'             TO  ERROR-PRINT-OPEN-SW            CLSWCU99
+00389      END-IF.                                                      CLSWCU99
+00390                                                                   CLSWCU99
+00391 ******************************************************************CLSWCU99
+00392 *                                                                *CLSWCU99
+00393 *                    0200-PRINT-HEADINGS                         *CLSWCU99
+00394 *                                                                *CLSWCU99
+00395 ******************************************************************CLSWCU99
+00396                                                                   CLSWCU99
+00397  0200-PRINT-HEADINGS.                                             CLSWCU99
+00398                                                                   CLSWCU99
+00399      ADD  1                              TO  HOLD-PAGE-COUNT.     CLSWCU99
+00400      MOVE HOLD-PAGE-COUNT                TO  HDG2-PAGE-NO.        CLSWCU99
+00401      MOVE  CNTL-RUN-DATE                 TO  HDG1-RUN-DATE.       CLSWCU99
+00402                                                                   CLSWCU99
+00403      MOVE  HEADING-1                     TO  ERROR-PRINT-REC.     CLSWCU99
+00404                                                                   CLSWCU99
+00405      WRITE  ERROR-PRINT-REC  AFTER ADVANCING PAGE.                CLSWCU99
+00406                                                                   CLSWCU99
+00407      IF  HOLD-FILE-STATUS NOT EQUAL ZERO                          CLSWCU99
+00408 *        MOVE  'Y'       TO  ERROR-SW                             CLSWCU99
+00409          SET  FATAL-ERROR      TO  TRUE                           CLSWCU99
+00410          DISPLAY '*********************************'              CLSWCU99
+00411          DISPLAY 'BAD WRITE FILE STATUS IN CLSWCU99'              CLSWCU99
+00412          DISPLAY 'FILE STATUS = ' HOLD-FILE-STATUS                CLSWCU99
+00413          DISPLAY '*********************************'              CLSWCU99
+00414      ELSE                                                         CLSWCU99
+00415          MOVE  VALUATION-DATE            TO  HDG2-VAL-DATE        CLSWCU99
+00416                                                                   CLSWCU99
+00417          MOVE  HEADING-2                 TO  ERROR-PRINT-REC      CLSWCU99
+00418          MOVE  1                         TO  HOLD-LINE-CTRL       CLSWCU99
+00419          PERFORM 0500-WRITE-LINE                                  CLSWCU99
+00420                                                                   CLSWCU99
+00421          MOVE  ERROR-PRINT-HDR-1         TO  ERROR-PRINT-REC      CLSWCU99
+00422          MOVE  2                         TO  HOLD-LINE-CTRL       CLSWCU99
+00423          PERFORM 0500-WRITE-LINE                                  CLSWCU99
+00424                                                                   CLSWCU99
+00425          MOVE  ERROR-PRINT-HDR-2         TO  ERROR-PRINT-REC      CLSWCU99
+00426          MOVE  1                         TO  HOLD-LINE-CTRL       CLSWCU99
+00427          PERFORM 0500-WRITE-LINE                                  CLSWCU99
+00428                                                                   CLSWCU99
+00429          MOVE  ERROR-PRINT-UNDERLINE-2   TO  ERROR-PRINT-REC      CLSWCU99
+00430          MOVE  0                         TO  HOLD-LINE-CTRL       CLSWCU99
+00431          PERFORM 0500-WRITE-LINE                                  CLSWCU99
+00432      END-IF.                                                      CLSWCU99
+00433                                                                   CLSWCU99
+00434 ******************************************************************CLSWCU99
+00435 *                                                                *CLSWCU99
+00436 *                    0300-FORMAT-AND-WRITE-MSG                   *CLSWCU99
+00437 *                                                                *CLSWCU99
+00438 ******************************************************************CLSWCU99
+00439                                                                   CLSWCU99
+00440  0300-FORMAT-AND-WRITE-MSG.                                       CLSWCU99
+00441                                                                   CLSWCU99
+00442      ADD  +2                       TO  HOLD-LINE-COUNTER.         CLSWCU99
+00443                                                                   CLSWCU99
+00444      MOVE  SPACE                   TO  ERROR-PRINT-INFO.          CLSWCU99
+00445                                                                   CLSWCU99
+00446      MOVE  LS-MODULE-NAME          TO  PT-PROGRAM-NAME.           CLSWCU99
+00447      MOVE  EI-US-POL-NUM           TO  PT-POL-NUM.                CLSWCU99
+00448      MOVE  EI-US-POL-TERM          TO  PT-POL-TERM.               CLSWCU99
+00449      MOVE  EI-US-TRANS-SER-NUM     TO  PT-TRANS-SER-NUM.          CLSWCU99
+00450                                                                   CLSWCU99
+00451      PERFORM 3000-FIND-ERROR-MESSAGE.                             CLSWCU99
+00452                                                                   CLSWCU99
+00453      IF  EI-US-MSG-CODE     LESS THAN '1000'                      CLSWCU99
+00454          MOVE  FILE-STATUS-LITERAL   TO  PT-FILE-STATUS-LITERAL   CLSWCU99
+00455          MOVE  EI-US-FILE-STATUS     TO  PT-FILE-STATUS           CLSWCU99
+00456          MOVE  SPACES                TO  PT-FILLER-1              CLSWCU99
+00457                                          PT-FILLER-2              CLSWCU99
+00458          MOVE  HOLD-ERROR-MSG-LITERAL-51 TO PT-ERROR-MSG-R        CLSWCU99
+00459      ELSE                                                         CLSWCU99
+00460          IF  EI-US-SEARCH-FIELD    GREATER   SPACE                CLSWCU99
+00461              MOVE  EI-US-SEARCH-FIELD        TO  PT-SEARCH-FIELD  CLSWCU99
+00462              MOVE  HOLD-ERROR-MSG-LITERAL-51 TO  PT-ERROR-MSG     CLSWCU99
+00463          ELSE                                                     CLSWCU99
+00464              MOVE  HOLD-ERROR-MSG-LITERAL-50 TO  PT-ERROR-MSG     CLSWCU99
+00465          END-IF                                                   CLSWCU99
+00466      END-IF.                                                      CLSWCU99
+00467                                                                   CLSWCU99
+00468      MOVE  ERROR-PRINT-INFO        TO  ERROR-PRINT-REC.           CLSWCU99
+00469      MOVE  2                       TO  HOLD-LINE-CTRL.            CLSWCU99
+00470      PERFORM 0500-WRITE-LINE.                                     CLSWCU99
+00471                                                                   CLSWCU99
+00472      IF (EI-US-MSG-CODE GREATER THAN '0999'   AND                 CLSWCU99
+00473          EI-US-MSG-CODE    LESS THAN '2000')                      CLSWCU99
+00474          ADD +1         TO HOLD-SQL-ERR-COUNTER                   CLSWCU99
+00475          PERFORM 0300-GET-SQL-MSG                                 CLSWCU99
+00476          PERFORM 0400-WRITE-MSG                                   CLSWCU99
+00477             VARYING DB2-ERR-INDEX FROM 1 BY 1                     CLSWCU99
+00478                UNTIL DB2-ERR-INDEX GREATER THAN 8                 CLSWCU99
+00479      END-IF.                                                      CLSWCU99
+00480                                                                   CLSWCU99
+00481      MOVE  SPACE        TO  ERROR-INFORMATION-US-RECORD.          CLSWCU99
+00482      MOVE  '0000'       TO  EI-US-MSG-CODE.                       CLSWCU99
+00483                                                                   CLSWCU99
+00484      IF  HOLD-SQL-ERR-COUNTER GREATER THAN +9                     CLSWCU99
+00485 *        MOVE  'Y'       TO  ERROR-SW                             CLSWCU99
+00486          SET  FATAL-ERROR      TO  TRUE                           CLSWCU99
+00487      END-IF.                                                      CLSWCU99
+00488                                                                   CLSWCU99
+00489 ******************************************************************CLSWCU99
+00490 *                                                                *CLSWCU99
+00491 *                    0300-GET-SQL-MSG                            *CLSWCU99
+00492 *                                                                *CLSWCU99
+00493 ******************************************************************CLSWCU99
+00494                                                                   CLSWCU99
+00495  0300-GET-SQL-MSG.                                                CLSWCU99
+00496                                                                   CLSWCU99
+00497      CALL DSNTIAR        USING   LS-SQLCA                         CLSWCU99
+00498                                  DB2-ERROR-MESSAGE                CLSWCU99
+00499                                  DB2-ERROR-TEXT-LEN.              CLSWCU99
+00500                                                                   CLSWCU99
+00501 ******************************************************************CLSWCU99
+00502 *                                                                *CLSWCU99
+00503 *                    0400-WRITE-MSG                              *CLSWCU99
+00504 *                                                                *CLSWCU99
+00505 ******************************************************************CLSWCU99
+00506                                                                   CLSWCU99
+00507  0400-WRITE-MSG.                                                  CLSWCU99
+00508                                                                   CLSWCU99
+00509      IF DB2-ERROR-TEXT (DB2-ERR-INDEX) GREATER THAN SPACE         CLSWCU99
+00510          MOVE DB2-ERROR-TEXT(DB2-ERR-INDEX)                       CLSWCU99
+00511                                       TO PT-SQL-LINES             CLSWCU99
+00512          IF  PT-SQL-LINE-DESC(1:8) = 'SQLSTATE'                   CLSWCU99
+00513             AND  SUPPRESS-SQL-LINES                               CLSWCU99
+00514              SET DB2-ERR-INDEX  TO  8                             CLSWCU99
+00515          ELSE                                                     CLSWCU99
+00516              MOVE ERROR-PRINT-INFO-SQL    TO ERROR-PRINT-REC      CLSWCU99
+00517              MOVE +1                      TO HOLD-LINE-CTRL       CLSWCU99
+00518              ADD  +1                      TO HOLD-LINE-COUNTER    CLSWCU99
+00519              PERFORM 0500-WRITE-LINE                              CLSWCU99
+00520          END-IF                                                   CLSWCU99
+00521      ELSE                                                         CLSWCU99
+00522          SET DB2-ERR-INDEX  TO  8                                 CLSWCU99
+00523      END-IF.                                                      CLSWCU99
+00524                                                                   CLSWCU99
+00525 ******************************************************************CLSWCU99
+00526 *                                                                *CLSWCU99
+00527 *                    0500-WRITE-LINE                             *CLSWCU99
+00528 *                                                                *CLSWCU99
+00529 ******************************************************************CLSWCU99
+00530                                                                   CLSWCU99
+00531  0500-WRITE-LINE.                                                 CLSWCU99
+00532                                                                   CLSWCU99
+00533      WRITE  ERROR-PRINT-REC AFTER ADVANCING HOLD-LINE-CTRL LINES. CLSWCU99
+00534                                                                   CLSWCU99
+00535      IF  HOLD-FILE-STATUS NOT EQUAL ZERO                          CLSWCU99
+00536 *        MOVE  'Y'       TO  ERROR-SW                             CLSWCU99
+00537          SET  FATAL-ERROR   TO   TRUE                             CLSWCU99
+00538          DISPLAY '********************************************'   CLSWCU99
+00539          DISPLAY 'BAD WRITE FILE STATUS IN CLSWCU99 PARA 0500-'   CLSWCU99
+00540          DISPLAY 'FILE STATUS = ' HOLD-FILE-STATUS                CLSWCU99
+00541          DISPLAY '********************************************'   CLSWCU99
+00542      END-IF.                                                      CLSWCU99
+00543                                                                   CLSWCU99
+00544                                                                   CLSWCU99
+00545 ******************************************************************CLSWCU99
+00546 *                                                                *CLSWCU99
+00547 *                    0700-CLOSE-PRINT-FILE                       *CLSWCU99
+00548 *                                                                *CLSWCU99
+00549 ******************************************************************CLSWCU99
+00550                                                                   CLSWCU99
+00551  0700-CLOSE-PRINT-FILE.                                           CLSWCU99
+00552                                                                   CLSWCU99
+00553      CLOSE ERROR-PRINT-FILE.                                      CLSWCU99
+00554                                                                   CLSWCU99
+00555      IF  HOLD-FILE-STATUS NOT EQUAL ZERO                          CLSWCU99
+00556 *        MOVE  'Y'       TO  ERROR-SW                             CLSWCU99
+00557          SET  FATAL-ERROR   TO   TRUE                             CLSWCU99
+00558          DISPLAY '*********************************'              CLSWCU99
+00559          DISPLAY 'BAD CLOSE FILE STATUS IN CLSWCU99'              CLSWCU99
+00560          DISPLAY 'FILE STATUS = ' HOLD-FILE-STATUS                CLSWCU99
+00561          DISPLAY '*********************************'              CLSWCU99
+00562      ELSE                                                         CLSWCU99
+00563          MOVE  'N'             TO  ERROR-PRINT-OPEN-SW            CLSWCU99
+00564      END-IF.                                                      CLSWCU99
+00565                                                            EJECT  CLSWCU99
+00566 ***************************************************************** CLSWCU99
+00567 *  3 0 0 0 - F I N D - E R R O R - M E S S A G E                * CLSWCU99
+00568 *                                                               * CLSWCU99
+00569 *        SEARCH CCW_MESSAGE_TEXT TABLE FOR 4 POS REASON CODE    * CLSWCU99
+00570 *        TO GET MESSAGE TEXT (DESCRIPTION).                     * CLSWCU99
+00571 ***************************************************************** CLSWCU99
+00572                                                                   CLSWCU99
+00573  3000-FIND-ERROR-MESSAGE.                                         CLSWCU99
+00574                                                                   CLSWCU99
+00575      INITIALIZE MESSAGE-TEXT.                                     CLSWCU99
+00576                                                                   CLSWCU99
+00577      MOVE  EI-US-MSG-CODE       TO  HOST-MSG-CODE.                CLSWCU99
+00578                                                                   CLSWCU99
+00579      EXEC SQL                                                     CLSWCU99
+00580          SELECT MESSAGE_TEXT                                      CLSWCU99
+00581             INTO  :DCLCCW-MESSAGE-TEXT.MESSAGE-TEXT               CLSWCU99
+00582             FROM   CCW_MESSAGE_TEXT                               CLSWCU99
+00583             WHERE  MESSAGE_TYPE_CODE =  'USTAT'                   CLSWCU99
+00584               AND  MESSAGE_CODE      =  :HOST-MSG-CODE            CLSWCU99
+00585      END-EXEC.                                                    CLSWCU99
+00586                                                                   CLSWCU99
+00587      EVALUATE SQLCODE                                             CLSWCU99
+00588          WHEN  0                                                  CLSWCU99
+00589                MOVE  MESSAGE-TEXT         TO                      CLSWCU99
+00590                                         HOLD-ERROR-MSG-LITERAL-50 CLSWCU99
+00591          WHEN  100                                                CLSWCU99
+00592                MOVE  HOLD-NO-ERROR-MSG    TO                      CLSWCU99
+00593                                         HOLD-ERROR-MSG-LITERAL-50 CLSWCU99
+00594                MOVE  HOST-MSG-CODE        TO  PT-SEARCH-FIELD     CLSWCU99
+00595          WHEN  OTHER                                              CLSWCU99
+00596                MOVE  HOLD-ERROR-MSG       TO                      CLSWCU99
+00597                                         HOLD-ERROR-MSG-LITERAL-50 CLSWCU99
+00598                MOVE  HOST-MSG-CODE        TO  PT-SEARCH-FIELD     CLSWCU99
+00599      END-EVALUATE.                                                CLSWCU99
+00600                                                                   CLSWCU99
+00601                                                            EJECT  CLSWCU99
+00602 ***************************************************************** CLSWCU99
+00603 *  4 0 0 0 - U P D A T E - T R A N S U M M                      * CLSWCU99
+00604 *                                                               * CLSWCU99
+00605 *    -MOVE SPACE TO UNITSTAT_IND FOR DUPLICATE POLICY           * CLSWCU99
+00606 *                                                               * CLSWCU99
+00607 *    -MOVE SPACE TO UNITSTAT_IND FOR POLICY WHICH HAD           * CLSWCU99
+00608 *     AN SQLCODE OF 100 OR -811 AND WAS FORMERLY A FATAL ERROR  * CLSWCU99
+00609 *                                                               * CLSWCU99
+00610 ***************************************************************** CLSWCU99
+00611                                                                   CLSWCU99
+00612  4000-UPDATE-TRANSUMM.                                            CLSWCU99
+00613                                                                   CLSWCU99
+00614      DISPLAY ' '.                                                 CLSWCU99
+00615      DISPLAY ' '.                                                 CLSWCU99
+00616      DISPLAY '>> WE ARE IN MODULE CLSWCU99 PARA 4000-UPDATE-TS'.  CLSWCU99
+00617      DISPLAY ' '.                                                 CLSWCU99
+00618      DISPLAY ' '.                                                 CLSWCU99
+00619                                                                   CLSWCU99
+00620      EXEC SQL                                                     CLSWCU99
+00621           UPDATE  CPM_TRANSUMM                                    CLSWCU99
+00622              SET  UNITSTAT_IND       =  ' '                       CLSWCU99
+00623                                                                   CLSWCU99
+00624            WHERE  POL_NUM            = :EI-US-POL-NUM             CLSWCU99
+00625              AND  POL_TERM           = :EI-US-POL-TERM            CLSWCU99
+00626              AND  TRANS_SER_NUM      = :EI-US-TRANS-SER-NUM       CLSWCU99
+00627      END-EXEC.                                                    CLSWCU99
+00628                                                                   CLSWCU99
+00629      EVALUATE SQLCODE                                             CLSWCU99
+00630        WHEN  0                                                    CLSWCU99
+00631         DISPLAY '>>>>>>>>TRANSUMM UPDATE SUCCESSFUL!!!!'          CLSWCU99
+00632         DISPLAY '>>POL-NUM = ' EI-US-POL-NUM                      CLSWCU99
+00633        WHEN  OTHER                                                CLSWCU99
+00634         SET  FATAL-ERROR   TO   TRUE                              CLSWCU99
+00635         DISPLAY '>>>>>>>>TRANSUMM UPDATE UNSUCCESSFUL!!!!'        CLSWCU99
+00636         DISPLAY '>>>SQLCODE = ' SQLCODE                           CLSWCU99
+00637         DISPLAY '>>POL-NUM = ' EI-US-POL-NUM                      CLSWCU99
+00638      END-EVALUATE.                                                CLSWCU99
+00639                                                                   CLSWCU99
+00640                                                                   CLSWCU99

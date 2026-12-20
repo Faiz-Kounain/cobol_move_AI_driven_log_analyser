@@ -1,0 +1,141 @@
+      ******************************************************************        
+      * DCLGEN TABLE(TCLS01D.CPM_TRANSUMM)                             *        
+      *        LIBRARY(TC1.DB2.SRCLIB.D(CPMTRSM))                      *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_TRANSUMM TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             ACTL_POL_PREM_AMT              DECIMAL(10, 2) NOT NULL,            
+             END_SEQ_NBR                    CHAR(3) NOT NULL,                   
+             SEG_PROC_DATE                  DATE NOT NULL,                      
+             TRANS_CREAT_TMSTMP             CHAR(16) NOT NULL,                  
+             TRANS_TYPE_CODE                CHAR(4) NOT NULL,                   
+             OPER_ID_CODE                   CHAR(7) NOT NULL,                   
+             ADDL_RET_PREM                  DECIMAL(10, 2) NOT NULL,            
+             FMR_STATUS_CODE                CHAR(2) NOT NULL,                   
+             TRANS_STATUS_IND               CHAR(1) NOT NULL,                   
+             TRANS_CORR_CODE                CHAR(1) NOT NULL,                   
+             PW_STATUS_CODE                 CHAR(1) NOT NULL,                   
+             TRANS_RESN_CODE                CHAR(2) NOT NULL,                   
+             TRANS_VOID_IND                 CHAR(4) NOT NULL,                   
+             AUDITABLE_POL                  CHAR(1) NOT NULL,                   
+             PRODUCE_OUTPUT                 CHAR(1) NOT NULL,                   
+             COMPOSITE_RATE                 CHAR(1) NOT NULL,                   
+             POL_RENEWAL_IND                CHAR(1) NOT NULL,                   
+             NON_RENEWAL_DATE               DATE,                               
+             MARK_UNMARK_IND                CHAR(1) NOT NULL,                   
+             MARK_UNMARK_DATE               DATE,                               
+             MARK_UNMARK_RESN               CHAR(2) NOT NULL,                   
+             RECEIVED_DATE                  DATE NOT NULL,                      
+             INIT_PROCESS_DATE              DATE NOT NULL,                      
+             RERATE_BLKT_IND                CHAR(1) NOT NULL,                   
+             TRANS_DESC_TEXT                VARCHAR(40) NOT NULL,               
+             ANNIV_TERM                     SMALLINT NOT NULL,                  
+             PRINT_AUTO_ID                  CHAR(1) NOT NULL,                   
+             NONREN_MAIL_DATE               DATE,                               
+             NON_REN_EFF_DATE               DATE,                               
+             NONREN_REASON_CD               CHAR(2) NOT NULL,                   
+             MARK_CCL_MAIL_DT               DATE,                               
+             MARK_CCL_EFF_DT                DATE,                               
+             MARK_STOP_CCL_IND              CHAR(1) NOT NULL,                   
+             AUDIT_ARBITRY_IND              CHAR(1) NOT NULL,                   
+             AUDIT_NO                       CHAR(4) NOT NULL,                   
+             AUDIT_TYPE                     CHAR(1) NOT NULL,                   
+             NPAD_DRIVER_IND                CHAR(1) NOT NULL,                   
+             CONV_DB_INSRT_TIME             CHAR(16) NOT NULL,                  
+             UNITSTAT_IND                   CHAR(1) NOT NULL,                   
+             TRANS_ORIGIN                   CHAR(1) NOT NULL,                   
+             TRANS_ISSUER                   CHAR(1) NOT NULL,                   
+             AGENT_ENDORS_TYPE              CHAR(3) NOT NULL,                   
+             RENEWAL_NOTES_IND              CHAR(1) NOT NULL,                   
+             OPER_ID_STARTED                CHAR(16) NOT NULL,                  
+             OPER_ID_ISSUED                 CHAR(16) NOT NULL,                  
+             ANNUAL_POLICY_PREM             DECIMAL(10, 2) NOT NULL,            
+             AUTO_AUD_TICK_ID               CHAR(10) NOT NULL,                  
+             FUTURE_OPP_IND                 CHAR(1) NOT NULL,                   
+             NONREN_CARRIER_CD              CHAR(5) NOT NULL,                   
+             NPDA_IND                       CHAR(1) NOT NULL,                   
+             REINST_REASON_CD               CHAR(2) NOT NULL,                   
+             PCNM_AUDIT_IND                 CHAR(1) NOT NULL,                   
+             ACTL_POL_COMM_AMT              DECIMAL(10, 2) NOT NULL,            
+             COMM_CHANGE_CD                 CHAR(1) NOT NULL,                   
+             WAIVED_PREM_AMT                DECIMAL(10, 2) NOT NULL,            
+             WAIVED_COMM_AMT                DECIMAL(10, 2) NOT NULL             
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE TCLS01D.CPM_TRANSUMM               *        
+      ******************************************************************        
+       01  DCLCPM-TRANSUMM.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 ACTL-POL-PREM-AMT    PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 END-SEQ-NBR          PIC X(3).                                    
+           10 SEG-PROC-DATE        PIC X(10).                                   
+           10 TRANS-CREAT-TMSTMP   PIC X(16).                                   
+           10 TRANS-TYPE-CODE      PIC X(4).                                    
+           10 OPER-ID-CODE         PIC X(7).                                    
+           10 ADDL-RET-PREM        PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 FMR-STATUS-CODE      PIC X(2).                                    
+           10 TRANS-STATUS-IND     PIC X(1).                                    
+           10 TRANS-CORR-CODE      PIC X(1).                                    
+           10 PW-STATUS-CODE       PIC X(1).                                    
+           10 TRANS-RESN-CODE      PIC X(2).                                    
+           10 TRANS-VOID-IND       PIC X(4).                                    
+           10 AUDITABLE-POL        PIC X(1).                                    
+           10 PRODUCE-OUTPUT       PIC X(1).                                    
+           10 COMPOSITE-RATE       PIC X(1).                                    
+           10 POL-RENEWAL-IND      PIC X(1).                                    
+           10 NON-RENEWAL-DATE     PIC X(10).                                   
+           10 MARK-UNMARK-IND      PIC X(1).                                    
+           10 MARK-UNMARK-DATE     PIC X(10).                                   
+           10 MARK-UNMARK-RESN     PIC X(2).                                    
+           10 RECEIVED-DATE        PIC X(10).                                   
+           10 INIT-PROCESS-DATE    PIC X(10).                                   
+           10 RERATE-BLKT-IND      PIC X(1).                                    
+           10 TRANS-DESC-TEXT.                                                  
+              49 TRANS-DESC-TEXT-LEN                                            
+                 PIC S9(4) USAGE COMP.                                          
+              49 TRANS-DESC-TEXT-TEXT                                           
+                 PIC X(40).                                                     
+           10 ANNIV-TERM           PIC S9(4) USAGE COMP.                        
+           10 PRINT-AUTO-ID        PIC X(1).                                    
+           10 NONREN-MAIL-DATE     PIC X(10).                                   
+           10 NON-REN-EFF-DATE     PIC X(10).                                   
+           10 NONREN-REASON-CD     PIC X(2).                                    
+           10 MARK-CCL-MAIL-DT     PIC X(10).                                   
+           10 MARK-CCL-EFF-DT      PIC X(10).                                   
+           10 MARK-STOP-CCL-IND    PIC X(1).                                    
+           10 AUDIT-ARBITRY-IND    PIC X(1).                                    
+           10 AUDIT-NO             PIC X(4).                                    
+           10 AUDIT-TYPE           PIC X(1).                                    
+           10 NPAD-DRIVER-IND      PIC X(1).                                    
+           10 CONV-DB-INSRT-TIME   PIC X(16).                                   
+           10 UNITSTAT-IND         PIC X(1).                                    
+           10 TRANS-ORIGIN         PIC X(1).                                    
+           10 TRANS-ISSUER         PIC X(1).                                    
+           10 AGENT-ENDORS-TYPE    PIC X(3).                                    
+           10 RENEWAL-NOTES-IND    PIC X(1).                                    
+           10 OPER-ID-STARTED      PIC X(16).                                   
+           10 OPER-ID-ISSUED       PIC X(16).                                   
+           10 ANNUAL-POLICY-PREM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 AUTO-AUD-TICK-ID     PIC X(10).                                   
+           10 FUTURE-OPP-IND       PIC X(1).                                    
+           10 NONREN-CARRIER-CD    PIC X(5).                                    
+           10 NPDA-IND             PIC X(1).                                    
+           10 REINST-REASON-CD     PIC X(2).                                    
+           10 PCNM-AUDIT-IND       PIC X(1).                                    
+           10 ACTL-POL-COMM-AMT    PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 COMM-CHANGE-CD       PIC X(1).                                    
+           10 WAIVED-PREM-AMT      PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 WAIVED-COMM-AMT      PIC S9(8)V9(2) USAGE COMP-3.                 
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 60      *        
+      ******************************************************************        

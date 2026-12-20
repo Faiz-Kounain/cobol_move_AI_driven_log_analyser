@@ -1,0 +1,27 @@
+************************************************************************00010000
+       01 MA-ELECTRONIC-TRANSMITTAL.                                    00020000
+************************************************************************00030000
+          02 MA-TRANSMITTAL-RECORD.                                     00040000
+             05 MA-LABEL                       PIC  X(014).             00050000
+             05 MA-E-MAIL-ADDRESS              PIC  X(031).             00060000
+             05 MA-TRANSMITTAL-RECORD-TYPE     PIC  X(002).             00070000
+             05 MA-DATA-TYPE                   PIC  X(003).             00080000
+             05 MA-DATA-RECEIVER-STATE         PIC  9(005).             00090000
+             05 MA-TRANSMISSION-VERSION.                                00100000
+                10 MA-VERSION-JULIAN-DATE      PIC  X(005).             00110000
+                10 MA-VERSION-CONSTANT         PIC  X(001).             00120000
+                10 MA-VERSION-NUMBER           PIC  X(002).             00130000
+             05 MA-SUBMISSION-TYPE-CODE        PIC  X(001).             00140000
+             05 MA-SUBMISSION-REPLACED         PIC  X(008).             00150000
+             05 MA-DATA-PROVIDER-NUMBER        PIC  9(005).             00160000
+             05 MA-DATA-PROVIDER-CONTACT       PIC  X(025).             00170000
+             05 MA-RECEIPT-INDICATOR           PIC  X(001).             00180000
+             05 MA-DATA-PROVIDER-PHONE         PIC  9(010).             00190000
+             05 MA-DATA-PROVIDER-PHONE-EXT     PIC  X(006).             00200000
+             05 MA-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).             00210000
+             05 MA-DATE-PROCESSED              PIC  9(008).             00220000
+             05 MA-MAIL-RECEIPT-TO-STREET      PIC  X(060).             00230000
+             05 MA-MAIL-RECEIPT-TO-CITY        PIC  X(030).             00240000
+             05 MA-MAIL-RECEIPT-TO-STATE       PIC  X(002).             00250000
+             05 MA-MAIL-RECEIPT-TO-ZIP         PIC  X(009).             00260000
+             05 FILLER                         PIC  X(012).             00270000

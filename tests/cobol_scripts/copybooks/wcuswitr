@@ -1,0 +1,27 @@
+************************************************************************        
+       01 WI-ELECTRONIC-TRANSMITTAL.                                            
+************************************************************************        
+          02 WI-TRANSMITTAL-RECORD.                                             
+             05 WI-LABEL                       PIC  X(014).                     
+             05 WI-E-MAIL-ADDRESS              PIC  X(031).                     
+             05 WI-TRANSMITTAL-RECORD-TYPE     PIC  X(002).                     
+             05 WI-DATA-TYPE                   PIC  X(003).                     
+             05 WI-DATA-RECEIVER-STATE         PIC  9(005).                     
+             05 WI-TRANSMISSION-VERSION.                                        
+                10 WI-VERSION-JULIAN-DATE      PIC  X(005).                     
+                10 WI-VERSION-CONSTANT         PIC  X(001).                     
+                10 WI-VERSION-NUMBER           PIC  X(002).                     
+             05 WI-SUBMISSION-TYPE-CODE        PIC  X(001).                     
+             05 WI-SUBMISSION-REPLACED         PIC  X(008).                     
+             05 WI-DATA-PROVIDER-NUMBER        PIC  9(005).                     
+             05 WI-DATA-PROVIDER-CONTACT       PIC  X(025).                     
+             05 WI-RECEIPT-INDICATOR           PIC  X(001).                     
+             05 WI-DATA-PROVIDER-PHONE         PIC  9(010).                     
+             05 WI-DATA-PROVIDER-PHONE-EXT     PIC  X(006).                     
+             05 WI-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).                     
+             05 WI-DATE-PROCESSED              PIC  9(008).                     
+             05 WI-MAIL-RECEIPT-TO-STREET      PIC  X(060).                     
+             05 WI-MAIL-RECEIPT-TO-CITY        PIC  X(030).                     
+             05 WI-MAIL-RECEIPT-TO-STATE       PIC  X(002).                     
+             05 WI-MAIL-RECEIPT-TO-ZIP         PIC  X(009).                     
+             05 FILLER                         PIC  X(012).                     

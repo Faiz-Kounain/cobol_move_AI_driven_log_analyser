@@ -1,0 +1,392 @@
+000100******************************************************************        
+000200* THIS IS USED IN THE PROGRAMS WCOMP072,81,87.                            
+000300******************************************************************        
+000400 01  SORT-RECORD.                                                         
+000500   02  CORR-KEY-OLD.                                                      
+000600         04  C-POLICY-NO-DATE.                                            
+000700           06  C-POLICY-NO                         PIC X(10).             
+000800           06  C-EFF-DATE-CENTURY.                                        
+000900             08  C-EFF-CENT                        PIC XX.                
+001000             08  C-EFF-DATE.                                              
+001100               10  C-EFF-YR                        PIC XX.                
+001200               10  C-EFF-MO                        PIC XX.                
+001300               10  C-EFF-DAY                       PIC XX.                
+001400         04  C-STATE.                                                     
+001500           06  C-STATE-N                           PIC 99.                
+001600         04  C-REPORT-NO                           PIC XX.                
+001700         04  C-SUB-ENTRY                           PIC X.                 
+001800         04  C-FROM-DATE-CENTURY.                                         
+001900           05  C-FROM-CENT                         PIC XX.                
+002000           05  C-FROM-DATE.                                               
+002100             06  C-FROM-YR                         PIC XX.                
+002200             06  C-FROM-MO                         PIC XX.                
+002300             06  C-FROM-DAY                        PIC XX.                
+002400         04  C-TO-DATE-CENTURY.                                           
+002500           05  C-TO-CENT                           PIC XX.                
+002600           05  C-TO-DATE.                                                 
+002700             06  C-TO-YR                           PIC XX.                
+002800             06  C-TO-MO                           PIC XX.                
+002900             06  C-TO-DAY                          PIC XX.                
+003000         04  C-CARD-KIND                           PIC XX.                
+003100   02  FILLER REDEFINES CORR-KEY-OLD.                                     
+003200      03  FILLER                                   PIC XXX.               
+003300      03  CORR-KEY                                 PIC X(38).             
+003400   02  C-ISSUE-DATE-CENTURY.                                              
+003500      03  C-ISSUE-CENT                             PIC XX.                
+003600      03  C-ISSUE-DATE                             PIC X(6).              
+003700   02  C10-CARD-DATA.                                                     
+003800     03  C10-AGENT-NO.                                                    
+003900         04  C10-AGENT-PRE                         PIC XX.                
+004000         04  C10-AGENT                             PIC X(05).             
+004100         04  C10-AGENT-SUB                         PIC X(05).             
+004200     03  C10-COMPANY                               PIC XX.                
+004300     03  C10-PROCESS-OFF                           PIC X.                 
+004400     03  C10-PROD-BRANCH                           PIC XX.                
+004500     03  C10-EXP-DATE-CENTURY.                                            
+004600         04  C10-EXP-CENT                          PIC XX.                
+004700         04  C10-EXP-DATE.                                                
+004800             05  C10-EXP-YR                        PIC XX.                
+004900             05  C10-EXP-MO                        PIC XX.                
+005000             05  C10-EXP-DAY                       PIC XX.                
+005100     03  C10-CANCEL-DATE-CENTURY.                                         
+005200         04  C10-CANCEL-CENT                       PIC XX.                
+005300         04  C10-CANCEL-DATE.                                             
+005400             05  C10-CANCEL-YR                     PIC XX.                
+005500             05  C10-CANCEL-MO                     PIC XX.                
+005600             05  C10-CANCEL-DAY                    PIC XX.                
+005700     03  C10-CANCEL-TYPE                           PIC X.                 
+005800     03  C10-CONDITIONS.                                                  
+005900         04  C10-C-EXCESS-COVER                    PIC X.                 
+006000         04  C10-C-INTERSTATE-RATED                PIC X.                 
+006100         04  C10-C-ESTIMATED-AUDIT                 PIC X.                 
+006200         04  C10-C-DISEASE-B                       PIC X.                 
+006300         04  C10-C-EXCLUDE-DISEASE                 PIC X.                 
+006400         04  C10-C-CLERICAL-ERROR                  PIC X.                 
+006500         04  C10-C-RETRO-RATED                     PIC X.                 
+006600         04  C10-C-NO-EXCESS-PAYROLL               PIC X.                 
+006700         04  C10-COVERB-INCR-LIM-CODE              PIC X.                 
+006800         04  C10-RISK-ID-NO                        PIC X(15).             
+006900         04  C10-FIXED-RATE-IND                    PIC X.                 
+007000         04  C10-AUDIT-IN                          PIC X.                 
+007100         04  C10-CAL-ON-POL                        PIC X.                 
+007200         04  C10-CAL-USLSH-ON-POL                  PIC X.                 
+007300     03  C10-HIGHEST-CAT-NO.                                              
+007400         04  C10-HIGHEST-CAT-NO-N                  PIC 99.                
+007500     03  C10-FIRST-RPT-INDICATOR                   PIC X.                 
+007600     03  C10-POL-STATUS                            PIC X.                 
+007700     03  C10-PICKOFF-DATE-CENTURY.                                        
+007800         04  C10-PICKOFF-CENT                      PIC XX.                
+007900         04  C10-PICKOFF-DATE                      PIC X(6).              
+008000     03  C10-DIVD-PLAN                             PIC X.                 
+008100     03  C10-DBIL-IND                              PIC X.                 
+008200     03  C10-CANC-REASON                           PIC X.                 
+008300     03  C10-FED-EMP-ID-NO                         PIC X(9).              
+008400     03  C10-MANAGED-CARE-ORG-CODE                 PIC X.                 
+008500     03  C10-CORRECTION-NUMBER                     PIC 99.                
+008600     03  C10-MULTI-STATE-IND                       PIC X.                 
+008700     03  C10-SURCHARGE-SORT-BYTE                   PIC X.                 
+008800     03  C10-END-EFF-DATE-CENTURY.                                        
+008900         04  C10-END-EFF-CENT                      PIC XX.                
+009000         04  C10-END-EFF-DATE.                                            
+009100             06  C10-END-EFF-YY                    PIC X(2).              
+009200             06  C10-END-EFF-MM                    PIC X(2).              
+009300             06  C10-END-EFF-DD                    PIC X(2).              
+009400         04  C10-END-EFF-DATE-N REDEFINES                                 
+009500                                 C10-END-EFF-DATE  PIC 9(6).              
+009600                                                                          
+009610*RTS-1361821-B                                                            
+009700*    03  FILLER                                    PIC X(202).            
+009701     03  FILLER                                    PIC X(252).            
+009710*RTS-1361821-E                                                            
+009800                                                                          
+009900   02  C20-CARD-DATA REDEFINES C10-CARD-DATA.                             
+010000     03  C20-INSURED-NAME.                                                
+010100         04 C20-INSURED-NAME1                      PIC X(48).             
+010200         04 C20-INSURED-NAME2                      PIC X(38).             
+010300     03  C20-LONG-NAME-IND                         PIC X.                 
+010400     03  FILLER                                    PIC X(03).             
+010500     03  C20-SURCHARGE-SORT-BYTE                   PIC X.                 
+010510*RTS-1361821-B                                                            
+010600*    03  FILLER                                    PIC X(210).            
+010601     03  FILLER                                    PIC X(260).            
+010610*RTS-1361821-E                                                            
+010700                                                                          
+010800   02  C40-CARD-DATA REDEFINES C10-CARD-DATA.                             
+010900     03  FILLER.                                                          
+011000         04  C40-FIRST-RPT-SERIAL-NO               PIC X(5).              
+011100         04  C40-PREM-CORR-SERIAL-NO               PIC X(5).              
+011200         04  C40-LOSS-SERIAL-NO                    PIC X(5).              
+011300         04  C40-NUM-OF-PREM-RPTS                  PIC 99.                
+011400         04  C40-NUM-OF-LOSS-RPTS                  PIC 99.                
+011500         04  C40-TYPE-TRANSMITTAL                  PIC XX.                
+011600     03  C40-CHANGED-DATA.                                                
+011700         04  C40-SPLIT-PAYROLL-IND                 PIC X.                 
+011800         04  C40-EXP-MOD-IND                       PIC X.                 
+011900         04  C40-GOVERNING-CLASS                   PIC X(4).              
+012000         04  C40-PREMIUM-DISCOUNT                  PIC XXX.               
+012100         04  C40-ANNIV-RATE-DATE-CENTURY.                                 
+012200             05 C40-ANNIV-RATE-CENTURY             PIC XX.                
+012300             05 C40-ANNIV-RATE-DATE.                                      
+012400                 06 C40-ANNIV-YR                   PIC XX.                
+012500                 06 C40-ANNIV-MO                   PIC XX.                
+012600                 06 C40-ANNIV-DAY                  PIC XX.                
+012700         04  C40-DATE-ST-ADD-DEL-CENTURY.                                 
+012800             05  C40-CENT-ST-ADD-DEL               PIC XX.                
+012900             05  C40-DATE-ST-ADDED-OR-DELETED      PIC X(6).              
+013000         04  C40-ADD-DEL-IND                       PIC X.                 
+013100         04  FILLER                                PIC X(43).             
+013200         04 C40-SURCHARGE-SORT-BYTE                PIC X.                 
+013210*RTS-1361821-B                                                            
+013300*        04  FILLER                                PIC X(210).            
+013301         04  FILLER                                PIC X(260).            
+013310*RTS-1361821-E                                                            
+013400                                                                          
+013500   02  C60-CARD-DATA REDEFINES C10-CARD-DATA.                             
+013600     03  C60-CLASS.                                                       
+013700         04  C60-LOCATOR-IND                       PIC X.                 
+013800         04  C60-CLASS-CODE-AND-IND.                                      
+013900             05  C60-CLASS-CODE.                                          
+014000                 06  C60-CLASS-CODE-N              PIC 9999.              
+014100             05  C60-CLASS-INDICATOR               PIC XX.                
+014200     03  C60-CLASS-DATA.                                                  
+014300         04  C60-EXPOSURE-COV-CODE                 PIC XX.                
+014400         04  C60-EXPOSURE                          PIC X(10).             
+014500         04  C60-EXP-NON-PERCAP  REDEFINES C60-EXPOSURE                   
+014600                                                   PIC S9(10).            
+014700         04  C60-EXP-PERCAP      REDEFINES C60-EXPOSURE                   
+014800                                                   PIC S9(9)V9.           
+014900         04  C60-RATE                              PIC X(6).              
+015000         04  C60-RATE-N REDEFINES                                         
+015100             C60-RATE                              PIC 9999V99.           
+015200         04  C60-STAT-FACTOR REDEFINES                                    
+015300             C60-RATE                              PIC 99V9999.           
+015400         04  C60-PREMIUM                           PIC X(7).              
+015500         04  C60-PREMIUM-N REDEFINES                                      
+015600             C60-PREMIUM                           PIC S9(7).             
+015700         04  C60-PER-CAPITA-IND                    PIC X.                 
+015800         04  C60-F-CLASS-IND                       PIC X.                 
+015900         04  C60-DEDUCTIBLE                        PIC X(8).              
+016000         04  C60-DEDUCTIBLE-N REDEFINES                                   
+016100             C60-DEDUCTIBLE                        PIC 9(8).              
+016200         04  FILLER                                PIC X(47).             
+016300         04  C60-PREV-SURCHARGE-IND                PIC X.                 
+016400         04  C60-SURCHARGE-SORT-BYTE               PIC X.                 
+016410*RTS-1361821-B                                                            
+016500*        04  FILLER                                PIC X(210).            
+016510         04  FILLER                                PIC X(260).            
+016520*RTS-1361821-E                                                            
+016600                                                                          
+016700   02  C70-CARD-DATA REDEFINES C10-CARD-DATA.                             
+016800     03  C70-MANUAL-PREM                           PIC X(7).              
+016900     03  C70-MANUAL-PREM-N REDEFINES                                      
+017000             C70-MANUAL-PREM                       PIC S9(7).             
+017100     03  C70-EXPER-MOD                             PIC X(4).              
+017200     03  C70-EXPER-MOD-N REDEFINES                                        
+017300             C70-EXPER-MOD                         PIC 9V999.             
+017400     03  C70-STANDARD-PREM                         PIC X(7).              
+017500     03  C70-STANDARD-PREM-N REDEFINES                                    
+017600             C70-STANDARD-PREM                     PIC S9(7).             
+017700     03  FILLER                                    PIC X(72).             
+017800     03  C70-SURCHARGE-SORT-BYTE                   PIC X.                 
+017810*RTS-1361821-B                                                            
+017900*    03  FILLER                                    PIC X(210).            
+017901     03  FILLER                                    PIC X(260).            
+017910*RTS-1361821-E                                                            
+018000                                                                          
+018100   02  C80-CARD-DATA REDEFINES C10-CARD-DATA.                             
+018200     03  C80-CLAIM-NO.                                                    
+018300         04  C80-SET-OCC-NOS.                                             
+018400             05  C80-SETTLING-OFF                  PIC 99.                
+018500             05  C80-OCCURANCE-NO                  PIC 999.               
+018600         04  FILLER.                                                      
+018700             05  C80-CLAIMANT-NO                   PIC 99.                
+018800     03  C80-LOSS-DATA.                                                   
+018900         04  C80-CLASS-INJ.                                               
+019000             05  C80-CLASS-CODE                    PIC XXXX.              
+019100             05  C80-INJURY-CODE                   PIC X.                 
+019200         04  C80-LOSS-COVER-CODE                   PIC XX.                
+019300         04  C80-CAT-NUMBER                        PIC XX.                
+019400         04  C80-CLAIM-STATUS                      PIC X.                 
+019500         04  C80-INDEMNITY-RPTD.                                          
+019510*RTS-1361821-B                                                            
+019600*            05  C80-INDEMNITY-RPTD-N              PIC S9(7).             
+019610             05  C80-INDEMNITY-RPTD-N              PIC S9(9).             
+019700         04  C80-MEDICAL-RPTD.                                            
+019800*            05  C80-MEDICAL-RPTD-N                PIC S9(7).             
+019801             05  C80-MEDICAL-RPTD-N                PIC S9(9).             
+019810*RTS-1361821-E                                                            
+019900     03  C80-SETTLE-TYPE-CODE                      PIC X.                 
+020000     03  C80-CAT-DATA.                                                    
+020100         04  C80-ACCIDENT-DATE-CENTURY.                                   
+020200             05 C80-ACCIDENT-CENT                  PIC XX.                
+020300             05 C80-ACCIDENT-DATE.                                        
+020400                 06 C80-ACCIDENT-YR                PIC XX.                
+020500                 06 C80-ACCIDENT-MO                PIC XX.                
+020600                 06 C80-ACCIDENT-DAY               PIC XX.                
+020700         04  C80-ACCIDENT-STATE                    PIC XX.                
+020800         04  C80-LOSS-CAUSE                        PIC XX.                
+020900         04  C80-LOSS-LOC                          PIC XX.                
+020910*RTS-1361821-B                                                            
+021000*    03  C80-INDEMNITY-RESERVE                     PIC X(7).              
+021010     03  C80-INDEMNITY-RESERVE                     PIC X(9).              
+021100     03  C80-INDEMNITY-RESERVE-N REDEFINES                                
+021200*            C80-INDEMNITY-RESERVE                 PIC S9(7).             
+021210             C80-INDEMNITY-RESERVE                 PIC S9(9).             
+021300*    03  C80-INDEMNITY-PAID                        PIC X(7).              
+021310     03  C80-INDEMNITY-PAID                        PIC X(9).              
+021400     03  C80-INDEMNITY-PAID-N REDEFINES                                   
+021500*            C80-INDEMNITY-PAID                    PIC S9(7).             
+021510             C80-INDEMNITY-PAID                    PIC S9(9).             
+021600*    03  C80-INDEMNITY-SUBROG                      PIC X(7).              
+021610     03  C80-INDEMNITY-SUBROG                      PIC X(9).              
+021700     03  C80-INDEMNITY-SUBROG-N REDEFINES                                 
+021800*            C80-INDEMNITY-SUBROG                  PIC S9(7).             
+021810             C80-INDEMNITY-SUBROG                  PIC S9(9).             
+021900*    03  C80-MEDICAL-RESERVE                       PIC X(7).              
+021910     03  C80-MEDICAL-RESERVE                       PIC X(9).              
+022000     03  C80-MEDICAL-RESERVE-N REDEFINES                                  
+022100*            C80-MEDICAL-RESERVE                   PIC S9(7).             
+022110             C80-MEDICAL-RESERVE                   PIC S9(9).             
+022200*    03  C80-MEDICAL-PAID                          PIC X(7).              
+022210     03  C80-MEDICAL-PAID                          PIC X(9).              
+022300     03  C80-MEDICAL-PAID-N REDEFINES                                     
+022400*            C80-MEDICAL-PAID                      PIC S9(7).             
+022410             C80-MEDICAL-PAID                      PIC S9(9).             
+022500*    03  C80-MEDICAL-SUBROG                        PIC X(7).              
+022510     03  C80-MEDICAL-SUBROG                        PIC X(9).              
+022600     03  C80-MEDICAL-SUBROG-N REDEFINES                                   
+022700*            C80-MEDICAL-SUBROG                    PIC S9(7).             
+022710             C80-MEDICAL-SUBROG                    PIC S9(9).             
+022720*RTS-1361821-E                                                            
+022800     03  C80-INDV-CLAIM-SW                         PIC X.                 
+022900     03  FILLER                                    PIC X(01).             
+023000     03  C80-SURCHARGE-SORT-BYTE                   PIC X.                 
+023100     03  C80-JURISDICTION-STATE                    PIC X(02).             
+023200     03  C80-MANAGED-CARE-ORG-TYPE                 PIC X(02).             
+023300     03  C80-INJURY-CODE.                                                 
+023400         04  C80-INJURY-PART                       PIC 99.                
+023500         04  C80-INJURY-NATURE                     PIC 99.                
+023600         04  C80-INJURY-CAUSE                      PIC 99.                
+023700     03  C80-OCCUPATION                            PIC X(18).             
+023800     03  C80-FRAUD                                 PIC 9(02).             
+023900     03  C80-INDEMNITY-LOSS                        PIC 9(09).             
+024000     03  C80-MEDICAL-LOSS                          PIC 9(09).             
+024100     03  C80-ATTY-FEES                             PIC 9(09).             
+024200     03  C80-ALAE-INCURRED                         PIC 9(09).             
+024300     03  C80-ALAE-PAID                             PIC 9(09).             
+024310*RTS-1361821-B                                                            
+024400*    03  C80-TEMP-TOTAL-RSRV                       PIC X(7).              
+024410     03  C80-TEMP-TOTAL-RSRV                       PIC X(9).              
+024500     03  C80-TEMP-TOTAL-RSRV-N REDEFINES                                  
+024600*        C80-TEMP-TOTAL-RSRV                       PIC S9(07).            
+024610         C80-TEMP-TOTAL-RSRV                       PIC S9(09).            
+024700*    03  C80-TEMP-TOTAL-PAID                       PIC X(7).              
+024710     03  C80-TEMP-TOTAL-PAID                       PIC X(9).              
+024800     03  C80-TEMP-TOTAL-PAID-N REDEFINES                                  
+024900*        C80-TEMP-TOTAL-PAID                       PIC S9(07).            
+024910         C80-TEMP-TOTAL-PAID                       PIC S9(09).            
+025000*    03  C80-TEMP-PARTL-RSRV                       PIC X(7).              
+025010     03  C80-TEMP-PARTL-RSRV                       PIC X(9).              
+025100     03  C80-TEMP-PARTL-RSRV-N REDEFINES                                  
+025200*        C80-TEMP-PARTL-RSRV                       PIC S9(07).            
+025210         C80-TEMP-PARTL-RSRV                       PIC S9(09).            
+025300*    03  C80-TEMP-PARTL-PAID                       PIC X(7).              
+025310     03  C80-TEMP-PARTL-PAID                       PIC X(9).              
+025400     03  C80-TEMP-PARTL-PAID-N REDEFINES                                  
+025500*        C80-TEMP-PARTL-PAID                       PIC S9(07).            
+025510         C80-TEMP-PARTL-PAID                       PIC S9(09).            
+025600*    03  C80-PERM-TOTAL-RSRV                       PIC X(7).              
+025610     03  C80-PERM-TOTAL-RSRV                       PIC X(9).              
+025700     03  C80-PERM-TOTAL-RSRV-N REDEFINES                                  
+025800*        C80-PERM-TOTAL-RSRV                       PIC S9(07).            
+025810         C80-PERM-TOTAL-RSRV                       PIC S9(09).            
+025900*    03  C80-PERM-TOTAL-PAID                       PIC X(7).              
+025910     03  C80-PERM-TOTAL-PAID                       PIC X(9).              
+026000     03  C80-PERM-TOTAL-PAID-N REDEFINES                                  
+026100*        C80-PERM-TOTAL-PAID                       PIC S9(07).            
+026110         C80-PERM-TOTAL-PAID                       PIC S9(09).            
+026200*    03  C80-PERM-PARTL-RSRV                       PIC X(7).              
+026210     03  C80-PERM-PARTL-RSRV                       PIC X(9).              
+026300     03  C80-PERM-PARTL-RSRV-N REDEFINES                                  
+026400*        C80-PERM-PARTL-RSRV                       PIC S9(07).            
+026410         C80-PERM-PARTL-RSRV                       PIC S9(09).            
+026500*    03  C80-PERM-PARTL-PAID                       PIC X(7).              
+026510     03  C80-PERM-PARTL-PAID                       PIC X(9).              
+026600     03  C80-PERM-PARTL-PAID-N REDEFINES                                  
+026700*        C80-PERM-PARTL-PAID                       PIC S9(07).            
+026710         C80-PERM-PARTL-PAID                       PIC S9(09).            
+026800*    03  C80-REHAB-RSRV                            PIC X(7).              
+026810     03  C80-REHAB-RSRV                            PIC X(9).              
+026900     03  C80-REHAB-RSRV-N REDEFINES                                       
+027000*        C80-REHAB-RSRV                            PIC S9(07).            
+027010         C80-REHAB-RSRV                            PIC S9(09).            
+027100*    03  C80-REHAB-PAID                            PIC X(7).              
+027110     03  C80-REHAB-PAID                            PIC X(9).              
+027200     03  C80-REHAB-PAID-N REDEFINES                                       
+027300*        C80-REHAB-PAID                            PIC S9(07).            
+027310         C80-REHAB-PAID                            PIC S9(09).            
+027400*    03  C80-FUNERL-RSRV                           PIC X(7).              
+027410     03  C80-FUNERL-RSRV                           PIC X(9).              
+027500     03  C80-FUNERL-RSRV-N REDEFINES                                      
+027600*        C80-FUNERL-RSRV                           PIC S9(07).            
+027610         C80-FUNERL-RSRV                           PIC S9(09).            
+027700*    03  C80-FUNERL-PAID                           PIC X(7).              
+027710     03  C80-FUNERL-PAID                           PIC X(9).              
+027800     03  C80-FUNERL-PAID-N REDEFINES                                      
+027900*        C80-FUNERL-PAID                           PIC S9(07).            
+027910         C80-FUNERL-PAID                           PIC S9(09).            
+028000*    03  C80-EMPL-RSRV                             PIC X(7).              
+028010     03  C80-EMPL-RSRV                             PIC X(9).              
+028100     03  C80-EMPL-RSRV-N REDEFINES                                        
+028200*        C80-EMPL-RSRV                             PIC S9(07).            
+028210         C80-EMPL-RSRV                             PIC S9(09).            
+028300*    03  C80-EMPL-PAID                             PIC X(7).              
+028310     03  C80-EMPL-PAID                             PIC X(9).              
+028400     03  C80-EMPL-PAID-N REDEFINES                                        
+028500*        C80-EMPL-PAID                             PIC S9(07).            
+028510         C80-EMPL-PAID                             PIC S9(09).            
+028520*RTS-1361821-E                                                            
+028600     03  FILLER                                    PIC X(29).             
+028700     03  C80-NEW-CLAIM-NO                          PIC X(8).              
+028800                                                                          
+028900   02  C90-CARD-DATA REDEFINES C10-CARD-DATA.                             
+029000     03  C90-TOTAL-PREMIUM-DATA.                                          
+029100         04  C90-PAYROLL-TOTAL                     PIC X(11).             
+029200         04  C90-PAYROLL-TOTAL-N REDEFINES                                
+029300             C90-PAYROLL-TOTAL                     PIC S9(11).            
+029400         04  C90-EXPOSURE-OT-PAYROLL               PIC X(10).             
+029500         04  C90-EXPOSURE-OT-PAYROLL-N REDEFINES                          
+029600             C90-EXPOSURE-OT-PAYROLL               PIC S9(9)V9.           
+029700         04  C90-MANUAL-PREM-TOTAL                 PIC X(9).              
+029800         04  C90-MANUAL-PREM-TOTAL-N REDEFINES                            
+029900             C90-MANUAL-PREM-TOTAL                 PIC S9(9).             
+030000         04  C90-STANDARD-PREM-TOTAL               PIC X(9).              
+030100         04  C90-STANDARD-PREM-TOTAL-N REDEFINES                          
+030200             C90-STANDARD-PREM-TOTAL               PIC S9(9).             
+030300         04  C90-PREM-DISC.                                               
+030400           05 C90-PREM-DISC-N                      PIC S9(7).             
+030500     03  C90-TOTAL-LOSS-DATA.                                             
+030600         04  C90-NUMBER-OF-CASES                   PIC S9(4).             
+030700         04  C90-INDEMNITY-TOTAL                   PIC X(8).              
+030800         04  C90-INDEMNITY-TOTAL-N REDEFINES                              
+030900             C90-INDEMNITY-TOTAL                   PIC S9(8).             
+031000         04  C90-MEDICAL-TOTAL                     PIC X(8).              
+031100         04  C90-MEDICAL-TOTAL-N REDEFINES                                
+031200             C90-MEDICAL-TOTAL                     PIC S9(8).             
+031300         04  C90-INDEMNITY-PAID-TOTAL              PIC X(8).              
+031400         04  C90-INDEMNITY-PAID-TOTAL-N REDEFINES                         
+031500             C90-INDEMNITY-PAID-TOTAL              PIC S9(8).             
+031600         04  C90-MEDICAL-PAID-TOTAL                PIC X(8).              
+031700         04  C90-MEDICAL-PAID-TOTAL-N REDEFINES                           
+031800             C90-MEDICAL-PAID-TOTAL                PIC S9(8).             
+031900         04  C90-EMP-ATTY-FEE-TOTAL                PIC 9(9).              
+032000         04  C90-SURCHARGE-SORT-BYTE               PIC X.                 
+032100         04  C90-ALAE-PAID-TOTAL                   PIC 9(9).              
+032200         04  C90-ALAE-INCURRED-TOTAL               PIC 9(9).              
+032300     03  C90-NUMBER-OF-RECORDS                     PIC X(5).              
+032400     03  C90-NUMBER-OF-RECORDS-N REDEFINES                                
+032500             C90-NUMBER-OF-RECORDS                 PIC S9(5).             
+032510*RTS-1361821-B                                                            
+032600*    03  FILLER                                    PIC X(186).            
+032700     03  FILLER                                    PIC X(236).            
+032800*RTS-1361821-E                                                            

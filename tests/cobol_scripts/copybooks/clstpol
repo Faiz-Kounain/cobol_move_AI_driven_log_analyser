@@ -1,0 +1,66 @@
+      ******************************************************************        
+      *                    C L A S    F M R                            *        
+      *        T R A N S A C T I O N    P O L I C Y   I N F O          *        
+      *                                                                *        
+      *      LENGTH : XX COLUMNS                           DATES       *        
+      *  CREATED BY : L. FURMAN                            12/01/93    *        
+      *  REVISED BY : X. XXXXXXXXXXX                       04/04/94    *        
+      *                                                                *        
+      *    COPYBOOK : CLSTPOL                                          *        
+      *    USED IN:        CLSF7000                                    *        
+      *                    CLSF7300                                    *        
+      *                    CLSF7301                                    *        
+      *                    CLSF7305                                    *        
+      *                    CLSF7365                                    *        
+      *                    CLSF7400                                    *        
+      ******************************************************************        
+       01  TRANS-POLICY.                                                        
+      *    TRANSUMM                                                             
+           05  CT-POL-NUM             PIC X(10)  VALUE SPACES.                  
+           05  CT-POL-TERM            PIC S9(04) VALUE +0 COMP-4.               
+           05  CT-TRANS-EFF-DATE      PIC X(10)  VALUE SPACES.                  
+           05  CT-TRANS-SER-NUM       PIC S9(04) VALUE +0 COMP-4.               
+           05  CT-ACTL-POL-PREM-AMT   PIC S9(08)V99                             
+                                                 VALUE +0 COMP-3.               
+           05  CT-TRANS-TYPE-CODE     PIC X(04)  VALUE SPACES.                  
+               88  NEW-BUSINESS                  VALUE  'NBIS'.                 
+               88  ENDORSEMENT                   VALUE  'PCNM'.                 
+               88  CANCELLATION                  VALUE  'CACA'.                 
+               88  REINSTATEMENT                 VALUE  'CARS'.                 
+               88  AUDIT                         VALUE  '    '.                 
+               88  CHANGE-PAY-PLAN               VALUE  'DBPP'.                 
+               88  RENEWAL                       VALUE  'REIS'.                 
+               88  RENEWAL-CONVERSION            VALUE  'RCIS'.                 
+               88  RENEWAL-PREVIEW               VALUE  '    '.                 
+               88  APPLY-DO-NOT-RENEW            VALUE  'REIN'.                 
+               88  REMOVE-DO-NOT-RENEW           VALUE  'RERL'.                 
+               88  TRANSACTION-STOP              VALUE  'MANU'.                 
+               88  APPLY-DBILL-STOP              VALUE  'ADBS'.                 
+               88  REMOVE-DBILL-STOP             VALUE  'RDBS'.                 
+               88  REPRINT                       VALUE  'PRNT'.                 
+               88  CERTIFICATE                   VALUE  'CERT'.                 
+               88  NOTEPAD                       VALUE  'NPAD'.                 
+               88  AUTO-ID-CARDS                 VALUE  'IDCA'.                 
+               88  SERV-CNTR-TRANSFER            VALUE  'XFER'.                 
+               88  SERV-CNTR-CERTIF              VALUE  'SCRT'.                 
+               88  SERV-CNTR-LPR                 VALUE  'SLPR'.                 
+           05  CT-ADDL-RET-PREM       PIC S9(08)V99                             
+                                                 VALUE +0 COMP-3.               
+           05  CT-FMR-STATUS-CODE     PIC X(02)  VALUE SPACES.                  
+               88  TRANS-REJECTED                VALUE 'FR'.                    
+               88  TRANS-ISSUED                  VALUE 'IS'.                    
+           05  CT-TRANS-CORR-CODE     PIC X(01)  VALUE SPACES.                  
+               88  ERROR-CORRECTION              VALUE 'Y'.                     
+      *                                                                         
+           05  CT-MARK-UNMARK-IND     PIC X(01)  VALUE SPACES.                  
+               88  APPLY-STOP                    VALUE 'M'.                     
+               88  REMOVE-STOP                   VALUE ' '.                     
+           05  CT-MARK-UNMARK-RESN    PIC X(02)  VALUE SPACES.                  
+               88  MANUAL-REASONS                VALUE '01'.                    
+               88  UW-REASONS                    VALUE '02'.                    
+      *    POLCORE1                                                             
+           05  CT-COMPANY-CODE        PIC X(02)  VALUE SPACES.                  
+           05  CT-CNTL-STATE-CODE     PIC X(02)  VALUE SPACES.                  
+           05  CT-BRANCH-OFF          PIC X(02)  VALUE SPACES.                  
+           05  CT-PREV-POL-IND        PIC X(01)  VALUE SPACES.                  
+               88  REWRITTEN-POLICY              VALUE 'Y'.                     

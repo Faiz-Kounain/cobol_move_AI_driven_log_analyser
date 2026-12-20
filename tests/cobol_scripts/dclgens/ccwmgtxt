@@ -1,0 +1,23 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CCW_MESSAGE_TEXT)                                 *        
+      *        LIBRARY(TC1.DB2.SRCLIB(CCWMGTXT))                       *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CCW_MESSAGE_TEXT TABLE                              
+           ( MESSAGE_CODE                   CHAR(4) NOT NULL,                   
+             MESSAGE_TYPE_CODE              CHAR(5) NOT NULL,                   
+             MESSAGE_TEXT                   CHAR(80) NOT NULL                   
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CCW_MESSAGE_TEXT                   *        
+      ******************************************************************        
+       01  DCLCCW-MESSAGE-TEXT.                                                 
+           10 MESSAGE-CODE         PIC X(4).                                    
+           10 MESSAGE-TYPE-CODE    PIC X(5).                                    
+           10 MESSAGE-TEXT         PIC X(80).                                   
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 3       *        
+      ******************************************************************        

@@ -1,0 +1,173 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_WCOMP_STATE)                                  *        
+      *        LIBRARY(TC1.DB2.SRCLIB.D(CPMWST))                       *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_WCOMP_STATE TABLE                               
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             COV_STATE_CODE                 CHAR(2) NOT NULL,                   
+             DECLARATION_ID_CD              CHAR(1) NOT NULL,                   
+             SOC_SEC_NUMBER                 CHAR(11) NOT NULL,                  
+             BUREAU_FILE_NO                 CHAR(10) NOT NULL,                  
+             FEDERAL_ID_NO                  CHAR(14) NOT NULL,                  
+             STATE_ID_NO                    CHAR(12) NOT NULL,                  
+             ANNIV_RATE_DATE                DATE NOT NULL,                      
+             EXP_MOD_RATE_DATE              DATE NOT NULL,                      
+             COMMISSN_AMT                   DECIMAL(11, 2) NOT NULL,            
+             COMMISSN_PCT                   DECIMAL(4, 4) NOT NULL,             
+             COMMISSNBLE_AMT                DECIMAL(11, 2) NOT NULL,            
+             COINSURANCE_IND                CHAR(1) NOT NULL,                   
+             VOL_REJECTION_IND              CHAR(1) NOT NULL,                   
+             RETROSPEC_RATE_IND             CHAR(1) NOT NULL,                   
+             ASSGN_RSK_TAKE_DTE             DATE NOT NULL,                      
+             NJ_DED_EA_ACC_LMT              DECIMAL(9, 0) NOT NULL,             
+             NJ_DED_EA_EMP_LMT              DECIMAL(9, 0) NOT NULL,             
+             NJ_DED_AGGREG_LMT              DECIMAL(9, 0) NOT NULL,             
+             TOTAL_EST_COST                 DECIMAL(11, 2) NOT NULL,            
+             MIN_PREMIUM                    DECIMAL(11, 2) NOT NULL,            
+             P1_RATE_DATE                   DATE NOT NULL,                      
+             P2_RATE_DATE                   DATE NOT NULL,                      
+             P1_EXP_MOD_FACT                DECIMAL(4, 3) NOT NULL,             
+             P2_EXP_MOD_FACT                DECIMAL(4, 3) NOT NULL,             
+             P1_EXP_MOD_STATUS              CHAR(10) NOT NULL,                  
+             P2_EXP_MOD_STATUS              CHAR(10) NOT NULL,                  
+             P1_EST_STD_PREM                DECIMAL(11, 2) NOT NULL,            
+             P2_EST_STD_PREM                DECIMAL(11, 2) NOT NULL,            
+             P1_TOT_EST_PREM                DECIMAL(11, 2) NOT NULL,            
+             P2_TOT_EST_PREM                DECIMAL(11, 2) NOT NULL,            
+             P1_MAN_PREM                    DECIMAL(11, 2) NOT NULL,            
+             P2_MAN_PREM                    DECIMAL(11, 2) NOT NULL,            
+             P1_PER_CAP_PREM                DECIMAL(11, 2) NOT NULL,            
+             P2_PER_CAP_PREM                DECIMAL(11, 2) NOT NULL,            
+             P1_ANN_PRORATA_FAC             DECIMAL(5, 4) NOT NULL,             
+             P2_ANN_PRORATA_FAC             DECIMAL(5, 4) NOT NULL,             
+             P1_PREM_SUB_EXPMOD             DECIMAL(11, 2) NOT NULL,            
+             P2_PREM_SUB_EXPMOD             DECIMAL(11, 2) NOT NULL,            
+             P1_PREM_AFT_EXPMOD             DECIMAL(11, 2) NOT NULL,            
+             P2_PREM_AFT_EXPMOD             DECIMAL(11, 2) NOT NULL,            
+             DIVIDEND_PLAN                  CHAR(10) NOT NULL,                  
+             BUREAU_PRINT_IND               CHAR(1) NOT NULL,                   
+             DIVIDEND_PLAN_CODE             CHAR(2) NOT NULL,                   
+             DIVID_PLAN_DESCR40             VARCHAR(40) NOT NULL,               
+             DIVID_PLAN_DESCRIP             VARCHAR(60) NOT NULL,               
+             ASSGN_RSK_TAKE_CAR             VARCHAR(20) NOT NULL,               
+             NJ_TIN                         CHAR(14) NOT NULL,                  
+             P1_RT_DT_OVRD_IND              CHAR(1) NOT NULL,                   
+             P2_RT_DT_OVRD_IND              CHAR(1) NOT NULL,                   
+             UNEMPLOY_NO                    CHAR(14) NOT NULL,                  
+             STD_COMM_AMT                   DECIMAL(11, 2) NOT NULL,            
+             STD_COMM_PCT                   DECIMAL(4, 4) NOT NULL,             
+             MAX_CHARGE                     DECIMAL(6, 0) NOT NULL,             
+             DIVIDEND_PLAN_HIGH             CHAR(3) NOT NULL,                   
+             DIVIDEND_PLAN_LOW              CHAR(3) NOT NULL,                   
+             SPLIT_RATE_IND                 CHAR(1) NOT NULL,                   
+             SPLIT_RATE_DATE                DATE NOT NULL,                      
+             DIV_PLAN_SUB_PCT1              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT2              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT3              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT4              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT5              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT6              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT7              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT8              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_SUB_PCT9              DECIMAL(3, 0) NOT NULL,             
+             DIV_PLAN_TOT_PCT               DECIMAL(3, 0) NOT NULL              
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_WCOMP_STATE                    *        
+      ******************************************************************        
+       01  DCLCPM-WCOMP-STATE.                                                  
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 COV-STATE-CODE       PIC X(2).                                    
+           10 DECLARATION-ID-CD    PIC X(1).                                    
+           10 SOC-SEC-NUMBER       PIC X(11).                                   
+           10 BUREAU-FILE-NO       PIC X(10).                                   
+           10 FEDERAL-ID-NO        PIC X(14).                                   
+           10 STATE-ID-NO          PIC X(12).                                   
+           10 ANNIV-RATE-DATE      PIC X(10).                                   
+           10 EXP-MOD-RATE-DATE    PIC X(10).                                   
+           10 COMMISSN-AMT         PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 COMMISSN-PCT         PIC SV9(4) USAGE COMP-3.                     
+           10 COMMISSNBLE-AMT      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 COINSURANCE-IND      PIC X(1).                                    
+           10 VOL-REJECTION-IND    PIC X(1).                                    
+           10 RETROSPEC-RATE-IND   PIC X(1).                                    
+           10 ASSGN-RSK-TAKE-DTE   PIC X(10).                                   
+           10 NJ-DED-EA-ACC-LMT    PIC S9(9)V USAGE COMP-3.                     
+           10 NJ-DED-EA-EMP-LMT    PIC S9(9)V USAGE COMP-3.                     
+           10 NJ-DED-AGGREG-LMT    PIC S9(9)V USAGE COMP-3.                     
+           10 TOTAL-EST-COST       PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 MIN-PREMIUM          PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-RATE-DATE         PIC X(10).                                   
+           10 P2-RATE-DATE         PIC X(10).                                   
+           10 P1-EXP-MOD-FACT      PIC S9(1)V9(3) USAGE COMP-3.                 
+           10 P2-EXP-MOD-FACT      PIC S9(1)V9(3) USAGE COMP-3.                 
+           10 P1-EXP-MOD-STATUS    PIC X(10).                                   
+           10 P2-EXP-MOD-STATUS    PIC X(10).                                   
+           10 P1-EST-STD-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-EST-STD-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-TOT-EST-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-TOT-EST-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-MAN-PREM          PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-MAN-PREM          PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-PER-CAP-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-PER-CAP-PREM      PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-ANN-PRORATA-FAC   PIC S9(1)V9(4) USAGE COMP-3.                 
+           10 P2-ANN-PRORATA-FAC   PIC S9(1)V9(4) USAGE COMP-3.                 
+           10 P1-PREM-SUB-EXPMOD   PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-PREM-SUB-EXPMOD   PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P1-PREM-AFT-EXPMOD   PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 P2-PREM-AFT-EXPMOD   PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 DIVIDEND-PLAN        PIC X(10).                                   
+           10 BUREAU-PRINT-IND     PIC X(1).                                    
+           10 DIVIDEND-PLAN-CODE   PIC X(2).                                    
+           10 DIVID-PLAN-DESCR40.                                               
+              49 DIVID-PLAN-DESCR40-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 DIVID-PLAN-DESCR40-TEXT                                        
+                 PIC X(40).                                                     
+           10 DIVID-PLAN-DESCRIP.                                               
+              49 DIVID-PLAN-DESCRIP-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 DIVID-PLAN-DESCRIP-TEXT                                        
+                 PIC X(60).                                                     
+           10 ASSGN-RSK-TAKE-CAR.                                               
+              49 ASSGN-RSK-TAKE-CAR-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 ASSGN-RSK-TAKE-CAR-TEXT                                        
+                 PIC X(20).                                                     
+           10 NJ-TIN               PIC X(14).                                   
+           10 P1-RT-DT-OVRD-IND    PIC X(1).                                    
+           10 P2-RT-DT-OVRD-IND    PIC X(1).                                    
+           10 UNEMPLOY-NO          PIC X(14).                                   
+           10 STD-COMM-AMT         PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 STD-COMM-PCT         PIC SV9(4) USAGE COMP-3.                     
+           10 MAX-CHARGE           PIC S9(6)V USAGE COMP-3.                     
+           10 DIVIDEND-PLAN-HIGH   PIC X(3).                                    
+           10 DIVIDEND-PLAN-LOW    PIC X(3).                                    
+           10 SPLIT-RATE-IND       PIC X(1).                                    
+           10 SPLIT-RATE-DATE      PIC X(10).                                   
+           10 DIV-PLAN-SUB-PCT1    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT2    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT3    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT4    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT5    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT6    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT7    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT8    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-SUB-PCT9    PIC S9(3)V USAGE COMP-3.                     
+           10 DIV-PLAN-TOT-PCT     PIC S9(3)V USAGE COMP-3.                     
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 71      *        
+      ******************************************************************        

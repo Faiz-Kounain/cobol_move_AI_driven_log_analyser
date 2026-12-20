@@ -1,0 +1,27 @@
+************************************************************************00010000
+       01 NY-ELECTRONIC-TRANSMITTAL.                                    00010109
+************************************************************************00011000
+          02 NY-TRANSMITTAL-RECORD.                                     00021009
+             05 NY-LABEL                       PIC  X(014).             00023009
+             05 NY-E-MAIL-ADDRESS              PIC  X(031).             00024009
+             05 NY-TRANSMITTAL-RECORD-TYPE     PIC  X(002).             00025009
+             05 NY-DATA-TYPE                   PIC  X(003).             00026009
+             05 NY-DATA-RECEIVER-STATE         PIC  9(005).             00027009
+             05 NY-TRANSMISSION-VERSION.                                00028009
+                10 NY-VERSION-JULIAN-DATE      PIC  X(005).             00028109
+                10 NY-VERSION-CONSTANT         PIC  X(001).             00028209
+                10 NY-VERSION-NUMBER           PIC  X(002).             00028309
+             05 NY-SUBMISSION-TYPE-CODE        PIC  X(001).             00029009
+             05 NY-SUBMISSION-REPLACED         PIC  X(008).             00030009
+             05 NY-DATA-PROVIDER-NUMBER        PIC  9(005).             00040009
+             05 NY-DATA-PROVIDER-CONTACT       PIC  X(025).             00050009
+             05 NY-RECEIPT-INDICATOR           PIC  X(001).             00060009
+             05 NY-DATA-PROVIDER-PHONE         PIC  9(010).             00070009
+             05 NY-DATA-PROVIDER-PHONE-EXT     PIC  X(006).             00080009
+             05 NY-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).             00090009
+             05 NY-DATE-PROCESSED              PIC  9(008).             00100009
+             05 NY-MAIL-RECEIPT-TO-STREET      PIC  X(060).             00110009
+             05 NY-MAIL-RECEIPT-TO-CITY        PIC  X(030).             00120009
+             05 NY-MAIL-RECEIPT-TO-STATE       PIC  X(002).             00130009
+             05 NY-MAIL-RECEIPT-TO-ZIP         PIC  X(009).             00140009
+             05 FILLER                         PIC  X(012).             00150010

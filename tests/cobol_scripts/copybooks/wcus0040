@@ -1,0 +1,62 @@
+000100******************************************************************00000100
+000200* THIS IS USED IN THE PROGRAMS WCOMP070,72,73,74,75,76,78,81.     00000200
+000300******************************************************************00000300
+000400 01  K40-RECORD.                                                  00000400
+000500     02  K40-KEY.                                                 00000500
+000600         04  K40-POLICY-NO-DATE.                                  00000600
+000700           06  K40-POLICY-NO                         PIC X(10).   00000700
+000800           06  K40-EFF-DATE-CENTURY.                              00000800
+000900               08  K40-EFF-CENT                      PIC XX.      00000900
+001000               08  K40-EFF-DATE.                                  00001000
+001100                   10  K40-EFF-YR                    PIC XX.      00001100
+001200                   10  K40-EFF-MO                    PIC XX.      00001200
+001300                   10  K40-EFF-DAY                   PIC XX.      00001300
+001400         04  K40-STATE                               PIC 99.      00001400
+001500         04  K40-REPORT-NO                           PIC XX.      00001500
+001600         04  K40-SUB-ENTRY                           PIC X.       00001600
+001700         04  K40-FROM-DATE-CENTURY.                               00001700
+001800             06  K40-FROM-CENT                       PIC XX.      00001800
+001900             06  K40-FROM-DATE                       PIC X(6).    00001900
+002000         04  K40-TO-DATE-CENTURY.                                 00002000
+002100             06  K40-TO-CENT                         PIC XX.      00002100
+002200             06  K40-TO-DATE                         PIC X(6).    00002200
+002300         04  K40-CARD-KIND                           PIC XX.      00002300
+002400     02  K40-ISSUE-DATE-CENTURY.                                  00002400
+002500         04  K40-ISSUE-CENT                          PIC XX.      00002500
+002600         04  K40-ISSUE-DATE                          PIC X(6).    00002600
+002700     02  K40-FIRST-RPT-SERIAL-NO                     PIC X(5).    00002700
+002800     02  K40-PREM-CORR-SERIAL-NO                     PIC X(5).    00002800
+002900     02  K40-LOSS-SERIAL-NO                          PIC X(5).    00002900
+003000     02  K40-NUM-OF-PREM-RPTS                        PIC 99.      00003000
+003100     02  K40-NUM-OF-LOSS-RPTS                        PIC 99.      00003100
+003200     02  K40-TYPE-TRANSMITTAL                        PIC XX.      00003200
+003300     02  K40-CHANGED-DATA.                                        00003300
+003400         03  K40-SPLIT-PAYROLL-IND                   PIC X.       00003400
+003500         03  K40-EXP-MOD-IND                         PIC X.       00003500
+003600         03  K40-GOVERNING-CLASS                     PIC X(4).    00003600
+003700         03  K40-PREMIUM-DISCOUNT                    PIC XXX.     00003700
+003800         03  K40-ANNIV-RATE-DATE-CENTURY.                         00003800
+003900             04  K40-ANNIV-RATE-CENT                 PIC XX.      00003900
+004000             04  K40-ANNIV-RATE-DATE.                             00004000
+004100                 05  K40-ANNIV-YR                    PIC XX.      00004100
+004200                 05  K40-ANNIV-MO                    PIC XX.      00004200
+004300                 05  K40-ANNIV-DAY                   PIC XX.      00004300
+004400         03  K40-DATE-ST-ADD-DEL-CENTURY.                         00004400
+004500             04  K40-DATE-ST-ADD-DEL-CENT            PIC XX.      00004500
+004600             04  K40-DATE-ST-ADDED-OR-DELETED        PIC X(6).    00004600
+004700         03  K40-ADD-DEL-IND                         PIC X.       00004700
+004800*RTS-2254810-BEG                                                  00004800
+004801*        03  FILLER                                  PIC X(43).   00004801
+004810         03  K40-EXP-MOD-RATE-DATE-CENTURY.                       00004810
+004820             04  K40-EXP-MOD-RATE-CENT               PIC XX.      00004820
+004830             04  K40-EXP-MOD-RATE-DATE.                           00004830
+004840                 05  K40-EXP-MOD-YR                  PIC XX.      00004840
+004850                 05  K40-EXP-MOD-MO                  PIC XX.      00004850
+004860                 05  K40-EXP-MOD-DAY                 PIC XX.      00004860
+004880         03  FILLER                                  PIC X(35).   00004880
+004890*RTS-2254810-END                                                  00004890
+004900         03  K40-SURCHARGE-SORT-BYTE                 PIC X.       00004900
+005000*RTS-1361821-B                                                    00005000
+451007*        03  FILLER                                  PIC X(210).  00451007
+451008         03  FILLER                                  PIC X(260).  00451008
+451009*RTS-1361821-E                                                    00451009

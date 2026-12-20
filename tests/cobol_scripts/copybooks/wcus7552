@@ -1,0 +1,331 @@
+******* PRINT RECORD                                                            
+       01 PRINT-TABLE.                                                          
+          02 FILLER.                                                            
+             03 PRINT-HEADERS.                                                  
+                04 LINE1.                                                       
+                   06 LINE1-RPT-NO                        PIC XX.               
+                   06 LINE1-CORR-NO                       PIC XX.               
+                   06 LINE1-CORR-TYPE                     PIC X.                
+                   06 LINE1-CARRIER-NO                    PIC X(5).             
+                   06 LINE1-POLICY-GROUP.                                       
+                      08 LINE1-POLICY-PREFIX              PIC X(2).             
+                      08 LINE1-POLICY-NUMBER              PIC X(8).             
+                   06 LINE1-EFF-MO                        PIC XX.               
+                   06 LINE1-DASH1                         PIC X.                
+                   06 LINE1-EFF-DAY                       PIC XX.               
+                   06 LINE1-DASH2                         PIC X.                
+                   06 LINE1-EFF-YR                        PIC XX.               
+                   06 LINE1-EXP-MO                        PIC XX.               
+                   06 LINE1-DASH3                         PIC X.                
+                   06 LINE1-EXP-DAY                       PIC XX.               
+                   06 LINE1-DASH4                         PIC X.                
+                   06 LINE1-EXP-YR                        PIC XX.               
+                   06 LINE1-STATE-NO                      PIC XX.               
+                   06 LINE1-STATE-EFF-MO                  PIC XX.               
+                   06 LINE1-DASH5                         PIC X.                
+                   06 LINE1-STATE-EFF-DAY                 PIC XX.               
+                   06 LINE1-DASH6                         PIC X.                
+                   06 LINE1-STATE-EFF-YR                  PIC XX.               
+                   06 LINE1-CERT-NO                       PIC X(9).             
+                   06 LINE1-SER-NO                        PIC Z(9).             
+                   06 LINE1-USLSH-SER-NO REDEFINES LINE1-SER-NO.                
+                      08 LINE1-US-MESSAGE                 PIC XX.               
+                      08 LINE1-US-SER-NO                  PIC Z(4).             
+                      08 FILLER                           PIC X(3).             
+                   06 LINE1-RISK-ID-NO                    PIC X(9).             
+                   06 LINE1-PAGE-NO                       PIC X(4).             
+                   06 LINE1-LAST-PAGE-NO                  PIC X(4).             
+                04 LINE2.                                                       
+                   06 LINE2-PREV-RPT-NO                   PIC 99.               
+                   06 LINE2-PREV-CORR-NO                  PIC 99.               
+                   06 LINE2-REP-REPORT-IND                PIC X.                
+                   06 LINE2-PREV-CARRIER-NO               PIC X(5).             
+                   06 LINE2-PREV-POLICY-GROUP.                                  
+                      08 LINE2-PREV-POLICY-PREFIX         PIC X(2).             
+                      08 LINE2-PREV-POLICY-NUMBER         PIC X(8).             
+                   06 LINE2-PREV-EFF-MO                   PIC XX.               
+                   06 LINE2-DASH1                         PIC X.                
+                   06 LINE2-PREV-EFF-DAY                  PIC XX.               
+                   06 LINE2-DASH2                         PIC X.                
+                   06 LINE2-PREV-EFF-YR                   PIC XX.               
+                   06 LINE2-PREV-STATE-NO                 PIC 99.               
+                04 LINE3.                                                       
+                   06 LINE3-INSURED                       PIC X(79).            
+                04 LINE4.                                                       
+                   06 LINE4-ADDRESS                       PIC X(79).            
+                   06 LINE4-FED-EMP-ID-NO                 PIC X(9).             
+                   06 LINE4-PEND-FILE-NO                  PIC X(10).            
+                04 LINE5.                                                       
+                   06 LINE5-MOD-EFF-MO                    PIC 99.               
+                   06 LINE5-DASH1                         PIC X.                
+                   06 LINE5-MOD-EFF-DAY                   PIC 99.               
+                   06 LINE5-DASH2                         PIC X.                
+                   06 LINE5-MOD-EFF-YR                    PIC 99.               
+                   06 LINE5-RATE-EFF-MO                   PIC 99.               
+                   06 LINE5-DASH3                         PIC X.                
+                   06 LINE5-RATE-EFF-DAY                  PIC 99.               
+                   06 LINE5-DASH4                         PIC X.                
+                   06 LINE5-RATE-EFF-YR                   PIC 99.               
+                   06 LINE5-POLICY-CONDITIONS.                                  
+                      08 LINE5-3YEAR-FIX-RATE             PIC X.                
+                      08 LINE5-MULTI-STATE                PIC X.                
+                      08 LINE5-INTERSTATE-RATED           PIC X.                
+                      08 LINE5-ESTIMATE-EXP-IND           PIC X.                
+                      08 LINE5-RETRO-RATED                PIC X.                
+                      08 LINE5-MID-TERM-CANCEL            PIC X.                
+                      08 LINE5-MANAGED-CARE-ORG-CODE      PIC X.                
+                   06 LINE5-COVERAGE-TYPE                 PIC ZZ.               
+                   06 LINE5-PLAN-IND-TYPE                 PIC ZZ.               
+                   06 LINE5-NON-STD-TYPE                  PIC ZZ.               
+                   06 LINE5-DEDUCT-TYPE.                                        
+                      08 LINE5-DEDUCT-FIRST               PIC 9.                
+                      08 LINE5-DEDUCT-SECOND              PIC 9.                
+                   06 LINE5-DEDUCT-PERCENT                PIC Z9.               
+                   06 LINE5-DEDUCT-PER-CLAIM              PIC Z(8)9.            
+                   06 LINE5-DEDUCT-AGGREGATE              PIC Z(8)9.            
+                   06 LINE5-INC-CARD-FLAG                 PIC X.                
+                   06 LINE5-CARRIER-USE                   PIC X(12).            
+                   06 LINE5-BUREAU-USE                    PIC X(10).            
+******* PRINT DETAIL LINE TABLE                                                 
+          02 PRINT-DETAIL.                                                      
+             03 PRINT-PAGE OCCURS 500 TIMES  INDEXED BY PG.                     
+                04 DETAIL-LINES  OCCURS 18 TIMES INDEXED BY LN.                 
+                   05 DETAILS.                                                  
+*                                                                               
+*******  EXPOSURE INFORMATION.                                                  
+*                                                                               
+                      06 EXPO-LINE.                                             
+                         07 DETAIL-UPDATE-TYPE            PIC X.                
+                         07 DETAIL-EXP-COV                PIC XX.               
+                         07 DETAIL-PREM-CLASS             PIC X(4).             
+                         07 DETAIL-EXP-RATE.                                    
+                            08 DETAIL-GOV-CLASS           PIC XX.               
+                            08 DETAIL-EXPOSURE            PIC X(8).             
+                            08 OTHER-DETAIL-EXPOSURE REDEFINES                  
+                                          DETAIL-EXPOSURE PIC Z(7)9.            
+                            08 DETAIL-EXP-NON-PERCAP REDEFINES                  
+                                          DETAIL-EXPOSURE PIC Z(8).             
+                            08 DETAIL-EXP-PERCAP     REDEFINES                  
+                                          DETAIL-EXPOSURE PIC Z(6).Z.           
+                            08 DETAIL-MAN-RATE            PIC ZZZZ.ZZ.          
+                            08 FILLER REDEFINES DETAIL-MAN-RATE.                
+                               10 FILLER                  PIC X.                
+                               10 DETAIL-MAN-RATE-N       PIC ZZZ.ZZ.           
+                            08 DETAIL-MAN-RATE-A  REDEFINES                     
+                                   DETAIL-MAN-RATE        PIC ZZZZZZZ.          
+                            08 OTHER-DETAIL-MAN-RATE  REDEFINES                 
+                                   DETAIL-MAN-RATE        PIC ZZZ9.99.          
+                         07 DETAIL-COVB-LIMIT REDEFINES DETAIL-EXP-RATE.        
+                            08 DETAIL-NJ-COVB-MESS        PIC X(8).             
+                            08 DETAIL-COVB-LIM            PIC X(8).             
+                            08 FILLER                     PIC X(1).             
+                         07 DETAIL-PREMIUM                PIC Z(9).             
+                         07 DETAIL-PREMIUM-A REDEFINES                          
+                                          DETAIL-PREMIUM  PIC X(9).             
+                         07 DETAIL-PREMIUM-N REDEFINES                          
+                                          DETAIL-PREMIUM  PIC Z(8)9.            
+                      06 TOT-SUB-PREMIUM REDEFINES EXPO-LINE.                   
+                         07 TOT-MOD-PREMIUM               PIC Z(9)9.            
+                         07 TOT-MOD-PREMIUM-A REDEFINES                         
+                            TOT-MOD-PREMIUM               PIC X(10).            
+                         07 FILLER                        PIC X(23).            
+                      06 DETAIL-EXP-MOD REDEFINES EXPO-LINE.                    
+                         07 DETAIL-MOD-UPDATE             PIC X.                
+                         07 DETAIL-MOD                    PIC ZZ.999.           
+                         07 DETAIL-MOD-A REDEFINES                              
+                            DETAIL-MOD                    PIC X(6).             
+                         07 FILLER                        PIC X(26).            
+                      06 TOT-STD-PRE-EXP REDEFINES EXPO-LINE.                   
+                         07 TOT-STD-EXPOSURE              PIC Z(10)9.           
+                         07 TOT-STD-EXPOSURE-N REDEFINES                        
+                                     TOT-STD-EXPOSURE     PIC Z(9).9.           
+                         07 TOT-STD-EXPOSURE-A REDEFINES                        
+                                     TOT-STD-EXPOSURE     PIC X(11).            
+                         07 TOT-STD-PREMIUM               PIC Z(10)9.           
+                         07 TOT-STD-PREMIUM-A  REDEFINES                        
+                            TOT-STD-PREMIUM               PIC X(11).            
+                         07 FILLER                        PIC X(11).            
+                      06 DETAIL-FROM-TO REDEFINES EXPO-LINE.                    
+                         07 FILLER                        PIC X(09).            
+                         07 DETAIL-FROM-MO                PIC XX.               
+                         07 DETAIL-FROM-DASH1             PIC X.                
+                         07 DETAIL-FROM-DAY               PIC XX.               
+                         07 DETAIL-FROM-DASH2             PIC X.                
+                         07 DETAIL-FROM-YR                PIC XX.               
+                         07 FILLER                        PIC X(7).             
+                         07 DETAIL-TO-MO                  PIC XX.               
+                         07 DETAIL-TO-DASH1               PIC X.                
+                         07 DETAIL-TO-DAY                 PIC XX.               
+                         07 DETAIL-TO-DASH2               PIC X.                
+                         07 DETAIL-TO-YR                  PIC XX.               
+                         07 FILLER                        PIC X(1).             
+                      06 TOTAL-LINE REDEFINES EXPO-LINE.                        
+                         07 TOTAL-DISC-UPDATE             PIC X.                
+                         07 TOTAL-DISC-CODE               PIC 9.                
+                         07 TOTAL-PREM-DISC               PIC Z(9).             
+                         07 TOTAL-PREM-DISC-A REDEFINES                         
+                            TOTAL-PREM-DISC               PIC X(9).             
+                         07 FILLER                        PIC X(22).            
+                      06 DETAILS-EXP-CONST REDEFINES EXPO-LINE.                 
+                         07 DET-EXP-CONST-UPDATE          PIC X.                
+                         07 DET-EXP-CONST                 PIC Z(9).             
+                         07 DET-EXP-CONST-A REDEFINES                           
+                            DET-EXP-CONST                 PIC X(9).             
+                         07 FILLER                        PIC X(23).            
+*                                                                               
+*********       1ST LINE OF LOSS INFORMATION.                                   
+*                                                                               
+                      06 LOSS-LINE1.                                            
+                         08 DETAIL-LOSS-UPDATE-TYPE       PIC X.                
+                         08 CLAIM-NUMBER-AND-FILLER.                            
+                            09 DETAIL-CLAIM-NO.                                 
+                               10 DETAIL-SETTLING-OFF     PIC XXX.              
+                               10 DETAIL-OCCURANCE        PIC XXX.              
+                               10 DETAIL-CLAIMANT         PIC XX.               
+                               10 FILLER                  PIC X(4).             
+                            09 DETAIL-CAT-CLAIM-NO REDEFINES                    
+                                  DETAIL-CLAIM-NO.                              
+                               10 DETAIL-CLAIM-NO-7POS                          
+                                              JUST RIGHT  PIC X(7).             
+                               10 DETAIL-SUB-ENTRY        PIC X.                
+                               10 FILLER                  PIC X(4).             
+                         08 FILLER   REDEFINES CLAIM-NUMBER-AND-FILLER.         
+                            09 DETAIL-CATASTROPHE-CLAIM-NO  PIC X(08).          
+                            09 DETAIL-CATASTROPHE-SUB-ENTRY PIC X(01).          
+                            09 FILLER                     PIC X(03).            
+                         08 FILLER   REDEFINES CLAIM-NUMBER-AND-FILLER.         
+                            09 DETAIL-NON-CATASTOPHE-CLAIM-NO                   
+                                                          PIC X(08).            
+                            09 FILLER                     PIC X(04).            
+                         08 FILLER   REDEFINES CLAIM-NUMBER-AND-FILLER.         
+                            09 DETAIL-CLAIM-NO-FOR-TAPE   PIC X(08).            
+                            09 FILLER                     PIC X(04).            
+                         08 DETAIL-ACC-DATE.                                    
+                            09  DETAIL-ACC-MO             PIC XX.               
+                            09  DETAIL-DASH3              PIC X.                
+                            09  DETAIL-ACC-DAY            PIC XX.               
+                            09  DETAIL-DASH4              PIC X.                
+                            09  DETAIL-ACC-YR             PIC XX.               
+                         08 DETAIL-NO-OF-CASES REDEFINES                        
+                                  DETAIL-ACC-DATE.                              
+                            09  FILLER                    PIC XX.               
+                            09  DET-NO-OF-CASES           PIC ZZZZ.             
+                            09  FILLER                    PIC XX.               
+                         08 DETAIL-INDEMNITY              PIC Z(9).             
+                         08 DETAIL-MEDICAL                PIC Z(9).             
+                         08 DETAIL-LOSS-CLASS JUST RIGHT  PIC X(4).             
+                         08 DETAIL-INJURY                 PIC XX.               
+                         08 DETAIL-STATUS                 PIC X.                
+                         08 DETAIL-CONDITIONS.                                  
+                            09  DETAIL-ACT-LOSS-CODE      PIC ZZ.               
+                            09  DETAIL-TYPE-LOSS-CODE     PIC X.                
+                            09  DETAIL-RECOVERY-LOSS-CODE PIC X.                
+                            09  DETAIL-COVERAGE-LOSS-CODE PIC X.                
+                            09  DETAIL-SETTLEMENT-LOSS-CODE PIC X.              
+                         08 DETAIL-JURISDICTION-STATE     PIC XX.               
+                         08 DETAIL-CAT-NO                 PIC XX.               
+                         08 DETAIL-MANAGED-CARE-ORG-TYPE  PIC X.                
+*                                                                               
+*********       IIND LINE OF LOSS INFORMATION.                                  
+*                                                                               
+                      06 LOSS-LINE2  REDEFINES LOSS-LINE1.                      
+                         08 DETAIL-SECURITY-NO            PIC 9(9).             
+                         08 DETAIL-INJURY-DESC-CODE.                            
+                            09  DETAIL-INJURY-PART        PIC XX.               
+                            09  DETAIL-INJURY-NATURE      PIC XX.               
+                            09  DETAIL-INJURY-CAUSE       PIC XX.               
+                         08 DETAIL-OCCUPATION             PIC X(18).            
+                         08 DETAIL-VOCATION-REHAB-IND     PIC X.                
+                         08 DETAIL-LUMP-SUM-IND           PIC X.                
+                         08 DETAIL-FRAUD                  PIC X.                
+                         08 DETAIL-DEDUCT-CODE            PIC 9.                
+                         08 DETAIL-INDEMNITY-PAID         PIC Z(9).             
+                         08 DETAIL-MEDICAL-PAID           PIC Z(9).             
+                         08 FILLER                        PIC XX.               
+*                                                                               
+*********       IIIRD LINE OF LOSS INFORMATION.                                 
+*                                                                               
+                      06 LOSS-LINE3  REDEFINES LOSS-LINE1.                      
+                         08 DETAIL-CLAIMENT-ATTOR-FEE     PIC Z(8)9.            
+                         08 DETAIL-EMP-ATTY-FEE           PIC Z(9).             
+                         08 DETAIL-EMP-REIM-FEE           PIC Z(9).             
+                         08 DETAIL-ALAE-PAID              PIC Z(9).             
+                         08 DETAIL-ALAE-INCUR             PIC Z(9).             
+                         08 FILLER                        PIC X(12).            
+**********  IST  TOTAL LINE OF THE LOSS INFORMATION.                            
+                      06 TOTAL1-LINE  REDEFINES    LOSS-LINE1.                  
+                         08 TOTAL-FUTURE-USE              PIC X(10).            
+                         08 TOTAL-NUM-CLAIMS              PIC ZZZZZ.            
+                         08 TOTAL-INDEM                   PIC Z(10).            
+                         08 TOTAL-INDEM-ZERO  REDEFINES                         
+                              TOTAL-INDEM                 PIC Z(9)9.            
+                         08 TOTAL-MEDICAL                 PIC Z(10).            
+                         08 TOTAL-MEDICAL-ZERO REDEFINES                        
+                              TOTAL-MEDICAL               PIC Z(9)9.            
+                         08 TOTAL-INDEMNITY-PAID          PIC Z(10).            
+                         08 TOTAL-MEDICAL-PAID            PIC Z(10).            
+                         08 FILLER                        PIC XX.               
+************  IIND  TOTAL LINE OF THE LOSS INFORMATION.                         
+                      06 TOTAL2-LINE  REDEFINES    LOSS-LINE1.                  
+                         08 TOTAL-CLAIMENT-ATTY-FEE       PIC Z(10).            
+                         08 TOTAL-EMP-ATTY-FEE            PIC Z(10).            
+                         08 TOTAL-FUTURE-USE1             PIC Z(10).            
+                         08 TOTAL-ALAE-PAID               PIC Z(10).            
+                         08 TOTAL-ALAE-INCURRED           PIC Z(10).            
+                         08 FILLER                        PIC X(7).             
+******* AFP PRINT RECORD FORMAT.                                                
+       01 AFP-PRINT-FORM.                                                       
+        02 HEADER-INFO1.                                                        
+          05 HEADER-CNC                       PIC X     VALUE '1'.              
+          05 HED-LINE1                        PIC X(81).                        
+          05 HED-LINE2                        PIC X(30).                        
+        02 HEADER-INFO2.                                                        
+          05 FILLER                           PIC X     VALUE SPACE.            
+          05 HED-LINE3                        PIC X(79).                        
+          05 HED-LINE4                        PIC X(98).                        
+        02 HEADER-INFO3.                                                        
+          05 FILLER                           PIC X     VALUE SPACE.            
+          05 HED-LINE5                        PIC X(71).                        
+        02 EXPOSURE-LINE.                                                       
+          05 DET-EXPO-LINE OCCURS 6 TIMES INDEXED BY EX-LN.                     
+             10 EXPO-CNC                      PIC X.                            
+             10 DETAIL-EXPOSURE-LINE          PIC X(33).                        
+        02 EXP-MOD-LINE.                                                        
+          05 EXP-MOD-CNC                      PIC X    VALUE '3'.               
+          05 DETAIL-SUB-PREMIUM               PIC Z(10).                        
+          05 DETAIL-SUB-PREMIUM-UPDATE        PIC X.                            
+          05 DETAIL-MOD-VAL                   PIC X(6).                         
+          05 DETAIL-MOD-PREMIUM               PIC Z(10).                        
+        02 EXP-OTHER-LINE.                                                      
+          05 EXP-OTH-CNC                      PIC X    VALUE '4'.               
+          05 DETAIL-EXP-OTHER-LINE OCCURS 3                                     
+                                 TIMES INDEXED BY OT-LN.                        
+             10 DETAIL-OTH-CLASS-UPDATE      PIC X.                             
+             10 DETAIL-OTH-CLASS-CODE        PIC X(4).                          
+             10 DETAIL-OTH-EXPO              PIC X(21).                         
+             10 DETAIL-OTH-PREM              PIC X(9).                          
+          05 DETAIL-STD-EXP                   PIC Z(11).                        
+          05 DETAIL-STD-PREMIUM               PIC Z(11).                        
+        02 EXP-DIS-LINE.                                                        
+          05 EXP-DIS-CNC                      PIC X    VALUE '5'.               
+          05 TOTAL-DIS-DISC-UPDATE                PIC X.                        
+          05 TOTAL-DIS-DISC-CODE                  PIC Z.                        
+          05 TOTAL-DIS-PREM-DISC                  PIC Z(9).                     
+          05 DET-DIS-EXP-CONST-UPDATE             PIC X.                        
+          05 DET-DIS-EXP-CONST                    PIC Z(9).                     
+          05 DETAIL-EXP-DIS-LINE OCCURS 3                                       
+                                 TIMES INDEXED BY DI-LN.                        
+             10 DETAIL-DIS-UPDATE            PIC X.                             
+             10 DETAIL-DIS-CLASS-CODE        PIC X(4).                          
+             10 DETAIL-DIS-DESC              PIC X(21).                         
+             10 DETAIL-DIS-PREM              PIC X(9).                          
+        02 LOSS-LINE.                                                           
+          05 DETAIL-LOSS-LINE OCCURS 5 TIMES INDEXED BY LS-LN.                  
+             10 LOSS-CNC                     PIC X.                             
+             10 DETAIL-LOSS-LINE1            PIC X(57).                         
+             10 DETAIL-LOSS-LINE2            PIC X(55).                         
+             10 DETAIL-LOSS-LINE3            PIC X(45).                         
+        02 LOSS-TOT-LINE.                                                       
+          05 LOSS-TOT-CNC                     PIC X     VALUE '7'.              
+          05 LOSS-TOT-LINE1                      PIC X(55).                     
+          05 LOSS-TOT-LINE2                      PIC X(50).                     

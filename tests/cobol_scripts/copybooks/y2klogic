@@ -1,0 +1,168 @@
+
+           INITIALIZE Y2K-RETURN-AREA.
+
+           INSPECT DATE-1      REPLACING ALL LOW-VALUES BY SPACE.
+           INSPECT DATE-2      REPLACING ALL LOW-VALUES BY SPACE.
+           INSPECT DATE-3      REPLACING ALL LOW-VALUES BY SPACE.
+
+      * DATE1
+           INITIALIZE GENERIC-DATE-STUFF.
+           MOVE DATE-1                 TO GENERIC-DATE.
+           MOVE DATE-1-FORMAT-IND      TO GENERIC-FORMAT-IND.
+
+           IF   DATE-1 NOT EQUAL SPACES
+               PERFORM SYNTAX-CHECK-A-DATE.
+
+           MOVE GENERIC-FORMAT-IND     TO DATE-1-FORMAT-IND.
+           MOVE GENERIC-DATE-RETURN    TO DATE-1-RETURN.
+           MOVE GENERIC-SYNTAX-IND     TO DATE-1-SYNTAX-IND.
+
+      * DATE2
+           INITIALIZE GENERIC-DATE-STUFF.
+           MOVE DATE-2                 TO GENERIC-DATE.
+           MOVE DATE-2-FORMAT-IND      TO GENERIC-FORMAT-IND.
+
+           IF   DATE-2 NOT EQUAL SPACES
+               PERFORM SYNTAX-CHECK-A-DATE.
+
+           MOVE GENERIC-FORMAT-IND     TO DATE-2-FORMAT-IND.
+           MOVE GENERIC-DATE-RETURN    TO DATE-2-RETURN.
+           MOVE GENERIC-SYNTAX-IND     TO DATE-2-SYNTAX-IND.
+
+      * DATE3
+           INITIALIZE GENERIC-DATE-STUFF.
+           MOVE DATE-3                 TO GENERIC-DATE.
+           MOVE DATE-3-FORMAT-IND      TO GENERIC-FORMAT-IND.
+
+           IF  DATE-3 NOT EQUAL SPACES
+               PERFORM SYNTAX-CHECK-A-DATE.
+
+           MOVE GENERIC-FORMAT-IND     TO DATE-3-FORMAT-IND.
+           MOVE GENERIC-DATE-RETURN    TO DATE-3-RETURN.
+           MOVE GENERIC-SYNTAX-IND     TO DATE-3-SYNTAX-IND.
+
+       SYNTAX-CHECK-A-DATE.
+
+      * IF ONLY A 2 POSITION DATE IS AVAILABLE, DEFAULT IT TO JAN 1.
+           IF GENERIC-IS-YY
+               MOVE '01'                   TO GENERIC-R1-MM
+               MOVE '01'                   TO GENERIC-R1-DD
+               SET GENERIC-IS-YYMMDD      TO TRUE.
+
+           EVALUATE TRUE
+             WHEN GENERIC-IS-CCYY-MM-DD
+               MOVE GENERIC-R1-CC          TO GENERIC-RETURN-CC
+               MOVE GENERIC-R1-YY          TO GENERIC-RETURN-YY
+               MOVE Y2K-DASH               TO GENERIC-RETURN-DASH-1
+               MOVE GENERIC-R1-MM          TO GENERIC-RETURN-MM
+               MOVE Y2K-DASH               TO GENERIC-RETURN-DASH-2
+               MOVE GENERIC-R1-DD          TO GENERIC-RETURN-DD
+             WHEN GENERIC-IS-MM-DD-CCYY
+               MOVE GENERIC-R2-CC          TO GENERIC-RETURN-CC
+               MOVE GENERIC-R2-YY          TO GENERIC-RETURN-YY
+               MOVE Y2K-DASH               TO GENERIC-RETURN-DASH-1
+               MOVE GENERIC-R2-MM          TO GENERIC-RETURN-MM
+               MOVE Y2K-DASH               TO GENERIC-RETURN-DASH-2
+               MOVE GENERIC-R2-DD          TO GENERIC-RETURN-DD
+             WHEN GENERIC-IS-MMDDYY
+               MOVE GENERIC-R3-YY          TO GENERIC-RETURN-YY
+               MOVE GENERIC-R3-MM          TO GENERIC-RETURN-MM
+               MOVE GENERIC-R3-DD          TO GENERIC-RETURN-DD
+               PERFORM ADD-CENTURY-AND-DASHES
+             WHEN GENERIC-IS-YYMMDD
+               MOVE GENERIC-R4-YY          TO GENERIC-RETURN-YY
+               MOVE GENERIC-R4-MM          TO GENERIC-RETURN-MM
+               MOVE GENERIC-R4-DD          TO GENERIC-RETURN-DD
+               PERFORM ADD-CENTURY-AND-DASHES
+             WHEN GENERIC-IS-YY-MM-DD
+               MOVE GENERIC-R5-YY          TO GENERIC-RETURN-YY
+               MOVE GENERIC-R5-MM          TO GENERIC-RETURN-MM
+               MOVE GENERIC-R5-DD          TO GENERIC-RETURN-DD
+               PERFORM ADD-CENTURY-AND-DASHES
+             WHEN GENERIC-IS-MMDDCCYY
+               MOVE GENERIC-R6-CC          TO GENERIC-RETURN-CC
+               MOVE GENERIC-R6-YY          TO GENERIC-RETURN-YY
+               MOVE GENERIC-R6-MM          TO GENERIC-RETURN-MM
+               MOVE GENERIC-R6-DD          TO GENERIC-RETURN-DD
+               PERFORM ADD-CENTURY-AND-DASHES
+             WHEN GENERIC-IS-YYMM
+               MOVE GENERIC-R7-YY          TO GENERIC-RETURN-YY
+               MOVE GENERIC-R7-MM          TO GENERIC-RETURN-MM
+               PERFORM ADD-CENTURY-AND-DASHES
+             WHEN GENERIC-IS-NOT-DECLARED
+               CONTINUE
+             WHEN OTHER
+               SET GENERIC-IS-NOT-RECOGNIZED      TO TRUE
+           END-EVALUATE.
+
+           IF GENERIC-IS-NOT-RECOGNIZED
+           OR GENERIC-IS-NOT-DECLARED
+               NEXT SENTENCE
+           ELSE
+           IF  VALID-Y2K-YY
+           AND VALID-Y2K-MM
+               IF GENERIC-RETURN-DD > ZERO
+               SET ITS-NOT-LEAP-YEAR          TO TRUE
+               IF FEBRUARY
+                   PERFORM HOWMANY-DAYS-IN-THIS-YEAR
+               END-IF
+               SET Y2K-INDX                   TO GENERIC-RETURN-MM-N
+               IF ITS-LEAP-YEAR
+                   IF GENERIC-RETURN-DD > Y2K-MAX-DAYS-LEAP (Y2K-INDX)
+                       NEXT SENTENCE
+                   ELSE
+                       SET GENERIC-IS-OK   TO TRUE
+               ELSE
+                   IF GENERIC-RETURN-DD > Y2K-MAX-DAYS      (Y2K-INDX)
+                       NEXT SENTENCE
+                   ELSE
+                       SET GENERIC-IS-OK   TO TRUE
+               ELSE
+                   IF GENERIC-IS-YYMM
+                       IF GENERIC-RETURN-DD EQUAL SPACES
+                           SET GENERIC-IS-OK    TO TRUE.
+
+           IF GENERIC-IS-YYMM
+               MOVE GENERIC-RETURN-MM(1:1)
+                                   TO GENERIC-N-RETURN-MM(1:1)
+               MOVE GENERIC-RETURN-MM(2:1)
+                                   TO GENERIC-N-RETURN-MM(2:1)
+               MOVE SPACES       TO GENERIC-RETURN-CCYYMM-FILLER.
+
+       ADD-CENTURY-AND-DASHES.
+
+      * IF THE YEAR IS BLANK, DON'T ADD ANYTHING ELSE TO IT.
+           IF GENERIC-RETURN-YY  EQUAL SPACES
+               NEXT SENTENCE
+           ELSE
+               IF GENERIC-RETURN-YY  LESS THAN '49'
+                   MOVE '20'      TO GENERIC-RETURN-CC
+               ELSE
+                   MOVE '19'      TO GENERIC-RETURN-CC
+               END-IF
+               IF NOT GENERIC-IS-YYMM
+                   MOVE Y2K-DASH TO GENERIC-RETURN-DASH-1
+                                     GENERIC-RETURN-DASH-2.
+
+
+       HOWMANY-DAYS-IN-THIS-YEAR.
+
+      *----------------------------------------------------------------*
+      * THE RULE FOR LEAP YEAR IS: IF YOU HAVE A CENTURY YEAR ('NN00') *
+      * THEN YOU HAVE A LEAP YEAR IF THE 'CC' PART IS AN EVEN MULTIPLE *
+      * OF 4. IF THE 'YY' PART IS NOT ZERO, THEN THE WHOLE 'CCYY' PART *
+      * MUST BE EVENLY DIVISIBLE BY 4. EG, '2000' IS A LEAP YEAR, BUT  *
+      * '1900' IS NOT.                                                 *
+      *----------------------------------------------------------------*
+           IF GENERIC-RETURN-YY  EQUAL '00'
+               MOVE GENERIC-RETURN-CC      TO Y2K-DIVIDE-FIELD
+           ELSE
+               MOVE GENERIC-RETURN-CCYY-NUMERIC TO Y2K-DIVIDE-FIELD.
+
+           DIVIDE 4 INTO Y2K-DIVIDE-FIELD
+                   GIVING Y2K-JUNK
+               REMAINDER Y2K-REMAIN.
+
+           IF Y2K-REMAIN EQUAL ZERO
+               SET ITS-LEAP-YEAR  TO TRUE.
+

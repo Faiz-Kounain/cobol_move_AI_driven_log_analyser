@@ -1,0 +1,71 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_WCOMP_ST_COV)                                 *        
+      *        LIBRARY(TC1.DB2.SRCLIB.D(CPMWSTCV))                     *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_WCOMP_ST_COV TABLE                              
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             COV_STATE_CODE                 CHAR(2) NOT NULL,                   
+             SPECIAL_STAT_CODE              CHAR(4) NOT NULL,                   
+             PERIOD_CODE                    CHAR(1) NOT NULL,                   
+             PREM_ADJ_AMT                   DECIMAL(11, 2) NOT NULL,            
+             ADJ_TRANS_AMT                  DECIMAL(11, 2) NOT NULL,            
+             OFF_ADDL_RETN_PREM             DECIMAL(11, 2) NOT NULL,            
+             PROC_TYPE_IND                  CHAR(1) NOT NULL,                   
+             STAT_CODE_FACTOR               DECIMAL(5, 4) NOT NULL,             
+             STAT_CODE_PERCENT              DECIMAL(6, 3) NOT NULL,             
+             STAT_CODE_DATE                 DATE NOT NULL,                      
+             DEDUCTIBLE                     DECIMAL(8, 0) NOT NULL,             
+             PREM_MOD_CODE                  CHAR(4) NOT NULL,                   
+             COINSURANCE_AMT                DECIMAL(8, 0) NOT NULL,             
+             DEDUCTIBLE_IND                 CHAR(1) NOT NULL,                   
+             DOM_TRSM_AMT                   DECIMAL(11, 2) NOT NULL,            
+             DIA_BASIS_AMT                  DECIMAL(11, 2) NOT NULL,            
+             NUM_CONTRACTS                  DECIMAL(3, 0) NOT NULL,             
+             STAT_BASIS_AMT                 DECIMAL(11, 2) NOT NULL,            
+             COMM_PCT                       DECIMAL(7, 4) NOT NULL,             
+             COMM_AMT                       DECIMAL(11, 2) NOT NULL,            
+             COMM2_PCT                      DECIMAL(7, 4) NOT NULL,             
+             COMM2_AMT                      DECIMAL(11, 2) NOT NULL             
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_WCOMP_ST_COV                   *        
+      ******************************************************************        
+       01  DCLCPM-WCOMP-ST-COV.                                                 
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 COV-STATE-CODE       PIC X(2).                                    
+           10 SPECIAL-STAT-CODE    PIC X(4).                                    
+           10 PERIOD-CODE          PIC X(1).                                    
+           10 PREM-ADJ-AMT         PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 ADJ-TRANS-AMT        PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 OFF-ADDL-RETN-PREM   PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 PROC-TYPE-IND        PIC X(1).                                    
+           10 STAT-CODE-FACTOR     PIC S9(1)V9(4) USAGE COMP-3.                 
+           10 STAT-CODE-PERCENT    PIC S9(3)V9(3) USAGE COMP-3.                 
+           10 STAT-CODE-DATE       PIC X(10).                                   
+           10 DEDUCTIBLE           PIC S9(8)V USAGE COMP-3.                     
+           10 PREM-MOD-CODE        PIC X(4).                                    
+           10 COINSURANCE-AMT      PIC S9(8)V USAGE COMP-3.                     
+           10 DEDUCTIBLE-IND       PIC X(1).                                    
+           10 DOM-TRSM-AMT         PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 DIA-BASIS-AMT        PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 NUM-CONTRACTS        PIC S9(3)V USAGE COMP-3.                     
+           10 STAT-BASIS-AMT       PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 COMM-PCT             PIC S9(3)V9(4) USAGE COMP-3.                 
+           10 COMM-AMT             PIC S9(9)V9(2) USAGE COMP-3.                 
+           10 COMM2-PCT            PIC S9(3)V9(4) USAGE COMP-3.                 
+           10 COMM2-AMT            PIC S9(9)V9(2) USAGE COMP-3.                 
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 27      *        
+      ******************************************************************        

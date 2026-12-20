@@ -1,0 +1,42 @@
+000100******************************************************************00010000
+000200* THIS IS USED IN THE PROGRAMS WCOMP081.                          00020000
+000201******************************************************************00030000
+000202 01  K70-RECORD.                                                  00040000
+000203     02  K70-KEY.                                                 00050000
+000300         04  K70-POLICY-NO-DATE.                                  00060000
+000400           06  K70-POLICY-NO                         PIC X(10).   00070000
+000500           06  K70-EFF-DATE-CENTURY.                              00080000
+000600               08  K70-EFF-CENT                      PIC XX.      00090000
+000700               08  K70-EFF-DATE.                                  00100000
+000800                   10  K70-EFF-YR                    PIC XX.      00110000
+000900                   10  K70-EFF-MO                    PIC XX.      00120000
+001000                   10  K70-EFF-DAY                   PIC XX.      00130000
+001100         04  K70-STATE                               PIC 99.      00140000
+001200         04  K70-REPORT-NO                           PIC XX.      00150000
+001300         04  K70-SUB-ENTRY                           PIC X.       00160000
+001400         04  K70-FROM-DATE-CENTURY.                               00170000
+001500             06  K70-FROM-CENT                       PIC XX.      00180000
+001600             06  K70-FROM-DATE                       PIC X(6).    00190000
+001700         04  K70-TO-DATE-CENTURY.                                 00200000
+001800             06  K70-TO-CENT                         PIC XX.      00210000
+001900             06  K70-TO-DATE                         PIC X(6).    00220000
+002000         04  K70-CARD-KIND                           PIC XX.      00230000
+002100     02  K70-ISSUE-DATE-CENTURY.                                  00240000
+002200         04  K70-ISSUE-DATE-CENT                     PIC XX.      00250000
+002300         04  K70-ISSUE-DATE                          PIC X(6).    00260000
+002400     02  K70-MANUAL-PREM                             PIC X(7).    00270000
+002500     02  K70-MANUAL-PREM-N REDEFINES                              00280000
+002600             K70-MANUAL-PREM                         PIC S9(7).   00290000
+002700     02  K70-EXPER-MOD                               PIC X(4).    00300000
+002800     02  K70-EXPER-MOD-N REDEFINES                                00310000
+002900             K70-EXPER-MOD                           PIC 9V999.   00320000
+003000     02  K70-STANDARD-PREM                           PIC X(7).    00330000
+003100     02  K70-STANDARD-PREM-N REDEFINES                            00340000
+003200             K70-STANDARD-PREM                       PIC S9(7).   00350000
+003210     02  K70-EXPER-MOD-STAT                          PIC X(1).    00360000
+003300     02  FILLER                                      PIC X(71).   00370000
+003400     02  K70-SURCHARGE-SORT-BYTE                     PIC X.       00380000
+003410*RTS-1361821-B                                                            
+003500*    02  FILLER                                      PIC X(210).  00390000
+003510     02  FILLER                                      PIC X(260).          
+003600*RTS-1361821-E                                                            

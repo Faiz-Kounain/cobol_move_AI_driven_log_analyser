@@ -1,0 +1,1713 @@
+00001  IDENTIFICATION DIVISION.                                         07/26/12
+00002                                                                   WCOMP072
+00003  PROGRAM-ID. WCOMP072.                                            19 LV093
+00004 * YEAR 2000 CONVERSION 06/1997                                    WCOMP072
+00005 *              PROGRAM CONVERTED BY                               WCOMP072
+00006 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP072
+00007 *              CONVERSION DATE 05/28/97 01:28:06.                 WCOMP072
+00008                                                                   WCOMP072
+00009 *REMARKS.                                                         WCOMP072
+00010 ****************************************************************  WCOMP072
+00011 *    CATALOG NAME  -    WCOMP072.                                 WCOMP072
+00012 *    PROGRAM NAME  -    UNIT STAT UPDATE MODULE.                  WCOMP072
+00013 *    OS CONVERSION -    06/83/.                                   WCOMP072
+00014 *    UNIT STAT UPDATE MODULE; ALSO READS AND WRITES RCU6L         WCOMP072
+00015 *    TEMPORARY UNIT STAT MASTER.                                  WCOMP072
+00016 ****************************************************************  WCOMP072
+00017 *    05/17/78 - B.KISAC - SOURCE CODE DOCUMENTED.                 WCOMP072
+00018 *    08/18/78 - E.MANAK - CHUBB CHANGES.                          WCOMP072
+00019 *    03/02/78 - E.MANAK - MOVE LINK-RECORD TO WERKING STORAGE     WCOMP072
+00020 *                         FOR USE IN WCOMP099.                    WCOMP072
+00021 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP072
+00022 *    W/O 5132-1-R. FISHER - CORRECT UNIT STAT MASTER FOR EXP.     WCOMP072
+00023 *        CONST - CLASS CODE 0900 - PROD 5/7/81 SPM 7/22/81.       WCOMP072
+00024 *    W/O 5621 - PROD 8/13/81/ - SPM 9/30/81 - R. FISHER           WCOMP072
+00025 *        CORRECT DATE FOR NJ CLASS CODE 0900.                     WCOMP072
+00026 *    W/O 6258 - PROD 05/02/82 - PSU 06/04/82 -R. FISHER           WCOMP072
+00027 *        ADD UNCHG. CLASS INFO TO REVIS. CORR. REPORT.            WCOMP072
+00028 *    W/O 6680 - PROD 01/03/83 - PSU 01/17/83 - S. FRANEK          WCOMP072
+00029 *        RECOMPILE FOR K10 COPYBOOK (K10-DIVD-PLAN).              WCOMP072
+00030 *    W/O 9835 - CORRECTION REPORTS, CALL TO WCOMP075 SHOULD USE   WCOMP072
+00031 *        CORR-RECORD, 0230-CALL-PREM-CORR-WITH-CORR.              WCOMP072
+00032 *S9634  NJ SURCHARGES.                                 A. PEROSI  WCOMP072
+00033 *S11894 - NY STATE. STANDARDIZE COPYBOOKS.             A. PEROSI  WCOMP072
+00034 *REVISED 06/06/1997 BY 7S SANJAY.K  - Y2K CONVERSION.             WCOMP072
+00035 *S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96      RAO          CL*31
+00036 *S20302 - RECOMPILE FOR COPYBOOK WCUSLOSS.             Y. KANEPS     CL*32
+00037 *S23434 - INCREASE LENGTH OF PREM/LOSS RECORDS TO 350. Y. KANEPS     CL*33
+00038 *S22313 - EXPAND CLAIM NUMBER TO 8 POSITIONS.          Y. KANEPS     CL*34
+00039 *S24924 - ALLOW FOR MULTI-STATE POLICIES.              Y. KANEPS     CL*35
+00040 *S26529 - FIX LOGIC FOR CANCELLATION AUDITS.           Y. KANEPS     CL*37
+00041 *S27700 - FIX LOGIC FOR EQUAL CLASSES ON CORRECTIONS.  Y. KANEPS     CL*39
+00042 ************************************                                 CL*40
+00043 * DATE    RTS     VER   BY   DESCRIPTION                             CL*40
+00044 *          #       #                                                 CL*40
+00045 * 08/05  PROD FIX 10    TJ   0C7 IN JAN 04 DATA RUN                  CL*40
+00046 * 05/06  572420   11    TJ   ALLOW CLASS 0900 'P' AND 'R'            CL*45
+00047 *        608440         TJ   CORRECTION CLASS 1111                   CL*45
+00048 *01/10  1138800   12    SG   PROD FIX WCUSTRAN                       CL*52
+00049 *05/11  1143150   13    DP   ADDING NEW FIELDS FOR NY                CL*53
+00050 *08/11  1274720   18    DP   WCUS0010 COPYBOOK CHANGE FOR WI         CL*64
+00051 *07/12  1361821   19    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL     CL*89
+00051 *12/23  2344222   20    NS   RECOMPILE FOR COPYBOOK WCUSREDF.        CL*89
+005900*04/24  2464950   21    NS   PROD FIX FOR COPYBOOK WCUSTRAN -     00007910
+005900*                            DUMMY -SOC7 ISSUE PWCOMP061.         00007920
+00051 *10/24  2474170   22    NS   RECOMPILE FOR COPYBOOK WCUSREDF.        CL*89
+00052 ******************************************************************   CL*40
+00053                                                                   WCOMP072
+00054                                                                   WCOMP072
+00055 ******************************************************************WCOMP072
+00056  ENVIRONMENT DIVISION.                                            WCOMP072
+00057 ******************************************************************WCOMP072
+00058                                                                   WCOMP072
+00059  CONFIGURATION SECTION.                                           WCOMP072
+00060                                                                   WCOMP072
+00061  SOURCE-COMPUTER. IBM-370-3084.                                   WCOMP072
+00062  OBJECT-COMPUTER. IBM-370-3084.                                   WCOMP072
+00063                                                                   WCOMP072
+00064  DATA DIVISION.                                                   WCOMP072
+00065                                                              EJECTWCOMP072
+00066 ******************************************************************WCOMP072
+00067  WORKING-STORAGE SECTION.                                         WCOMP072
+00068  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      WCOMP072
+00069 ******************************************************************WCOMP072
+00070                                                                   WCOMP072
+00071 *Y2K W-S ADDITIONS.                                                  CL**4
+00072  01  CORR-DATE-1.                                                    CL**8
+00073      05  CORR-POLICY-7        PIC X(07).                             CL**8
+00074      05  CORR-CCYYMMDD-1.                                            CL**8
+00075       07  CORR-CC-1           PIC X(02).                             CL**8
+00076       07  CORR-YYMMDD-1.                                             CL**8
+00077          10  CORR-YY-1        PIC X(02).                             CL**8
+00078          10  CORR-MM-1        PIC X(02).                             CL**8
+00079          10  CORR-DD-1        PIC X(02).                             CL**8
+00080      05  CORR-STATE.                                                 CL**8
+00081          10  CORR-STATE-N     PIC 9(02).                             CL**8
+00082      05  CORR-REPORT          PIC X(02).                             CL**8
+00083      05  CORR-SUB-ENTRY       PIC X.                                 CL**8
+00084      05  CORR-CCYYMMDD-2.                                            CL**8
+00085       07  CORR-CC-2        PIC X(02).                                CL**8
+00086       07  CORR-YYMMDD-2.                                             CL**8
+00087          10  CORR-YY-2        PIC X(02).                             CL**8
+00088          10  CORR-MM-2        PIC X(02).                             CL**8
+00089          10  CORR-DD-2        PIC X(02).                             CL**8
+00090      05  CORR-CCYYMMDD-3.                                            CL**8
+00091       07  CORR-CC-3        PIC X(02).                                CL**8
+00092       07  CORR-YYMMDD-3.                                             CL**8
+00093          10  CORR-YY-3        PIC X(02).                             CL**8
+00094          10  CORR-MM-3        PIC X(02).                             CL**8
+00095          10  CORR-DD-3        PIC X(02).                             CL**8
+00096      05  CORR-CARD-KIND       PIC X(02).                             CL**8
+00097 *Y2K W-S ADDITION.                                                   CL**4
+00098  01  LINK-DATE-1.                                                    CL*11
+00099      05  LINK-POLICY-7        PIC X(07).                             CL*11
+00100      05  LINK-CCYYMMDD-1.                                            CL*11
+00101       07  LINK-CC-1        PIC X(02).                                CL*11
+00102       07  LINK-YYMMDD-1.                                             CL*11
+00103          10  LINK-YY-1        PIC X(02).                             CL*11
+00104          10  LINK-MM-1        PIC X(02).                             CL*11
+00105          10  LINK-DD-1        PIC X(02).                             CL*11
+00106      05  LINK-STATE.                                                 CL*11
+00107          10  LINK-STATE-N     PIC 9(02).                             CL*11
+00108      05  LINK-REPORT          PIC X(02).                             CL*11
+00109      05  LINK-SUB-ENTRY       PIC X.                                 CL*11
+00110      05  LINK-CCYYMMDD-2.                                            CL*11
+00111       07  LINK-CC-2        PIC X(02).                                CL*11
+00112       07  LINK-YYMMDD-2.                                             CL*11
+00113          10  LINK-YY-2        PIC X(02).                             CL*11
+00114          10  LINK-MM-2        PIC X(02).                             CL*11
+00115          10  LINK-DD-2        PIC X(02).                             CL*11
+00116      05  LINK-CCYYMMDD-3.                                            CL*11
+00117       07  LINK-CC-3        PIC X(02).                                CL*11
+00118       07  LINK-YYMMDD-3.                                             CL*11
+00119          10  LINK-YY-3        PIC X(02).                             CL*11
+00120          10  LINK-MM-3        PIC X(02).                             CL*11
+00121          10  LINK-DD-3        PIC X(02).                             CL*11
+00122      05  LINK-CARD-KIND       PIC X(02).                             CL*11
+00123 **                                                                   CL**4
+00124  01  FILLER                      PIC  X(36)  VALUE                WCOMP072
+00125      'WCOMP072 WORKING STORAGE STARTS HERE'.                      WCOMP072
+00126 **** W.O.  20302                                                     CL*15
+00127  01  SPLIT-IND                   PIC  X   VALUE SPACES.              CL*15
+00128                                                                      CL*15
+00129  01  CANCEL-IND                  PIC  X   VALUE SPACES.              CL*36
+00130                                                                      CL*36
+00131  77  TDD                     PIC 9      VALUE 0.                  WCOMP072
+00132  77  UPDDS                   PIC ZZZ,ZZZ,ZZZ,ZZZ,ZZZ.             WCOMP072
+00133  77  IF-ANY                  PIC X(10)  VALUE '9999999999'.       WCOMP072
+00134                                                                   WCOMP072
+00135 *----------------------------------------------------------------*WCOMP072
+00136 *                         60-ADD-IND                             *WCOMP072
+00137 *                         ==========                             *WCOMP072
+00138 *  DETERMINED HERE, PASSED TO WCOMP074/75. CONTROLS HOW INFO IS  *WCOMP072
+00139 *  PRESENTED ON CARD. APPEARS TO BE POORLY CHOSEN NAME.          *WCOMP072
+00140 *                                                                *WCOMP072
+00141 * ' ' = DEFAULT. NORMAL CIRCUMSTANCES. PREV AND CORRECTED PRINT  *WCOMP072
+00142 * 'A' = ADDED CLASS. PRINTS 'NOT PREVIOUSLY REPORTED' ON CARD    *WCOMP072
+00143 * 'D' = DELETED CLASS. PRINTS 'ELIMINATED' ON CARD               *WCOMP072
+00144 * 'E' = EQUAL CLASS CODES, FROM-TO-DATES MATCH. PREMS DIFFERENT  *WCOMP072
+00145 * 'S' = CORRECTED INFO IS SAME AS PREV SIDE. PRINTS ONLY CORR'TD *WCOMP072
+00146 * 'X' = PREV FROM-TO-DATES DON'T MATCH CORRECTED FROM-TO DATES   *WCOMP072
+00147 *                                                                *WCOMP072
+00148 *----------------------------------------------------------------*WCOMP072
+00149  77  60-ADD-IND              PIC X      VALUE ' '.                WCOMP072
+00150  01  WS-EFF-DATE-CENTURY.                                         WCOMP072
+00151      05  WS-EFF-CENT         PIC XX     VALUE SPACES.             WCOMP072
+00152      05  WS-EFF-DATE         PIC X(6)   VALUE SPACE.              WCOMP072
+00153 *YBK                                                                 CL*36
+00154  01  WS-CANC-DATE-CENTURY.                                           CL*36
+00155      05  WS-CANC-CENT        PIC XX     VALUE SPACES.                CL*36
+00156      05  WS-CANC-DATE        PIC X(6)   VALUE SPACE.                 CL*36
+00157 *YBK                                                                 CL*36
+00158  77  WS-STATE                PIC 99     VALUE 0.                  WCOMP072
+00159                                                                   WCOMP072
+00160  01  NJ-SURCHARGE-STUFF.                                          WCOMP072
+00161      05  HOLD-PREV-SURCHARGE-IND       PIC X   VALUE 'N'.         WCOMP072
+00162          88 THIS-POLICY-HAD-SURCHARGES-B4      VALUE 'Y'.         WCOMP072
+00163                                                                   WCOMP072
+00164  01  OPEN-DISK-STUFF.                                                CL*35
+00165      05  OPEN-DISK-IND                 PIC X   VALUE 'N'.            CL*35
+00166          88 OPEN-DISK                          VALUE 'Y'.            CL*35
+00167                                                                      CL*35
+00168 *01  WS-LINK-RECORD              PIC X(140).                         CL*15
+00169 ****  W.O  20302                                                     CL*33
+00170 *01  WS-LINK-RECORD              PIC X(215).                         CL*33
+00171 ****  W.O  23434                                                     CL*33
+00172 *RTS-1361821-B                                                       CL*71
+00173 *01  WS-LINK-RECORD              PIC X(350).                         CL*71
+00174  01  WS-LINK-RECORD              PIC X(400).                         CL*71
+00175 *RTS-1361821-E                                                       CL*71
+00176 *****  THIS RECORD MUST FOLLOW WS-LINK-RECORD IN STORAGE  *****   WCOMP072
+00177 *-----------------------------------------------------------------WCOMP072
+00178 *  WE DON'T KNOW WHY THIS IS, BUT THE SUM OF WS-LINK-RECORD       WCOMP072
+00179 *  AND FILLER-LINK-RECORD MUST EQUAL THE LENGTH OF DISK-1         WCOMP072
+00180 *  IN WCOMP099. SINCE THIS IS PRESENTLY 545, AND WCUSCORR         WCOMP072
+00181 *  (WHICH IS MOVED INTO WS-LINK-RECORD) IS 140, FILLER-LINK-RECORDWCOMP072
+00182 *  MUST BE 405.                                                   WCOMP072
+00183 *                                                                 WCOMP072
+00184 *  YOU MAY NOT SEE A PROBLEM IF THEY DON'T SUM TO THE LENGTH OF   WCOMP072
+00185 *  DISK-1, BUT ON THE CORRECTED EXPOSURE CARDS PRODUCED IN 75,    WCOMP072
+00186 *  THERE WILL NEVER BE AN 'X' PRINTED ON THE PREVIOUSLY-REPORTED  WCOMP072
+00187 *  SIDE IN THE EXPOSURE COLUMN BECAUSE PREV-K40 WILL BE MESSED UP.WCOMP072
+00188 *-----------------------------------------------------------------WCOMP072
+00189 *01  FILLER-LINK-RECORD          PIC X(405).                         CL*15
+00190 **** W.O 20302                                                       CL*33
+00191 *01  FILLER-LINK-RECORD          PIC X(330).                         CL*33
+00192 **** W.O 23434                                                       CL*33
+00193 *RTS-1361821-B                                                       CL*71
+00194 *01  FILLER-LINK-RECORD          PIC X(195).                         CL*71
+00195  01  FILLER-LINK-RECORD          PIC X(145).                         CL*71
+00196 *RTS-1361821-E                                                       CL*71
+00197  01  ZERO-DATA.                                                   WCOMP072
+00198      02  ZERO-PREMIUM-DATA.                                       WCOMP072
+00199          03  Z-PAYROLL-TOT VALUE ZERO         PIC S9(11).         WCOMP072
+00200          03  Z-EXP-OT-PAYROLL VALUE ZERO      PIC S9(9)V9.        WCOMP072
+00201          03  Z-MANUAL-PREM-TOT VALUE ZERO     PIC S9(9).          WCOMP072
+00202          03  Z-STNDRD-PREM-TOT VALUE ZERO     PIC S9(9).          WCOMP072
+00203          03  Z-PREM-DISC VALUE ZERO           PIC S9(7).          WCOMP072
+00204      02  ZERO-LOSS-DATA.                                          WCOMP072
+00205          03  Z-NO-CASES VALUE ZERO            PIC S9(4).          WCOMP072
+00206          03  Z-IND-TOTAL VALUE ZERO           PIC S9(8).          WCOMP072
+00207          03  Z-MED-TOTAL VALUE ZERO           PIC S9(8).          WCOMP072
+00208                                                                   WCOMP072
+00209  01  LOSS-DATA.                                                   WCOMP072
+00210      02  NO-CASES                             PIC S9(4).          WCOMP072
+00211      02  TOT-IND                              PIC S9(8).          WCOMP072
+00212      02  TOT-MED                              PIC S9(8).          WCOMP072
+00213                                                                   WCOMP072
+00214  01  CORR-IND       PIC X.                                        WCOMP072
+00215                                                                      CL*35
+00216  01  SPLIT-CHG-RECD.                                              WCOMP072
+00217      02  SPLIT-CHG-TABLE OCCURS 54                                WCOMP072
+00218            INDEXED BY S-C.                                        WCOMP072
+00219          03  SPLIT-CHG-IND            PIC X.                      WCOMP072
+00220          03  SPLIT-DATES OCCURS 10                                WCOMP072
+00221                INDEXED BY S-D.                                    WCOMP072
+00222              04  SPLIT-FROM-DATE-CENTURY.                         WCOMP072
+00223                  05  SPLIT-FROM-CENT  PIC XX.                     WCOMP072
+00224                  05  SPLIT-FROM       PIC X(6).                   WCOMP072
+00225              04  SPLIT-TO-DATE-CENTURY.                           WCOMP072
+00226                  05  SPLIT-TO-CENT   PIC XX.                      WCOMP072
+00227                  05  SPLIT-TO        PIC X(6).                    WCOMP072
+00228                                                                   WCOMP072
+00229  01  DTABN.                                                       WCOMP072
+00230      02  TEMPMAST    PIC X(8)  VALUE 'DISK1   '.                  WCOMP072
+00231      02  TEMPCORR    PIC X(8)  VALUE 'DISK2   '.                  WCOMP072
+00232      02  TEMPUPDT    PIC X(8)  VALUE 'DISK3   '.                  WCOMP072
+00233                                                                   WCOMP072
+00234  01  FILLER REDEFINES DTABN.                                      WCOMP072
+00235      02  DTABN-TAB OCCURS 3 TIMES  PIC X(8).                      WCOMP072
+00236                                                                   WCOMP072
+00237 *01  WS-CODES                         COPY   WCCODES.             WCOMP072
+00238  01  FILLER                 PIC X(7)  VALUE 'WCCODES'.            WCOMP072
+00239  01  IO-DATA.                                                     WCOMP072
+00240      02  ENTRY-CODES.                                             WCOMP072
+00241          03  READ-CODE               PIC S9(7) COMP VALUE +0.     WCOMP072
+00242          03  WRITE-CODE              PIC S9(7) COMP VALUE +4.     WCOMP072
+00243          03  OPEN-INPUT              PIC S9(7) COMP VALUE +8.     WCOMP072
+00244          03  CLOSE-CODE              PIC S9(7) COMP VALUE +12.    WCOMP072
+00245          03  OPEN-OUTPUT             PIC S9(7) COMP VALUE +16.    WCOMP072
+00246          03  REAL-CLOSE              PIC S9(7) COMP VALUE +20.    WCOMP072
+00247          03  RETURN-COUNT            PIC S9(7) COMP VALUE +24.    WCOMP072
+00248      02  STAT-DATA.                                               WCOMP072
+00249          03  DDNAME                  PIC X(8).                    WCOMP072
+00250          03  FILLER                  PIC X(4).                    WCOMP072
+00251          03  LRECL                   PIC S9(3) COMP.              WCOMP072
+00252          03  BLKSIZ                  PIC S9(3) COMP.              WCOMP072
+00253          03  MAXBLK                  PIC S9(3) COMP.              WCOMP072
+00254          03  RECSPER                 PIC S9(3) COMP.              WCOMP072
+00255          03  WKSIZ                   PIC S9(7) COMP.              WCOMP072
+00256          03  FILLER                  PIC X(4).                    WCOMP072
+00257          03  FILLER                  PIC X(4).                    WCOMP072
+00258          03  CURREC                  PIC S9(7) COMP.              WCOMP072
+00259          03  MAXREC                  PIC S9(7) COMP.              WCOMP072
+00260          03  BUFNO                   PIC S9(3) COMP.              WCOMP072
+00261          03  LASTBLK                 PIC S9(3) COMP.              WCOMP072
+00262          03  LASTREC                 PIC S9(7) COMP.              WCOMP072
+00263          03  WKLENT                  PIC S9(7) COMP.              WCOMP072
+00264          03  READCNT                 PIC S9(15) COMP-3.           WCOMP072
+00265          03  WRITCNT                 PIC S9(15) COMP-3.           WCOMP072
+00266          03  GETCNT                  PIC S9(15) COMP-3.           WCOMP072
+00267          03  PUTCNT                  PIC S9(15) COMP-3.           WCOMP072
+00268          03  OPINCNT                 PIC S9(7) COMP-3.            WCOMP072
+00269          03  OPOUTCNT                PIC S9(7) COMP-3.            WCOMP072
+00270          03  HIGHEST-RECORD          PIC S9(7) COMP.              WCOMP072
+00271          03  HIGHEST-BLOCK           PIC S9(7) COMP.              WCOMP072
+00272          03  WAITCNT                 PIC S9(15) COMP-3.           WCOMP072
+00273                                                                   WCOMP072
+00274  01  FILLER                 PIC X(8)  VALUE 'WCUSLOSS'.              CL*30
+00275  01  GROUPED-LOSSES. COPY WCUSLOSS REPLACING                         CL*89
+00276                                 ==01  GROUPED-LOSSES.== BY ====.     CL*30
+00277                                                                   WCOMP072
+00278 *----------------------------------------------------------------*WCOMP072
+00279 *  CORR RECORD CONTAINS THE "C" PREFIXED FIELDS. THEY HOLD ALL   *WCOMP072
+00280 *  THE NEW/CORRECTED INFORMATION, WHICH APPEARS ON THE CORRECTED *WCOMP072
+00281 *  SIDE OF THE 1ST REPORT, AND THEN FINDS ITS WAY INTO THE NEW   *WCOMP072
+00282 *  MASTER, REPLACING THE PREVIOUS 60-CARD DATA.                  *WCOMP072
+00283 *----------------------------------------------------------------*WCOMP072
+00284  01  FILLER                 PIC X(8)  VALUE 'WCUSCORR'.              CL*30
+00285  01  CORR-RECORD. COPY WCUSCORR REPLACING                            CL*90
+00286                                    ==01  SORT-RECORD.== BY ====.     CL*30
+00287                                                                   WCOMP072
+00288 *****  THIS RECORD MUST FOLLOW CORR-RECORD IN STORAGE  *****      WCOMP072
+00289 *-----------------------------------------------------------------WCOMP072
+00290 *  WE DON'T KNOW WHY THIS IS, BUT THE SUM OF CORR-RECORD          WCOMP072
+00291 *  AND FILLER-CORR-RECORD MUST EQUAL THE LENGTH OF DISK-1         WCOMP072
+00292 *  IN WCOMP099. SINCE THIS IS PRESENTLY 545, AND CORR-RECORD      WCOMP072
+00293 *  IS 140 , FILLER-CORR-RECORD MUST BE 405.                       WCOMP072
+00294 *                                                                 WCOMP072
+00295 *  YOU MAY NOT SEE A PROBLEM IF THEY DON'T SUM TO THE LENGTH OF   WCOMP072
+00296 *  DISK-1, BUT ON THE CORRECTED EXPOSURE CARDS PRODUCED IN 75,    WCOMP072
+00297 *  THERE WILL NEVER BE AN 'X' PRINTED ON THE PREVIOUSLY-REPORTED  WCOMP072
+00298 *  SIDE IN THE EXPOSURE COLUMN BECAUSE PREV-K40 WILL BE MESSED UP.WCOMP072
+00299 *-----------------------------------------------------------------WCOMP072
+00300 *01  FILLER-CORR-RECORD      PIC X(405).                             CL*16
+00301 *****  W.O 20302                                                     CL*33
+00302 *01  FILLER-CORR-RECORD      PIC X(330).                             CL*33
+00303 *****  W.O 23434                                                     CL*33
+00304 *RTS-1361821-B                                                       CL*72
+00305 *01  FILLER-CORR-RECORD      PIC X(195).                             CL*72
+00306  01  FILLER-CORR-RECORD      PIC X(145).                             CL*72
+00307 *RTS-1361821-E                                                       CL*72
+00308                                                                   WCOMP072
+00309 *****  W.O 20302                                                     CL*16
+00310 *01  PREV-K40       PIC X(140).                                      CL*16
+00311 *RTS-1361821-B                                                       CL*73
+00312 *01  PREV-K40       PIC X(215).                                      CL*73
+00313  01  PREV-K40       PIC X(400).                                      CL*73
+00314 *RTS-1361821-E                                                       CL*74
+00315                                                                   WCOMP072
+00316  COPY Y2KFLDS.                                                    WCOMP072
+00317                                                              EJECTWCOMP072
+00318 ******************************************************************WCOMP072
+00319  LINKAGE SECTION.                                                 WCOMP072
+00320 ******************************************************************WCOMP072
+00321                                                                   WCOMP072
+00322  01  LINKAGE-RETURN-CODE   PIC S9(04).                            WCOMP072
+00323                                                                   WCOMP072
+00324  01  UPDT-IND       PIC X.                                        WCOMP072
+00325                                                                   WCOMP072
+00326  01  TODAY8-DATE-CENTURY.                                         WCOMP072
+00327      05  TODAY2-CENT PIC XX.                                      WCOMP072
+00328      05  TODAY6      PIC X(6).                                    WCOMP072
+00329                                                              EJECTWCOMP072
+00330  01  POLICY-SWITCHES. COPY WCUS0120 REPLACING                     WCOMP072
+00331                                ==01  POLICY-SWITCHES.== BY ====.  WCOMP072
+00332                                                              EJECTWCOMP072
+00333  01  POLICY-STATE-TABLE. COPY WCUS0130 REPLACING                  WCOMP072
+00334                             ==01  POLICY-STATE-TABLE.== BY ====.  WCOMP072
+00335                                                              EJECTWCOMP072
+00336 * STATE CLAIMS                                                    WCOMP072
+00337  01  CATR-RECD. COPY WCUSCATR REPLACING                           WCOMP072
+00338                                      ==01  CATR-RECD.== BY ====.  WCOMP072
+00339                                                              EJECTWCOMP072
+00340                                                                      CL*65
+00341 *RTS-1274720-B                                                       CL*65
+00342  01  K10-RECORD. COPY WCUS0010 REPLACING                             CL*90
+00343                                     ==01  K10-RECORD.== BY ====.     CL*67
+00344                                                              EJECT   CL*67
+00345 *RTS-1274720-E                                                       CL*60
+00346                                                                      CL*61
+00347  01  K20-RECORD. COPY WCUS0020 REPLACING                             CL*90
+00348                                     ==01  K20-RECORD.== BY ====.     CL*30
+00349                                                              EJECTWCOMP072
+00350  01  K40-RECORD. COPY WCUS0040 REPLACING                             CL*90
+00351                                     ==01  K40-RECORD.== BY ====.     CL*30
+00352                                                              EJECTWCOMP072
+00353 *----------------------------------------------------------------*WCOMP072
+00354 *  LINK RECORD CONTAINS THE "L" PREFIXED FIELDS. THEY HOLD ALL   *WCOMP072
+00355 *  THE OLD/PRIOR/PREVIOUSLY-REPORTED INFORMATION.                *WCOMP072
+00356 *----------------------------------------------------------------*WCOMP072
+00357 *RTS-1143150-B                                                       CL*53
+00358  01  LINK-RECORD. COPY WCUSREDF REPLACING                            CL*92
+00359 *01  LINK-RECORD. COPY WCUSD1DF REPLACING                            CL*58
+00360 *RTS-1143150-E                                                       CL*53
+00361                                    ==01  LINK-RECORD.== BY ====.     CL*30
+00362                                                              EJECTWCOMP072
+00363 * TRANSMITTAL TOTALS                                              WCOMP072
+00364                                                                   WCOMP072
+00365                                                                   WCOMP072
+00366  01  TRANSMITTAL-TOTALS. COPY WCUSTRAN REPLACING                     CL*52
+00367                             ==01  TRANSMITTAL-TOTALS.== BY ====.     CL*30
+00368                                                              EJECTWCOMP072
+00369 * TOTALS                                                          WCOMP072
+00370  01  COUNTS.                                                      WCOMP072
+00371      02  NO-LOSSES                           PIC 9(7).            WCOMP072
+00372      02  NO-UNMATCHED-LOSSES                 PIC 9(7).            WCOMP072
+00373      02  NO-PREMRECS                         PIC 9(7).            WCOMP072
+00374      02  NO-OLDMASTS                         PIC 9(7).            WCOMP072
+00375      02  NO-MASTS-ADDED                      PIC 9(7).            WCOMP072
+00376      02  NO-MASTS-DROPPED                    PIC 9(7).            WCOMP072
+00377      02  NO-LOSSES-UNREPT                    PIC 9(7).            WCOMP072
+00378      02  NO-LOSSES-ADDED                     PIC 9(7).            WCOMP072
+00379      02  NO-NEWMASTS                         PIC 9(7).            WCOMP072
+00380      02  NO-FIRST-RPTS                       PIC 9(7).            WCOMP072
+00381      02  NO-PREM-CORR                        PIC 9(7).            WCOMP072
+00382      02  NO-SUB-RPTS                         PIC 9(7).            WCOMP072
+00383      02  NO-LOSS-CORR                        PIC 9(7).            WCOMP072
+00384      02  NO-TRANSMITTALS                     PIC 9(7).            WCOMP072
+00385      02  NO-NJ-TRANSMITTALS                  PIC 9(7).            WCOMP072
+00386                                                                   WCOMP072
+00387  01  RUN-YY-MM                               PIC 9(4).            WCOMP072
+00388                                                              EJECTWCOMP072
+00389 ******************************************************************WCOMP072
+00390  PROCEDURE DIVISION.                                              WCOMP072
+00391 ******************************************************************WCOMP072
+00392                                                                   WCOMP072
+00393 *********                                                         WCOMP072
+00394 * ENTRY 'W610U001' - WRITE MAST & CORRECTIONS TO WORK FILES       WCOMP072
+00395 *********                                                         WCOMP072
+00396                                                                   WCOMP072
+00397      ENTRY 'W610U001' USING LINKAGE-RETURN-CODE                   WCOMP072
+00398                             POLICY-SWITCHES                       WCOMP072
+00399                             POLICY-STATE-TABLE                    WCOMP072
+00400                             CATR-RECD                             WCOMP072
+00401                             K10-RECORD                            WCOMP072
+00402                             K20-RECORD                            WCOMP072
+00403                             K40-RECORD                            WCOMP072
+00404                             LINK-RECORD                           WCOMP072
+00405                             RUN-YY-MM.                            WCOMP072
+00406                                                                   WCOMP072
+00407                                                                   WCOMP072
+00408      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD.            WCOMP072
+00409                                                                   WCOMP072
+00410 * CALL WCOMP077 - BUILD GROUP LOSSES & CATR TABLE                 WCOMP072
+00411 * FIX UNIT STAT MASTER REC FOR EXP. CONST. 5/81.                  WCOMP072
+00412      IF L-CARD-KIND EQUAL 60 MOVE L-STATE-N TO WS-STATE.          WCOMP072
+00413                                                                   WCOMP072
+00414 *================*( Y2K CODE GENERATION BEGAN )*=================*WCOMP072
+00415      INITIALIZE Y2K-FIELDS.                                       WCOMP072
+00416      MOVE WS-EFF-DATE                TO DATE-1.                   WCOMP072
+00417      SET DATE-1-IS-YYMMDD            TO TRUE.                     WCOMP072
+00418                                                                   WCOMP072
+00419      PERFORM 999-CONVERT-TO-Y2K-FORMAT.                           WCOMP072
+00420                                                                   WCOMP072
+00421 *==================*( CODE GENERATION ENDED )*===================*WCOMP072
+00422                                                                   WCOMP072
+00423      IF ((L-CARD-KIND EQUAL 60) AND                               WCOMP072
+00424         (WS-STATE EQUAL 37) AND                                   WCOMP072
+00425 *Y2K    (WS-EFF-DATE GREATER THAN '790930') AND                   WCOMP072
+00426         (DATE-1-RETURN GREATER THAN '1979-09-30') AND             WCOMP072
+00427         (L60-CLASS-CODE EQUAL '0020'))                            WCOMP072
+00428         MOVE '0900' TO L60-CLASS-CODE.                            WCOMP072
+00429      IF ((L-CARD-KIND EQUAL 60) AND                               WCOMP072
+00430         (WS-STATE EQUAL 08 OR 19) AND                             WCOMP072
+00431 *Y2K    (WS-EFF-DATE GREATER THAN '800331') AND                   WCOMP072
+00432         (DATE-1-RETURN GREATER THAN '1980-03-31') AND             WCOMP072
+00433         (L60-CLASS-CODE EQUAL '0020'))                            WCOMP072
+00434         MOVE '0900' TO L60-CLASS-CODE.                            WCOMP072
+00435      IF ((L-CARD-KIND EQUAL 60) AND                               WCOMP072
+00436         (WS-STATE EQUAL 29) AND                                   WCOMP072
+00437 *Y2K    (WS-EFF-DATE GREATER THAN '791231') AND                   WCOMP072
+00438         (DATE-1-RETURN GREATER THAN '1979-12-31') AND             WCOMP072
+00439         (L60-CLASS-CODE EQUAL '0090' OR '0095'))                  WCOMP072
+00440         MOVE '0900' TO L60-CLASS-CODE.                            WCOMP072
+00441 * LOSS CORRECTIONS                                                WCOMP072
+00442      IF LOSS-CORRECTION-SW NOT = ' ' AND L-CARD-KIND = 80         WCOMP072
+00443          AND L80-CAT-NUMBER GREATER '00'                          WCOMP072
+00444          AND L80-ACCIDENT-STATE NOT = SPACE                       WCOMP072
+00445          AND L80-LOSS-CAUSE NOT = SPACE                           WCOMP072
+00446          AND L80-LOSS-LOC NOT = SPACE                             WCOMP072
+00447        MOVE LINK-RECORD TO WS-LINK-RECORD                         WCOMP072
+00448        CALL 'W610L001' USING CATR-RECD                            WCOMP072
+00449                              K10-RECORD                           WCOMP072
+00450                              WS-LINK-RECORD                       WCOMP072
+00451        MOVE WS-LINK-RECORD TO LINK-RECORD                         WCOMP072
+00452        GO TO 0010-WRT-MAST-TO-WRK.                                WCOMP072
+00453                                                                   WCOMP072
+00454 * PREMIUM CORRECTIONS                                             WCOMP072
+00455      IF PREMIUM-CORRECTION-SW NOT = ' ' AND                       WCOMP072
+00456        L-CARD-KIND = 60 AND L60-LOCATOR-IND EQUAL '0'             WCOMP072
+00457          SET S-C TO L-STATE-N SET S-D TO 1                        WCOMP072
+00458          SEARCH SPLIT-DATES                                       WCOMP072
+00459            WHEN SPLIT-DATES (S-C S-D) = SPACE                     WCOMP072
+00460              MOVE L-FROM-DATE TO SPLIT-FROM (S-C S-D)             WCOMP072
+00461              MOVE L-TO-DATE TO SPLIT-TO (S-C S-D)                 WCOMP072
+00462            WHEN SPLIT-FROM (S-C S-D) = L-FROM-DATE AND            WCOMP072
+00463              SPLIT-TO (S-C S-D) = L-TO-DATE NEXT SENTENCE.        WCOMP072
+00464                                                                   WCOMP072
+00465 * REC 40 - WRITE REC TO DISK1                                     WCOMP072
+00466      IF L-CARD-KIND = 40 MOVE LINK-RECORD TO K40-RECORD           WCOMP072
+00467        MOVE L40-TYPE-TRANSMITTAL TO                               WCOMP072
+00468                 STATE-TYPE-TRANSMITTAL (L-STATE-N)                WCOMP072
+00469        GO TO 0010-WRT-MAST-TO-WRK.                                WCOMP072
+00470 * REC 10 - OPEN DISK1 - WRITE REC TO DISK1                        WCOMP072
+00471 * CORRECT UNIT STAT MASTER FOR EXP-CONST. 5/81.                   WCOMP072
+00472      IF L-CARD-KIND EQUAL 10                                      WCOMP072
+00473         MOVE L-EFF-DATE TO WS-EFF-DATE.                           WCOMP072
+00474      IF L-CARD-KIND = 10 PERFORM 0020-OPEN-FILES                  WCOMP072
+00475        MOVE SPACE TO SPLIT-CHG-RECD                               WCOMP072
+00476        GO TO 0010-WRT-MAST-TO-WRK.                                WCOMP072
+00477                                                                      CL*35
+00478      IF L-CARD-KIND = 10 AND OPEN-DISK                               CL*35
+00479         GO TO 0010-WRT-MAST-TO-WRK                                   CL*35
+00480      ELSE                                                            CL*35
+00481      IF L-CARD-KIND = 10                                             CL*35
+00482         PERFORM 0020-OPEN-FILES                                      CL*35
+00483         MOVE 'Y'   TO OPEN-DISK-IND                                  CL*35
+00484         MOVE SPACE TO SPLIT-CHG-RECD                                 CL*35
+00485         GO TO 0010-WRT-MAST-TO-WRK.                                  CL*35
+00486                                                                      CL*35
+00487 * REC 20 - WRITE REC TO DISK1                                        CL*35
+00488      IF L-CARD-KIND = 20 MOVE LINK-RECORD TO K20-RECORD           WCOMP072
+00489        GO TO 0010-WRT-MAST-TO-WRK.                                WCOMP072
+00490 * REC 99 - CLOSE FILES                                            WCOMP072
+00491      IF L-CARD-KIND = 99                                             CL*35
+00492          MOVE 'N' TO OPEN-DISK-IND                                   CL*35
+00493          PERFORM 0030-CLOSE-FILES THRU 0040-ALL-CLOSED               CL*35
+00494          GOBACK.                                                     CL*35
+00495                                                                   WCOMP072
+00496 *********                                                         WCOMP072
+00497 * WRITE MAST REC TO DISK1                                         WCOMP072
+00498 *********                                                         WCOMP072
+00499  0010-WRT-MAST-TO-WRK.                                            WCOMP072
+00500                                                                   WCOMP072
+00501 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+00502      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+00503      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00504                            TEMPMAST                               WCOMP072
+00505                            WRITE-CODE                             WCOMP072
+00506                            WS-LINK-RECORD.                        WCOMP072
+00507      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+00508      GOBACK.                                                      WCOMP072
+00509                                                                   WCOMP072
+00510 **********                                                        WCOMP072
+00511 * REC 10 - OPEN FILES                                             WCOMP072
+00512 **********                                                        WCOMP072
+00513  0020-OPEN-FILES.                                                 WCOMP072
+00514 * CALL WCOMP099 - COBOL I/O ROUTINE - OPEN OUTPUT DISK1 & DISK2   WCOMP072
+00515      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00516                            TEMPMAST                               WCOMP072
+00517                            OPEN-OUTPUT.                           WCOMP072
+00518      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00519          GOBACK.                                                  WCOMP072
+00520 * IF ANY CORRECTIONS, OPEN OUTPUT DISK2                           WCOMP072
+00521      IF ' ' NOT = PREMIUM-CORRECTION-SW OR                        WCOMP072
+00522          LOSS-CORRECTION-SW                                       WCOMP072
+00523        CALL 'W525C999' USING LINKAGE-RETURN-CODE                  WCOMP072
+00524                              TEMPCORR                             WCOMP072
+00525                              OPEN-OUTPUT.                         WCOMP072
+00526      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00527          GOBACK.                                                  WCOMP072
+00528                                                                   WCOMP072
+00529 **********                                                        WCOMP072
+00530 * REC 99 - CLOSE FILES                                            WCOMP072
+00531 **********                                                        WCOMP072
+00532  0030-CLOSE-FILES.                                                WCOMP072
+00533 * CALL WCOMP099 - COBOL I/O ROUTINE - CLOSE DISK1 & DISK2         WCOMP072
+00534      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00535                            TEMPMAST                               WCOMP072
+00536                            CLOSE-CODE.                            WCOMP072
+00537      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00538          GOBACK.                                                  WCOMP072
+00539 * IF CORRECTIONS, CLOSE DISK2                                     WCOMP072
+00540      IF ' ' NOT = PREMIUM-CORRECTION-SW OR                        WCOMP072
+00541          LOSS-CORRECTION-SW                                       WCOMP072
+00542      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00543                            TEMPCORR CLOSE-CODE.                   WCOMP072
+00544      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00545          GOBACK.                                                  WCOMP072
+00546                                                                   WCOMP072
+00547  0040-ALL-CLOSED. EXIT.                                           WCOMP072
+00548                                                              EJECTWCOMP072
+00549 ****************************************************************  WCOMP072
+00550 * ENTRY 'W610U002' - REC 60 - CHECK SPLIT DATE                    WCOMP072
+00551 *********                                                         WCOMP072
+00552                                                                   WCOMP072
+00553  0050-WRT-CORR-RECD.                                              WCOMP072
+00554                                                                   WCOMP072
+00555      ENTRY 'W610U002' USING LINKAGE-RETURN-CODE                   WCOMP072
+00556                             LINK-RECORD                           WCOMP072
+00557                             POLICY-SWITCHES                       WCOMP072
+00558                             RUN-YY-MM.                            WCOMP072
+00559                                                                   WCOMP072
+00560      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD.            WCOMP072
+00561                                                                   WCOMP072
+00562 * PREMIUM CORRECTION - REC 60 - CHECK SPLIT DATE                  WCOMP072
+00563      IF PREMIUM-CORRECTION-SW NOT = ' ' AND                       WCOMP072
+00564        L-CARD-KIND = 60 AND L60-LOCATOR-IND EQUAL '0'             WCOMP072
+00565          SET S-C TO L-STATE-N SET S-D TO 1                        WCOMP072
+00566          PERFORM 0055-SPLIT-DATE-CK.                              WCOMP072
+00567                                                                   WCOMP072
+00568 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+00569      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+00570      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00571                            TEMPCORR WRITE-CODE WS-LINK-RECORD.    WCOMP072
+00572      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+00573      GOBACK.                                                      WCOMP072
+00574                                                                   WCOMP072
+00575 ****************************************************PERFORMED***  WCOMP072
+00576 * SPLIT DATE CHECK                                                WCOMP072
+00577 **********                                                        WCOMP072
+00578  0055-SPLIT-DATE-CK.                                              WCOMP072
+00579      SEARCH SPLIT-DATES                                           WCOMP072
+00580          AT END MOVE 'X' TO SPLIT-CHG-IND (S-C)                   WCOMP072
+00581        WHEN SPLIT-FROM (S-C S-D) = L-FROM-DATE AND                WCOMP072
+00582          SPLIT-TO (S-C S-D) = L-TO-DATE NEXT SENTENCE.            WCOMP072
+00583                                                              EJECTWCOMP072
+00584 ****************************************************************  WCOMP072
+00585 * ENTRY 'W610U010' - FIRST REPORT - WCOMP074                      WCOMP072
+00586 **********                                                        WCOMP072
+00587                                                                   WCOMP072
+00588  0060-FIRST-REPORT-ENTRY.                                         WCOMP072
+00589                                                                   WCOMP072
+00590      ENTRY 'W610U010' USING LINKAGE-RETURN-CODE                   WCOMP072
+00591                             POLICY-STATE-TABLE                    WCOMP072
+00592                             CATR-RECD                             WCOMP072
+00593                             K10-RECORD                            WCOMP072
+00594                             K20-RECORD                            WCOMP072
+00595                             K40-RECORD                            WCOMP072
+00596                             LINK-RECORD                           WCOMP072
+00597                             TRANSMITTAL-TOTALS                    WCOMP072
+00598                             COUNTS                                WCOMP072
+00599                             RUN-YY-MM.                            WCOMP072
+00600                                                                   WCOMP072
+00601      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD.            WCOMP072
+00602                                                                   WCOMP072
+00603 *********                                                         WCOMP072
+00604 * OPEN INPUT DISK2                                                WCOMP072
+00605 *********                                                         WCOMP072
+00606 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+00607      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00608                            TEMPMAST OPEN-INPUT.                   WCOMP072
+00609      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00610         GOBACK.                                                   WCOMP072
+00611                                                                   WCOMP072
+00612 *********                                                         WCOMP072
+00613 * READ DISK2                                                      WCOMP072
+00614 *********                                                         WCOMP072
+00615  0070-READ-FOR-FIRST-RPT.                                         WCOMP072
+00616 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+00617      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+00618                                                                   WCOMP072
+00619      CALL  'W525C999'  USING  LINKAGE-RETURN-CODE                 WCOMP072
+00620                               TEMPMAST                            WCOMP072
+00621                               READ-CODE                           WCOMP072
+00622                               WS-LINK-RECORD.                     WCOMP072
+00623                                                                   WCOMP072
+00624      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+00625 * TEST EOF                                                        WCOMP072
+00626      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00627         MOVE ZEROES TO LINKAGE-RETURN-CODE                        WCOMP072
+00628         GOBACK.                                                   WCOMP072
+00629                                                                   WCOMP072
+00630 *********                                                         WCOMP072
+00631 * CALL WCOMP074 - FIRST REPORT MODULE                             WCOMP072
+00632 *********                                                         WCOMP072
+00633      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+00634                                                                   WCOMP072
+00635      CALL  'W610C004'  USING  LINKAGE-RETURN-CODE                 WCOMP072
+00636                               POLICY-STATE-TABLE                  WCOMP072
+00637                               GROUPED-LOSSES                      WCOMP072
+00638                               CATR-RECD                           WCOMP072
+00639                               K10-RECORD                          WCOMP072
+00640                               K20-RECORD                          WCOMP072
+00641                               K40-RECORD                          WCOMP072
+00642                               WS-LINK-RECORD                      WCOMP072
+00643                               TRANSMITTAL-TOTALS.                 WCOMP072
+00644                                                                   WCOMP072
+00645      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00646          GOBACK.                                                  WCOMP072
+00647      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+00648      GO TO 0070-READ-FOR-FIRST-RPT.                               WCOMP072
+00649                                                              EJECTWCOMP072
+00650 ****************************************************************  WCOMP072
+00651 * ENTRY 'W610U011' - PREMIUM CORRECTIONS - WCOMP075               WCOMP072
+00652 *********                                                         WCOMP072
+00653  0080-PREM-CORR-ENTRY.                                            WCOMP072
+00654      ENTRY 'W610U011' USING LINKAGE-RETURN-CODE                   WCOMP072
+00655                             POLICY-STATE-TABLE                    WCOMP072
+00656                             K10-RECORD                            WCOMP072
+00657                             K20-RECORD                            WCOMP072
+00658                             K40-RECORD                            WCOMP072
+00659                             LINK-RECORD                           WCOMP072
+00660                             TODAY8-DATE-CENTURY                   WCOMP072
+00661                             TRANSMITTAL-TOTALS                    WCOMP072
+00662                             COUNTS                                WCOMP072
+00663                             RUN-YY-MM.                            WCOMP072
+00664                                                                   WCOMP072
+00665      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD             WCOMP072
+00666                                    FILLER-CORR-RECORD.            WCOMP072
+00667 *********                                                         WCOMP072
+00668 * OPEN INPUT DISK1 & DISK2                                        WCOMP072
+00669 *********                                                         WCOMP072
+00670 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+00671                                                                   WCOMP072
+00672      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00673                            TEMPMAST OPEN-INPUT.                   WCOMP072
+00674      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00675                            TEMPCORR OPEN-INPUT.                   WCOMP072
+00676 *********                                                         WCOMP072
+00677 * OPEN OUTPUT DISK3                                               WCOMP072
+00678 *********                                                         WCOMP072
+00679      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00680                            TEMPUPDT OPEN-OUTPUT.                  WCOMP072
+00681 **********                                                        WCOMP072
+00682 * READ MASTER (DISK1)                                             WCOMP072
+00683 **********                                                        WCOMP072
+00684  0090-READ-MAST.                                                  WCOMP072
+00685 * CALL WCOMP099 - COBOL I/O ROUTINE - READ DISK1                  WCOMP072
+00686      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+00687      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00688                            TEMPMAST READ-CODE WS-LINK-RECORD.     WCOMP072
+00689      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+00690      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00691         MOVE ZEROES TO LINKAGE-RETURN-CODE                        WCOMP072
+00692         MOVE HIGH-VALUE TO LINK-KEY.                              WCOMP072
+00693                                                                   WCOMP072
+00694 * SAVE INDICATOR OF WHETHER SURCHARGES WERE PREVIOUSLY REPORTED   WCOMP072
+00695      IF L-CARD-KIND EQUAL 60                                      WCOMP072
+00696          IF L60-CLASS-CODE EQUAL '0000'                           WCOMP072
+00697              NEXT SENTENCE                                        WCOMP072
+00698          ELSE                                                     WCOMP072
+00699              MOVE L60-PREV-SURCHARGE-IND TO                       WCOMP072
+00700                                          HOLD-PREV-SURCHARGE-IND. WCOMP072
+00701                                                                   WCOMP072
+00702 * BYPASS CLASS 9848 WITH ZERO PREMIUM                                CL*36
+00703      IF L-CARD-KIND EQUAL 60                                         CL*36
+00704          IF L60-CLASS-CODE EQUAL '9848'                              CL*36
+00705              IF L60-PREMIUM-N EQUAL ZEROS                            CL*36
+00706                  ADD +1 TO NO-MASTS-DROPPED                          CL*36
+00707                      GO TO 0090-READ-MAST.                           CL*36
+00708                                                                      CL*36
+00709 *********                                                         WCOMP072
+00710 * READ CORRECTIONS (DISK2)                                        WCOMP072
+00711 *********                                                         WCOMP072
+00712  0100-READ-CORR.                                                  WCOMP072
+00713                                                                   WCOMP072
+00714 * CALL WCOMP099 - COBOL I/O ROUTINE - READ DISK2                  WCOMP072
+00715      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00716                            TEMPCORR READ-CODE CORR-RECORD.        WCOMP072
+00717      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+00718         MOVE ZEROES TO LINKAGE-RETURN-CODE                        WCOMP072
+00719         MOVE HIGH-VALUE TO CORR-KEY.                              WCOMP072
+00720                                                                   WCOMP072
+00721 *********                                                         WCOMP072
+00722 * COMPARE MAST & CORRECTIONS                                      WCOMP072
+00723 *********                                                         WCOMP072
+00724  0110-COMP-PREV-TO-REV.                                           WCOMP072
+00725                                                                   WCOMP072
+00726 * TEST EOF                                                        WCOMP072
+00727      IF HIGH-VALUE = CORR-KEY AND LINK-KEY                        WCOMP072
+00728         PERFORM 0220-CALL-PREM-CORR-WITH-MAST                     WCOMP072
+00729         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+00730                               TEMPMAST CLOSE-CODE                 WCOMP072
+00731         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+00732                               TEMPCORR CLOSE-CODE                 WCOMP072
+00733         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+00734                               TEMPUPDT CLOSE-CODE                 WCOMP072
+00735         GOBACK.                                                   WCOMP072
+00736                                                                   WCOMP072
+00737         MOVE CORR-KEY TO CORR-DATE-1.                                CL**8
+00738       IF CORR-YYMMDD-1 NUMERIC AND CORR-YYMMDD-1 GREATER ZERO        CL**9
+00739         IF CORR-YY-1 < '49'                                          CL**9
+00740            MOVE '20' TO CORR-CC-1                                    CL**9
+00741         ELSE                                                         CL**4
+00742            MOVE '19' TO CORR-CC-1.                                   CL**9
+00743       IF CORR-YYMMDD-2 NUMERIC AND CORR-YYMMDD-2 GREATER ZERO        CL**9
+00744         IF CORR-YY-2 < '49'                                          CL**9
+00745            MOVE '20' TO CORR-CC-2                                    CL**9
+00746         ELSE                                                         CL**4
+00747            MOVE '19' TO CORR-CC-2.                                   CL**9
+00748       IF CORR-YYMMDD-3 NUMERIC AND CORR-YYMMDD-3 GREATER ZERO        CL**9
+00749         IF CORR-YY-3 < '49'                                          CL**9
+00750            MOVE '20' TO CORR-CC-3                                    CL**9
+00751         ELSE                                                         CL**4
+00752            MOVE '19' TO CORR-CC-3.                                   CL**9
+00753         MOVE LINK-KEY TO LINK-DATE-1.                                CL*11
+00754       IF LINK-YYMMDD-1 NUMERIC AND LINK-YYMMDD-1 GREATER ZERO        CL*12
+00755         IF LINK-YY-1 < '49'                                          CL*12
+00756            MOVE '20' TO LINK-CC-1                                    CL*12
+00757         ELSE                                                         CL**4
+00758            MOVE '19' TO LINK-CC-1.                                   CL*12
+00759       IF LINK-YYMMDD-2 NUMERIC AND LINK-YYMMDD-2 GREATER ZERO        CL*12
+00760         IF LINK-YY-2 < '49'                                          CL*12
+00761            MOVE '20' TO LINK-CC-2                                    CL*12
+00762         ELSE                                                         CL**4
+00763            MOVE '19' TO LINK-CC-2.                                   CL*12
+00764       IF LINK-YYMMDD-3 NUMERIC AND LINK-YYMMDD-3 GREATER ZERO        CL*12
+00765         IF LINK-YY-3 < '49'                                          CL*12
+00766            MOVE '20' TO LINK-CC-3                                    CL*12
+00767         ELSE                                                         CL**4
+00768            MOVE '19' TO LINK-CC-3.                                   CL*12
+00769 * CORRECTION REC LOW - WRITE REC TO DISK3                         WCOMP072
+00770 *Y2K IF CORR-KEY LESS LINK-KEY                                       CL**4
+00771                                                                      CL*36
+00772 *YBK                                                                 CL*36
+00773      IF CANCEL-IND EQUAL 'Y'                                         CL*36
+00774         MOVE SPACES TO CORR-CCYYMMDD-3                               CL*36
+00775                        LINK-CCYYMMDD-3.                              CL*36
+00776 *YBK                                                                 CL*36
+00777                                                                      CL*36
+00778      IF CORR-DATE-1 LESS LINK-DATE-1                                 CL*12
+00779         PERFORM 0120-ADD-RECDS THRU 0125-ADD-END                  WCOMP072
+00780         GO TO 0110-COMP-PREV-TO-REV.                              WCOMP072
+00781                                                                   WCOMP072
+00782 * MASTER REC LOW                                                  WCOMP072
+00783 *Y2K IF CORR-KEY GREATER LINK-KEY                                    CL**5
+00784      IF CORR-DATE-1 GREATER LINK-DATE-1                              CL*12
+00785         PERFORM 0130-DELETE-RECDS THRU 0150-DELETE-END            WCOMP072
+00786         MOVE ' ' TO 60-ADD-IND                                    WCOMP072
+00787         GO TO 0110-COMP-PREV-TO-REV.                              WCOMP072
+00788                                                                   WCOMP072
+00789 *********                                                         WCOMP072
+00790 * EQUAL FILES                                                     WCOMP072
+00791 *********                                                         WCOMP072
+00792 * NOT REC 60                                                      WCOMP072
+00793      IF L-CARD-KIND NOT = 60 PERFORM 0160-OVERLAY THRU            WCOMP072
+00794         0210-WRITE-MAST-TO-UPDT                                   WCOMP072
+00795         GO TO 0090-READ-MAST.                                     WCOMP072
+00796                                                                   WCOMP072
+00797 *********                                                         WCOMP072
+00798 * EQUAL FILES - REC 60 - COMPARE CLASS                            WCOMP072
+00799 *********                                                         WCOMP072
+00800 * CORRECTION CLASS LOW                                            WCOMP072
+00801 *YBK IF C60-CLASS              LESS L60-CLASS                        CL*36
+00802      IF C60-CLASS-CODE-AND-IND LESS L60-CLASS-CODE-AND-IND           CL*36
+00803         IF C60-CLASS-CODE-N  = '0935' OR '0938'                      CL*36
+00804            PERFORM 0130-DELETE-RECDS THRU 0150-DELETE-END            CL*36
+00805            GO TO 0110-COMP-PREV-TO-REV                               CL*36
+00806         ELSE                                                         CL*36
+00807            PERFORM 0120-ADD-RECDS THRU 0125-ADD-END                  CL*36
+00808            GO TO 0110-COMP-PREV-TO-REV.                              CL*36
+00809                                                                   WCOMP072
+00810 * MASTER CLASS LOW                                                WCOMP072
+00811 *YBK IF C60-CLASS              GREATER L60-CLASS                     CL*36
+00812      IF C60-CLASS-CODE-AND-IND GREATER L60-CLASS-CODE-AND-IND        CL*36
+00813         PERFORM 0130-DELETE-RECDS THRU 0150-DELETE-END            WCOMP072
+00814         GO TO 0110-COMP-PREV-TO-REV.                              WCOMP072
+00815                                                                   WCOMP072
+00816 * CLASSES EQUAL                                                   WCOMP072
+00817      IF C60-CLASS-CODE = '0900'                                      CL*38
+00818         IF C60-CLASS-DATA = L60-CLASS-DATA                           CL*48
+00819            IF WS-CANC-DATE-CENTURY NOT EQUAL SPACES                  CL*38
+00820               MOVE WS-CANC-DATE-CENTURY TO L-TO-DATE-CENTURY         CL*38
+00821            END-IF                                                    CL*38
+00822 *****1111*********************                                       CL*48
+00823            IF  L-STATE  EQUAL '29'                                   CL*48
+00824 *****----*********************                                       CL*48
+00825               PERFORM 0127-WRITE-CLASS-ON-CORR THRU                  CL*48
+00826                       0129-WRITE-EXIT                                CL*48
+00827               PERFORM 0210-WRITE-MAST-TO-UPDT                        CL*48
+00828               GO TO 0090-READ-MAST                                   CL*48
+00829            END-IF                                                    CL*48
+00830         END-IF                                                       CL*47
+00831      END-IF.                                                         CL*47
+00832                                                                      CL*38
+00833 *11  IF L-STATE EQUAL '07' OR '37' OR '31'                           CL*44
+00834 *11     NEXT SENTENCE                                                CL*44
+00835 *11  ELSE                                                            CL*44
+00836 *11     IF L60-EXPOSURE = IF-ANY AND C60-EXPOSURE = IF-ANY           CL*44
+00837 *11       DISPLAY 'AAAAAAAAAA 072 AAAAAAAAAAAAAA'                    CL*44
+00838 *11       DISPLAY 'LINK-KEY-OLD  = ' LINK-KEY-OLD                    CL*44
+00839 *11       DISPLAY 'L60-CARD-DATA = ' L60-CARD-DATA                   CL*44
+00840 *11       DISPLAY 'L60-EXPOSURE  = ' L60-EXPOSURE                    CL*44
+00841 *11       DISPLAY 'CORR-KEY-OLD  = ' LINK-KEY-OLD                    CL*44
+00842 *11       DISPLAY 'C60-CARD-DATA = ' L60-CARD-DATA                   CL*44
+00843 *11       DISPLAY 'C60-EXPOSURE  = ' C60-EXPOSURE                    CL*44
+00844 *11       DISPLAY 'A A A A A A A A A A A A A A A'                    CL*44
+00845 *11       GO TO 0115-OVERLAY-60.                                     CL*44
+00846                                                                      CL*38
+00847 **** W.O  20302                                                      CL*16
+00848 *    MOVE ' ' TO 60-ADD-IND.                                         CL*16
+00849 *11                                                                  CL*49
+00850      IF C60-EXPOSURE = IF-ANY                                        CL*50
+00851          MOVE 'D' TO 60-ADD-IND                                      CL*49
+00852      ELSE                                                            CL*49
+00853          MOVE 'E' TO 60-ADD-IND                                      CL*49
+00854      END-IF.                                                         CL*49
+00855      PERFORM 0220-CALL-PREM-CORR-WITH-MAST.                       WCOMP072
+00856 **** W.O  20302                                                      CL*16
+00857 *    MOVE SPLIT-CHG-IND (L-STATE-N) TO 60-ADD-IND.                   CL*16
+00858 *    IF 60-ADD-IND = ' ' MOVE 'E' TO 60-ADD-IND.                     CL*16
+00859      MOVE SPLIT-CHG-IND (L-STATE-N) TO SPLIT-IND.                    CL*16
+00860      IF L60-EXPOSURE = IF-ANY                                        CL*50
+00861          MOVE 'A' TO 60-ADD-IND                                      CL*50
+00862      ELSE                                                            CL*50
+00863          MOVE 'E' TO 60-ADD-IND                                      CL*50
+00864      END-IF.                                                         CL*50
+00865      MOVE 'E' TO 60-ADD-IND.                                         CL*16
+00866 **** W.O  20302                                                      CL*16
+00867      PERFORM 0230-CALL-PREM-CORR-WITH-CORR.                       WCOMP072
+00868      MOVE ' ' TO 60-ADD-IND.                                      WCOMP072
+00869                                                                      CL*38
+00870  0115-OVERLAY-60.                                                    CL*38
+00871 *YBK                                                                 CL*36
+00872      IF L60-CLASS-CODE EQUAL '0063' OR '0900'                        CL*36
+00873         NEXT SENTENCE                                                CL*36
+00874      ELSE                                                            CL*36
+00875      IF WS-CANC-DATE-CENTURY EQUAL SPACES                            CL*36
+00876         NEXT SENTENCE                                                CL*36
+00877      ELSE                                                            CL*36
+00878         MOVE WS-CANC-DATE-CENTURY TO L-TO-DATE-CENTURY.              CL*36
+00879 *YBK                                                                 CL*36
+00880                                                                      CL*36
+00881      MOVE C60-CLASS-DATA TO L60-CLASS-DATA.                       WCOMP072
+00882                                                                      CL*38
+00883      PERFORM 0210-WRITE-MAST-TO-UPDT.                                CL*38
+00884      GO TO 0090-READ-MAST.                                           CL*38
+00885                                                                   WCOMP072
+00886 *****************************************************PERFORMED**  WCOMP072
+00887 * CORRECTION REC LOW - WRITE REC TO DISK3                         WCOMP072
+00888 **********                                                        WCOMP072
+00889  0120-ADD-RECDS.                                                  WCOMP072
+00890                                                                   WCOMP072
+00891      IF C-CARD-KIND = 40 MOVE ZERO TO C40-NUM-OF-PREM-RPTS        WCOMP072
+00892        MOVE 'X' TO SPLIT-CHG-IND (C-STATE-N)                      WCOMP072
+00893        MOVE CORR-RECORD TO K40-RECORD.                            WCOMP072
+00894      MOVE TODAY6 TO C-ISSUE-DATE.                                 WCOMP072
+00895 * CALL WCOMP099 - COBOL I/O ROUTINE - WRITE REC TO DISK3          WCOMP072
+00896      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+00897                            TEMPUPDT                               WCOMP072
+00898                            WRITE-CODE                             WCOMP072
+00899                            CORR-RECORD.                           WCOMP072
+00900                                                                   WCOMP072
+00901      ADD +1 TO NO-MASTS-ADDED.                                    WCOMP072
+00902      IF C-CARD-KIND = 60 AND C60-EXPOSURE = IF-ANY                WCOMP072
+00903       OR C-CARD-KIND = 90 AND STATE-CORR (C-STATE-N) = ' '        WCOMP072
+00904 *11       DISPLAY 'BBBBBBBBBB 072 BBBBBBBBBBBBBB'                    CL*46
+00905 *11       DISPLAY 'CORR-KEY-OLD  = ' LINK-KEY-OLD                    CL*46
+00906 *11       DISPLAY 'C60-CARD-DATA = ' L60-CARD-DATA                   CL*46
+00907 *11       DISPLAY 'STATE-CORR    = ' STATE-CORR (C-STATE-N)          CL*46
+00908 *11       DISPLAY 'C-STATE-N     = ' C-STATE-N                       CL*46
+00909 *11       DISPLAY 'C60-EXPOSURE  = ' C60-EXPOSURE                    CL*46
+00910 *11       DISPLAY 'B B B B B B B B B B B B B B B'                    CL*46
+00911        PERFORM 0100-READ-CORR                                     WCOMP072
+00912        GO TO 0125-ADD-END.                                        WCOMP072
+00913      IF C-CARD-KIND = 60                                          WCOMP072
+00914 ***** W.O  20302                                                     CL*17
+00915 *      MOVE SPLIT-CHG-IND (C-STATE-N) TO 60-ADD-IND.                 CL*17
+00916        MOVE SPLIT-CHG-IND (C-STATE-N) TO SPLIT-IND.                  CL*17
+00917 *    IF 60-ADD-IND = ' ' MOVE 'A' TO 60-ADD-IND.                     CL*17
+00918      MOVE 'A' TO 60-ADD-IND.                                         CL*17
+00919                                                                   WCOMP072
+00920      PERFORM 0230-CALL-PREM-CORR-WITH-CORR.                       WCOMP072
+00921      IF C-CARD-KIND = 40 MOVE ' ' TO STATE-CORR (C-STATE-N).      WCOMP072
+00922      MOVE ' ' TO 60-ADD-IND.                                      WCOMP072
+00923      PERFORM 0100-READ-CORR.                                      WCOMP072
+00924  0125-ADD-END.                                                    WCOMP072
+00925      EXIT.                                                        WCOMP072
+00926                                                              EJECTWCOMP072
+00927 ******WRITE CLASS DATA ON REVISED SECTION OF CORR. REPORT******** WCOMP072
+00928  0127-WRITE-CLASS-ON-CORR.                                        WCOMP072
+00929      MOVE 'S' TO 60-ADD-IND.                                      WCOMP072
+00930      PERFORM 0230-CALL-PREM-CORR-WITH-CORR.                       WCOMP072
+00931                                                                   WCOMP072
+00932  0129-WRITE-EXIT.                                                 WCOMP072
+00933      EXIT.                                                        WCOMP072
+00934                                                                   WCOMP072
+00935 *****************************************************PERFORMED**  WCOMP072
+00936 * MASTER REC LOW - DELETE RECS                                    WCOMP072
+00937 **********                                                        WCOMP072
+00938  0130-DELETE-RECDS.                                               WCOMP072
+00939 * REC 80                                                          WCOMP072
+00940      IF L-CARD-KIND = 80 PERFORM 0210-WRITE-MAST-TO-UPDT          WCOMP072
+00941         GO TO 0140-DELETE-READ.                                   WCOMP072
+00942 * REC 40                                                          WCOMP072
+00943      IF L-CARD-KIND = 40 AND L40-GOVERNING-CLASS = HIGH-VALUE     WCOMP072
+00944        OR L-CARD-KIND = 90 AND STATE-CORR (L-STATE-N)             WCOMP072
+00945              NOT = 'P'                                            WCOMP072
+00946          PERFORM 0210-WRITE-MAST-TO-UPDT                          WCOMP072
+00947          GO TO 0140-DELETE-READ.                                  WCOMP072
+00948 * REC 60                                                          WCOMP072
+00949      IF L-CARD-KIND = 60 AND L60-EXPOSURE = IF-ANY                WCOMP072
+00950 *11    DISPLAY 'CCCCCCCCCC 072 CCCCCCCCCCCCCC'                       CL*46
+00951 *11    DISPLAY 'LINK-KEY-OLD  = ' LINK-KEY-OLD                       CL*46
+00952 *11    DISPLAY 'L60-CARD-DATA = ' L60-CARD-DATA                      CL*46
+00953 *11    DISPLAY 'L60-EXPOSURE  = ' L60-EXPOSURE                       CL*46
+00954 *11    DISPLAY 'CORR-KEY-OLD  = ' LINK-KEY-OLD                       CL*46
+00955 *11    DISPLAY 'C60-CARD-DATA = ' L60-CARD-DATA                      CL*46
+00956 *11    DISPLAY 'C60-EXPOSURE  = ' C60-EXPOSURE                       CL*46
+00957 *11    DISPLAY 'C C C C C C C C C C C C C C C'                       CL*46
+00958        ADD +1 TO NO-MASTS-DROPPED                                 WCOMP072
+00959        GO TO 0140-DELETE-READ.                                    WCOMP072
+00960      IF L-STATE-N NUMERIC                                         WCOMP072
+00961          IF L-CARD-KIND NOT = 40                                  WCOMP072
+00962            MOVE 'P' TO STATE-CORR (L-STATE-N).                    WCOMP072
+00963 * REC 90 - CALL WCOMP075 - PREMIUM CORRECTION MODULE              WCOMP072
+00964      IF L-CARD-KIND = 90                                          WCOMP072
+00965        PERFORM 0220-CALL-PREM-CORR-WITH-MAST                      WCOMP072
+00966        MOVE ZERO-PREMIUM-DATA TO L90-TOTAL-PREMIUM-DATA           WCOMP072
+00967        MOVE 2 TO CORR-IND                                         WCOMP072
+00968        MOVE LINK-RECORD TO WS-LINK-RECORD                         WCOMP072
+00969 *****1111*********************                                       CL*42
+00970 *11    DISPLAY 'WCOMP072 W610C005 A '                                CL*46
+00971 *****----*********************                                       CL*42
+00972        CALL 'W610C005' USING LINKAGE-RETURN-CODE                  WCOMP072
+00973                              CORR-IND                             WCOMP072
+00974                              POLICY-STATE-TABLE                   WCOMP072
+00975                              K10-RECORD                           WCOMP072
+00976                              K20-RECORD                           WCOMP072
+00977                              K40-RECORD                           WCOMP072
+00978                              WS-LINK-RECORD                       WCOMP072
+00979                              TRANSMITTAL-TOTALS                   WCOMP072
+00980                              60-ADD-IND PREV-K40                     CL*18
+00981 ******  W.O 20302                                                    CL*18
+00982                              SPLIT-IND                               CL*18
+00983            MOVE WS-LINK-RECORD TO LINK-RECORD                     WCOMP072
+00984            PERFORM 0210-WRITE-MAST-TO-UPDT                        WCOMP072
+00985            GO TO 0140-DELETE-READ.                                WCOMP072
+00986                                                                   WCOMP072
+00987      IF L-CARD-KIND = 40                                          WCOMP072
+00988         MOVE 'X' TO SPLIT-CHG-IND (L-STATE-N)                     WCOMP072
+00989         MOVE LINK-RECORD TO PREV-K40                              WCOMP072
+00990         MOVE HIGH-VALUE TO L40-GOVERNING-CLASS                    WCOMP072
+00991         MOVE LINK-RECORD TO K40-RECORD                            WCOMP072
+00992         PERFORM 0210-WRITE-MAST-TO-UPDT                           WCOMP072
+00993         GO TO 0140-DELETE-READ.                                   WCOMP072
+00994      ADD +1 TO NO-MASTS-DROPPED.                                  WCOMP072
+00995      IF L-CARD-KIND = 60                                          WCOMP072
+00996 ***** W.O 20302                                                      CL*18
+00997 *      MOVE SPLIT-CHG-IND (L-STATE-N) TO 60-ADD-IND.                 CL*18
+00998        MOVE SPLIT-CHG-IND (L-STATE-N) TO SPLIT-IND.                  CL*18
+00999 *    IF 60-ADD-IND = ' ' MOVE 'D' TO 60-ADD-IND.                     CL*18
+01000      MOVE 'D' TO 60-ADD-IND.                                         CL*18
+01001      PERFORM 0220-CALL-PREM-CORR-WITH-MAST.                       WCOMP072
+01002      MOVE ' ' TO 60-ADD-IND.                                      WCOMP072
+01003                                                                   WCOMP072
+01004  0140-DELETE-READ.                                                WCOMP072
+01005      PERFORM 0090-READ-MAST.                                      WCOMP072
+01006                                                                   WCOMP072
+01007  0150-DELETE-END.                                                 WCOMP072
+01008      EXIT.                                                        WCOMP072
+01009                                                              EJECTWCOMP072
+01010 ***************************************************MAIN LINE****  WCOMP072
+01011  0160-OVERLAY.                                                    WCOMP072
+01012 * GO TO ROUTINES BASED ON CARD KIND                               WCOMP072
+01013      IF L-CARD-KIND = 70 GO TO 0170-OVERLAY-70.                   WCOMP072
+01014      IF L-CARD-KIND = 40 GO TO 0180-OVERLAY-40.                   WCOMP072
+01015      IF L-CARD-KIND = 90 GO TO 0190-OVERLAY-90.                   WCOMP072
+01016      IF L-CARD-KIND = 10 GO TO 0200-OVERLAY-10.                   WCOMP072
+01017      MOVE C20-INSURED-NAME TO L20-INSURED-NAME.                   WCOMP072
+01018      MOVE LINK-RECORD TO K20-RECORD.                              WCOMP072
+01019      GO TO 0210-WRITE-MAST-TO-UPDT.                               WCOMP072
+01020                                                                   WCOMP072
+01021 *********                                                         WCOMP072
+01022 * REC 70 - OVERLAY                                                WCOMP072
+01023 *********                                                         WCOMP072
+01024  0170-OVERLAY-70.                                                 WCOMP072
+01025 *YBK IF L70-CARD-DATA NOT = C70-CARD-DATA                            CL*38
+01026         IF WS-CANC-DATE-CENTURY EQUAL SPACES                         CL*38
+01027            PERFORM 0220-CALL-PREM-CORR-WITH-MAST                     CL*38
+01028              THRU 0230-CALL-PREM-CORR-WITH-CORR                      CL*38
+01029            MOVE C70-CARD-DATA TO L70-CARD-DATA                       CL*38
+01030         ELSE                                                         CL*38
+01031            PERFORM 0220-CALL-PREM-CORR-WITH-MAST                     CL*38
+01032              THRU 0230-CALL-PREM-CORR-WITH-CORR                      CL*38
+01033            MOVE C70-CARD-DATA TO L70-CARD-DATA                       CL*38
+01034            MOVE WS-CANC-DATE-CENTURY TO L-FROM-DATE-CENTURY          CL*38
+01035                                         L-TO-DATE-CENTURY.           CL*38
+01036      GO TO 0210-WRITE-MAST-TO-UPDT.                               WCOMP072
+01037                                                                   WCOMP072
+01038 *********                                                         WCOMP072
+01039 * REC 40 - OVERLAY                                                WCOMP072
+01040 *********                                                         WCOMP072
+01041  0180-OVERLAY-40.                                                 WCOMP072
+01042      IF L40-TYPE-TRANSMITTAL NOT = SPACE                          WCOMP072
+01043         MOVE C40-TYPE-TRANSMITTAL TO L40-TYPE-TRANSMITTAL.        WCOMP072
+01044      MOVE LINK-RECORD TO PREV-K40.                                WCOMP072
+01045      MOVE C40-CHANGED-DATA TO L40-CHANGED-DATA.                   WCOMP072
+01046      MOVE LINK-RECORD TO K40-RECORD.                              WCOMP072
+01047      GO TO 0210-WRITE-MAST-TO-UPDT.                               WCOMP072
+01048                                                                   WCOMP072
+01049 *********                                                         WCOMP072
+01050 * REC 90 - OVERLAY                                                WCOMP072
+01051 *********                                                         WCOMP072
+01052  0190-OVERLAY-90.                                                 WCOMP072
+01053 * CHUBB CHANGE - 8/18/78 - E. MANAK                               WCOMP072
+01054      IF C90-TOTAL-PREMIUM-DATA NOT = L90-TOTAL-PREMIUM-DATA       WCOMP072
+01055          MOVE 'P' TO STATE-CORR (L-STATE-N).                      WCOMP072
+01056      IF STATE-CORR (L-STATE-N) = 'P'                              WCOMP072
+01057        PERFORM 0220-CALL-PREM-CORR-WITH-MAST THRU                 WCOMP072
+01058              0230-CALL-PREM-CORR-WITH-CORR                        WCOMP072
+01059       MOVE C90-TOTAL-PREMIUM-DATA TO L90-TOTAL-PREMIUM-DATA.      WCOMP072
+01060      GO TO 0210-WRITE-MAST-TO-UPDT.                               WCOMP072
+01061                                                                   WCOMP072
+01062 *********                                                         WCOMP072
+01063 * REC 10 - OVERLAY                                                WCOMP072
+01064 *********                                                         WCOMP072
+01065  0200-OVERLAY-10.                                                 WCOMP072
+01066 ***** W.O  20302                                                     CL*19
+01067      MOVE L10-CORRECTION-NUMBER   TO  C10-CORRECTION-NUMBER.         CL*19
+01068      IF L10-C-ESTIMATED-AUDIT NOT = ' '                              CL*24
+01069         MOVE 'Y' TO C10-C-ESTIMATED-AUDIT.                           CL*24
+01070 *YBK                                                                 CL*36
+01071      IF C10-CANCEL-DATE NOT = SPACE                                  CL*36
+01072         MOVE C10-CANCEL-DATE         TO L10-CANCEL-DATE              CL*36
+01073         MOVE C10-CANCEL-DATE-CENTURY TO WS-CANC-DATE-CENTURY         CL*36
+01074         MOVE 'Y'                     TO CANCEL-IND                   CL*36
+01075      ELSE                                                            CL*36
+01076         MOVE SPACES                  TO WS-CANC-DATE-CENTURY         CL*36
+01077         MOVE SPACE                   TO CANCEL-IND.                  CL*36
+01078 *YBK                                                                 CL*36
+01079      PERFORM 0230-CALL-PREM-CORR-WITH-CORR.                          CL*19
+01080 ***** W.O  20302                                                     CL*19
+01081      MOVE C10-CORRECTION-NUMBER   TO  L10-CORRECTION-NUMBER.         CL*19
+01082      IF C10-CANCEL-DATE NOT = SPACE                               WCOMP072
+01083         MOVE C10-CANCEL-DATE TO L10-CANCEL-DATE.                  WCOMP072
+01084      IF C10-CANCEL-TYPE NOT = SPACE                               WCOMP072
+01085         MOVE C10-CANCEL-TYPE TO L10-CANCEL-TYPE.                  WCOMP072
+01086      IF L10-C-ESTIMATED-AUDIT = ' '                               WCOMP072
+01087         MOVE 'Y' TO C10-C-CLERICAL-ERROR.                         WCOMP072
+01088      IF C10-CONDITIONS NOT = SPACE                                WCOMP072
+01089         MOVE C10-CONDITIONS TO L10-CONDITIONS                     WCOMP072
+01090                                K10-CONDITIONS.                    WCOMP072
+01091                                                                   WCOMP072
+01092 *****************************************************PERFORMED**  WCOMP072
+01093 * WRITE DISK1 UPDATE MASTER TO DISK3                              WCOMP072
+01094 **********                                                        WCOMP072
+01095  0210-WRITE-MAST-TO-UPDT.                                         WCOMP072
+01096 * CALL WCOMPO99 - COBOL I/O MODULE                                WCOMP072
+01097      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01098      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01099                            TEMPUPDT                               WCOMP072
+01100                            WRITE-CODE                             WCOMP072
+01101                            WS-LINK-RECORD.                        WCOMP072
+01102      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01103 *****************************************************PERFORMED**  WCOMP072
+01104  0220-CALL-PREM-CORR-WITH-MAST.                                   WCOMP072
+01105                                                                   WCOMP072
+01106      MOVE 1 TO CORR-IND.                                          WCOMP072
+01107                                                                   WCOMP072
+01108 * SET IND IF SURCHARGES WERE NOT PREVIOUSLY REPORTED.             WCOMP072
+01109 * CLEAR IND IF THEY WERE                                          WCOMP072
+01110 ****** W.O 20302 BEGIN.                                              CL*24
+01111 *    IF L-STATE EQUAL '29'                                           CL*24
+01112 *        IF L60-CLASS-CODE EQUAL '0935' OR '0936'                    CL*24
+01113 *            IF THIS-POLICY-HAD-SURCHARGES-B4                        CL*24
+01114 *                MOVE ' ' TO 60-ADD-IND                              CL*24
+01115 *            ELSE                                                    CL*24
+01116 *                MOVE 'A' TO 60-ADD-IND.                             CL*24
+01117 **** W.O 20302 END.                                                  CL*24
+01118 * CALL WCOMP075 - PREMIUM CORRECTION MODULE                       WCOMP072
+01119      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01120 *****1111*********************                                       CL*42
+01121 *11  DISPLAY 'WCOMP072 W610C005 B '.                                 CL*46
+01122 *****----*********************                                       CL*42
+01123      CALL 'W610C005' USING LINKAGE-RETURN-CODE                    WCOMP072
+01124                            CORR-IND                               WCOMP072
+01125                            POLICY-STATE-TABLE                     WCOMP072
+01126                            K10-RECORD                             WCOMP072
+01127                            K20-RECORD                             WCOMP072
+01128                            K40-RECORD                             WCOMP072
+01129                            WS-LINK-RECORD                         WCOMP072
+01130                            TRANSMITTAL-TOTALS                     WCOMP072
+01131                            60-ADD-IND                             WCOMP072
+01132                            PREV-K40                                  CL*20
+01133 ****** W.O 20302                                                     CL*20
+01134                            SPLIT-IND.                                CL*20
+01135      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01136                                                                   WCOMP072
+01137 *****************************************************PERFORMED**  WCOMP072
+01138  0230-CALL-PREM-CORR-WITH-CORR.                                   WCOMP072
+01139      MOVE 2 TO CORR-IND.                                          WCOMP072
+01140      IF C-STATE NOT = SPACE                                       WCOMP072
+01141          MOVE 'P' TO STATE-CORR (C-STATE-N).                      WCOMP072
+01142 * SET IND IF SURCHARGES WERE NOT PREVIOUSLY REPORTED.             WCOMP072
+01143 * CLEAR IND IF THEY WERE                                          WCOMP072
+01144 **** W.O 20302 BEGIN.                                                CL*24
+01145 *    IF C-STATE EQUAL '29'                                           CL*24
+01146 *        IF C60-CLASS-CODE EQUAL '0935' OR '0936'                    CL*24
+01147 *            IF THIS-POLICY-HAD-SURCHARGES-B4                        CL*24
+01148 *                MOVE ' ' TO 60-ADD-IND                              CL*24
+01149 *            ELSE                                                    CL*24
+01150 *                MOVE 'A' TO 60-ADD-IND.                             CL*24
+01151 ****** W.O 20302 END.                                                CL*24
+01152 * CALL WCOMP075 - PREMIUM CORRECTION MODULE                       WCOMP072
+01153 *****1111*********************                                       CL*42
+01154 *11  DISPLAY 'WCOMP072 W610C005 C '.                                 CL*46
+01155 *****----*********************                                       CL*42
+01156      CALL 'W610C005' USING LINKAGE-RETURN-CODE                    WCOMP072
+01157                            CORR-IND                               WCOMP072
+01158                            POLICY-STATE-TABLE                     WCOMP072
+01159                            K10-RECORD                             WCOMP072
+01160                            K20-RECORD                             WCOMP072
+01161                            K40-RECORD                             WCOMP072
+01162                            CORR-RECORD                            WCOMP072
+01163                            TRANSMITTAL-TOTALS                     WCOMP072
+01164                            60-ADD-IND                             WCOMP072
+01165                            PREV-K40                                  CL*21
+01166 ***** W.O  20302                                                     CL*21
+01167                            SPLIT-IND.                                CL*21
+01168                                                              EJECTWCOMP072
+01169 ****************************************************************  WCOMP072
+01170 * ENTRY 'W610U012' - LOSS CORRECTIONS   WCOMP076                  WCOMP072
+01171 *********                                                         WCOMP072
+01172                                                                   WCOMP072
+01173  0240-LOSS-CORR-ENTRY.                                            WCOMP072
+01174                                                                   WCOMP072
+01175      ENTRY 'W610U012' USING LINKAGE-RETURN-CODE                   WCOMP072
+01176                             POLICY-STATE-TABLE                    WCOMP072
+01177                             CATR-RECD                             WCOMP072
+01178                             K10-RECORD                            WCOMP072
+01179                             K20-RECORD                            WCOMP072
+01180                             K40-RECORD                            WCOMP072
+01181                             LINK-RECORD                           WCOMP072
+01182                             TODAY8-DATE-CENTURY                   WCOMP072
+01183                             TRANSMITTAL-TOTALS                    WCOMP072
+01184                             COUNTS                                WCOMP072
+01185                             RUN-YY-MM.                            WCOMP072
+01186                                                                   WCOMP072
+01187                                                                   WCOMP072
+01188      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD             WCOMP072
+01189                                    FILLER-CORR-RECORD.            WCOMP072
+01190                                                                   WCOMP072
+01191 *********                                                         WCOMP072
+01192 * OPEN INPUT MASTER (DISK1) & CORRECTIONS (DISK2)                 WCOMP072
+01193 *********                                                         WCOMP072
+01194 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+01195                                                                   WCOMP072
+01196      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01197                            TEMPMAST                               WCOMP072
+01198                            OPEN-INPUT.                            WCOMP072
+01199      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01200          GOBACK.                                                  WCOMP072
+01201                                                                   WCOMP072
+01202      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01203                            TEMPCORR                               WCOMP072
+01204                            OPEN-INPUT.                            WCOMP072
+01205      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01206          GOBACK.                                                  WCOMP072
+01207 *********                                                         WCOMP072
+01208 * OPEN OUTPUT DISK3                                               WCOMP072
+01209 *********                                                         WCOMP072
+01210      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01211                            TEMPUPDT                               WCOMP072
+01212                            OPEN-OUTPUT.                           WCOMP072
+01213      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01214          GOBACK.                                                  WCOMP072
+01215                                                                   WCOMP072
+01216 **********                                                        WCOMP072
+01217 * READ OLD MASTER (DISK1)                                         WCOMP072
+01218 **********                                                        WCOMP072
+01219  0250-READ-OLD-MAST.                                              WCOMP072
+01220                                                                   WCOMP072
+01221 * CALL WCOMP099 - COBOL I/O MASTER - READ DISK1                   WCOMP072
+01222      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01223      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01224                            TEMPMAST                               WCOMP072
+01225                            READ-CODE                              WCOMP072
+01226                            WS-LINK-RECORD                         WCOMP072
+01227      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01228      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01229           MOVE ZEROES TO LINKAGE-RETURN-CODE                      WCOMP072
+01230           MOVE HIGH-VALUE TO LINK-KEY                             WCOMP072
+01231           GO TO 0260-FINISHED-MAST-READ.                          WCOMP072
+01232                                                                   WCOMP072
+01233 *********                                                         WCOMP072
+01234 * CALL WCOMP077 - BUILD GROUP LOSS & CATR TABLE                   WCOMP072
+01235 *********                                                         WCOMP072
+01236      IF L-CARD-KIND = 80                                          WCOMP072
+01237         IF L-CARD-KIND = 80 AND L80-INDV-CLAIM-SW = SPACE         WCOMP072
+01238          AND (LOSS-CORRECTION-SW GREATER 1 OR                     WCOMP072
+01239            STATE-CORR (L-STATE-N) NOT = ' ')                      WCOMP072
+01240          MOVE 1 TO CORR-IND                                       WCOMP072
+01241          MOVE LINK-RECORD TO WS-LINK-RECORD                       WCOMP072
+01242          CALL 'W610C007' USING CORR-IND                           WCOMP072
+01243                                GROUPED-LOSSES                     WCOMP072
+01244                                WS-LINK-RECORD                     WCOMP072
+01245          MOVE WS-LINK-RECORD TO LINK-RECORD.                      WCOMP072
+01246                                                                   WCOMP072
+01247  0260-FINISHED-MAST-READ.                                         WCOMP072
+01248      EXIT.                                                        WCOMP072
+01249                                                              EJECTWCOMP072
+01250 **********                                                        WCOMP072
+01251 * READ LOSS CORR (DISK2)                                          WCOMP072
+01252 **********                                                        WCOMP072
+01253  0270-READ-LOSS-CORR.                                             WCOMP072
+01254 * CALL WCOMP099 - COBOL I/O ROUTINE - READ DISK2                  WCOMP072
+01255      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01256                            TEMPCORR                               WCOMP072
+01257                            READ-CODE                              WCOMP072
+01258                            CORR-RECORD.                           WCOMP072
+01259 * CHECK EOF                                                       WCOMP072
+01260      IF LINKAGE-RETURN-CODE NOT = ZEROS                           WCOMP072
+01261        MOVE ZEROS TO  LINKAGE-RETURN-CODE                         WCOMP072
+01262        MOVE HIGH-VALUE TO CORR-KEY                                WCOMP072
+01263        GO TO 0280-FINISHED-CORR-READ.                             WCOMP072
+01264 * LOOKUP CATR NUMBER                                              WCOMP072
+01265      SET CT TO 1.                                                 WCOMP072
+01266      SEARCH CATR-TBL                                              WCOMP072
+01267        WHEN CATR-NO (CT) NOT = SPACE AND                          WCOMP072
+01268          CATR-STATE (CT) = C-STATE AND                            WCOMP072
+01269          CATR-DATA (CT) = C80-CAT-DATA                            WCOMP072
+01270            MOVE CATR-NO (CT) TO C80-CAT-NUMBER                    WCOMP072
+01271            MOVE 'Y' TO C80-INDV-CLAIM-SW.                         WCOMP072
+01272                                                                   WCOMP072
+01273  0280-FINISHED-CORR-READ.                                         WCOMP072
+01274      EXIT.                                                        WCOMP072
+01275                                                              EJECTWCOMP072
+01276 **********                                                        WCOMP072
+01277 * COMPARE OLD MASTER & LOSS CORRECTION                            WCOMP072
+01278 **********                                                        WCOMP072
+01279  0290-COMP-OLD-LOSS-TO-NEW.                                       WCOMP072
+01280                                                                   WCOMP072
+01281 * TEST EOJ - CALL WCOMP099 - I/O ROUTINE                          WCOMP072
+01282      IF HIGH-VALUE = LINK-KEY AND CORR-KEY                        WCOMP072
+01283        CALL 'W525C999' USING LINKAGE-RETURN-CODE                  WCOMP072
+01284                              TEMPMAST                             WCOMP072
+01285                              CLOSE-CODE                           WCOMP072
+01286        CALL 'W525C999' USING LINKAGE-RETURN-CODE                  WCOMP072
+01287                              TEMPCORR                             WCOMP072
+01288                              CLOSE-CODE                           WCOMP072
+01289        CALL 'W525C999' USING LINKAGE-RETURN-CODE                  WCOMP072
+01290                              TEMPUPDT                             WCOMP072
+01291                              CLOSE-CODE                           WCOMP072
+01292        GOBACK.                                                    WCOMP072
+01293                                                                   WCOMP072
+01294         MOVE CORR-KEY TO CORR-DATE-1.                                CL*10
+01295       IF CORR-YYMMDD-1 NUMERIC AND CORR-YYMMDD-1 GREATER ZERO        CL*10
+01296         IF CORR-YY-1 < '49'                                          CL*10
+01297            MOVE '20' TO CORR-CC-1                                    CL*10
+01298         ELSE                                                         CL**6
+01299            MOVE '19' TO CORR-CC-1.                                   CL*10
+01300       IF CORR-YYMMDD-2 NUMERIC AND CORR-YYMMDD-2 GREATER ZERO        CL*10
+01301         IF CORR-YY-2 < '49'                                          CL*10
+01302            MOVE '20' TO CORR-CC-2                                    CL*10
+01303         ELSE                                                         CL**6
+01304            MOVE '19' TO CORR-CC-2.                                   CL*10
+01305       IF CORR-YYMMDD-3 NUMERIC AND CORR-YYMMDD-3 GREATER ZERO        CL*10
+01306         IF CORR-YY-3 < '49'                                          CL*10
+01307            MOVE '20' TO CORR-CC-3                                    CL*10
+01308         ELSE                                                         CL**6
+01309            MOVE '19' TO CORR-CC-3.                                   CL*10
+01310         MOVE LINK-KEY TO LINK-DATE-1.                                CL*12
+01311       IF LINK-YYMMDD-1 NUMERIC AND LINK-YYMMDD-1 GREATER ZERO        CL*12
+01312         IF LINK-YY-1 < '49'                                          CL*12
+01313            MOVE '20' TO LINK-CC-1                                    CL*12
+01314         ELSE                                                         CL**6
+01315            MOVE '19' TO LINK-CC-1.                                   CL*12
+01316       IF LINK-YYMMDD-2 NUMERIC AND LINK-YYMMDD-2 GREATER ZERO        CL*12
+01317         IF LINK-YY-2 < '49'                                          CL*12
+01318            MOVE '20' TO LINK-CC-2                                    CL*12
+01319         ELSE                                                         CL**6
+01320            MOVE '19' TO LINK-CC-2.                                   CL*12
+01321       IF LINK-YYMMDD-3 NUMERIC AND LINK-YYMMDD-3 GREATER ZERO        CL*12
+01322         IF LINK-YY-3 < '49'                                          CL*12
+01323            MOVE '20' TO LINK-CC-3                                    CL*12
+01324         ELSE                                                         CL**6
+01325            MOVE '19' TO LINK-CC-3.                                   CL*12
+01326 * LOSS CORRECTION LOW                                             WCOMP072
+01327 *    IF CORR-KEY LESS LINK-KEY PERFORM 0300-ADD-LOSS-RECDS        WCOMP072
+01328 *        THRU 0305-LOSSES-ADDED                                   WCOMP072
+01329 *Y2K IF CORR-KEY LESS LINK-KEY                                       CL**6
+01330      IF CORR-DATE-1 LESS LINK-DATE-1                                 CL*12
+01331        PERFORM 0300-ADD-LOSS-RECDS                                WCOMP072
+01332          THRU 0305-LOSSES-ADDED                                   WCOMP072
+01333        GO TO 0290-COMP-OLD-LOSS-TO-NEW.                           WCOMP072
+01334                                                                   WCOMP072
+01335 * MASTER REC LOW                                                  WCOMP072
+01336 *Y2K IF CORR-KEY GREATER LINK-KEY                                    CL**6
+01337      IF CORR-DATE-1 GREATER LINK-DATE-1                              CL*12
+01338        PERFORM 0310-PURGE-LOSS-CHK THRU 0330-PURGE-END            WCOMP072
+01339        GO TO 0290-COMP-OLD-LOSS-TO-NEW.                           WCOMP072
+01340                                                                   WCOMP072
+01341 *********                                                         WCOMP072
+01342 * EQUAL FILES - COMPARE CLAIM NO                                  WCOMP072
+01343 *********                                                         WCOMP072
+01344                                                                   WCOMP072
+01345 * LOSS CORR CLAIM NO LOW                                          WCOMP072
+01346      IF C80-NEW-CLAIM-NO LESS L80-NEW-CLAIM-NO                       CL*34
+01347         PERFORM 0300-ADD-LOSS-RECDS THRU 0305-LOSSES-ADDED           CL*34
+01348         GO TO 0290-COMP-OLD-LOSS-TO-NEW.                             CL*34
+01349                                                                   WCOMP072
+01350 * MASTER CLAIM NO LOW                                             WCOMP072
+01351      IF C80-NEW-CLAIM-NO GREATER L80-NEW-CLAIM-NO                    CL*34
+01352         PERFORM 0310-PURGE-LOSS-CHK THRU 0330-PURGE-END              CL*34
+01353         GO TO 0290-COMP-OLD-LOSS-TO-NEW.                             CL*34
+01354                                                                   WCOMP072
+01355 *********                                                         WCOMP072
+01356 * EQUAL FILES - EQUAL CLAIM NO                                    WCOMP072
+01357 *********                                                         WCOMP072
+01358                                                                   WCOMP072
+01359      IF C80-INDV-CLAIM-SW = SPACE MOVE 2 TO CORR-IND              WCOMP072
+01360        CALL 'W610C007' USING CORR-IND GROUPED-LOSSES              WCOMP072
+01361          CORR-RECORD.                                             WCOMP072
+01362                                                                   WCOMP072
+01363      IF C80-LOSS-DATA NOT = L80-LOSS-DATA OR                      WCOMP072
+01364        LOSS-CORRECTION-SW GREATER 1 AND L80-CLAIM-STATUS = 0      WCOMP072
+01365          MOVE 'L' TO STATE-CORR (L-STATE-N).                      WCOMP072
+01366                                                                   WCOMP072
+01367      IF C80-LOSS-DATA NOT = L80-LOSS-DATA OR                      WCOMP072
+01368        L80-CLAIM-STATUS = 0                                       WCOMP072
+01369          PERFORM 0340-CALL-LOSS-CORR-W-MAST THRU                  WCOMP072
+01370              0350-CALL-LOSS-CORR-W-CORR                           WCOMP072
+01371          COMPUTE TOT-IND = C80-INDEMNITY-RPTD-N -                 WCOMP072
+01372            L80-INDEMNITY-RPTD-N + TOT-IND                         WCOMP072
+01373          COMPUTE TOT-MED = C80-MEDICAL-RPTD-N -                   WCOMP072
+01374            L80-MEDICAL-RPTD-N + TOT-MED                           WCOMP072
+01375          MOVE CORR-RECORD TO LINK-RECORD.                         WCOMP072
+01376                                                                   WCOMP072
+01377      IF L80-CLAIM-STATUS = '1' AND                                WCOMP072
+01378        L80-INDEMNITY-RPTD-N = ZEROS AND                           WCOMP072
+01379        L80-MEDICAL-RPTD-N = ZEROS                                 WCOMP072
+01380          COMPUTE NO-CASES = NO-CASES - 1                          WCOMP072
+01381          ADD 1 TO NO-MASTS-DROPPED                                WCOMP072
+01382          GO TO 0250-READ-OLD-MAST.                                WCOMP072
+01383                                                                   WCOMP072
+01384      PERFORM 0210-WRITE-MAST-TO-UPDT.                             WCOMP072
+01385      COMPUTE NO-LOSSES-ADDED = NO-LOSSES-ADDED - 1.               WCOMP072
+01386      GO TO 0250-READ-OLD-MAST.                                    WCOMP072
+01387                                                                   WCOMP072
+01388 ****************************************************PERFORMED**   WCOMP072
+01389 * LOSS CORR LOW - WRITE LOSS CORR TO DISK3                        WCOMP072
+01390 **********                                                        WCOMP072
+01391  0300-ADD-LOSS-RECDS.                                             WCOMP072
+01392      IF C80-CLAIM-STATUS = '1' AND                                WCOMP072
+01393        C80-INDEMNITY-RPTD-N = ZEROS AND                           WCOMP072
+01394        C80-MEDICAL-RPTD-N = ZEROS                                 WCOMP072
+01395          GO TO 0305-LOSSES-ADDED.                                 WCOMP072
+01396 * CALL WCOMP099 - COBOL I/O ROUTINE - WRITE LOSS CORR TO DISK3    WCOMP072
+01397      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01398                            TEMPUPDT                               WCOMP072
+01399                            WRITE-CODE                             WCOMP072
+01400                            CORR-RECORD.                           WCOMP072
+01401      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01402          GOBACK.                                                  WCOMP072
+01403                                                                   WCOMP072
+01404      COMPUTE NO-LOSS-CORR = NO-LOSS-CORR - 1.                     WCOMP072
+01405      MOVE 'L' TO STATE-CORR (C-STATE-N).                          WCOMP072
+01406                                                                   WCOMP072
+01407 * CALL WCOMP077 - BUILD GROUP LOSS & CATR TABLE                   WCOMP072
+01408      IF C80-INDV-CLAIM-SW = SPACE MOVE 2 TO CORR-IND              WCOMP072
+01409        CALL 'W610C007' USING CORR-IND                             WCOMP072
+01410                              GROUPED-LOSSES                       WCOMP072
+01411                              CORR-RECORD.                         WCOMP072
+01412      ADD +1 TO NO-CASES.                                          WCOMP072
+01413      ADD C80-INDEMNITY-RPTD-N TO TOT-IND.                         WCOMP072
+01414      ADD C80-MEDICAL-RPTD-N TO TOT-MED.                           WCOMP072
+01415      PERFORM 0350-CALL-LOSS-CORR-W-CORR.                          WCOMP072
+01416                                                                   WCOMP072
+01417  0305-LOSSES-ADDED.                                               WCOMP072
+01418      PERFORM 0270-READ-LOSS-CORR THRU 0280-FINISHED-CORR-READ.    WCOMP072
+01419                                                                   WCOMP072
+01420 ****************************************************PERFORMED**   WCOMP072
+01421 * MAST REC LOW                                                    WCOMP072
+01422 *********                                                         WCOMP072
+01423  0310-PURGE-LOSS-CHK.                                             WCOMP072
+01424      IF L-CARD-KIND = 40 AND (LOSS-CORRECTION-SW GREATER 1        WCOMP072
+01425          OR STATE-CORR (L-STATE-N) = 'X')                         WCOMP072
+01426        MOVE LINK-RECORD TO K40-RECORD                             WCOMP072
+01427        MOVE ZERO-LOSS-DATA TO LOSS-DATA                           WCOMP072
+01428        MOVE SPACE TO GROUPED-LOSSES                               WCOMP072
+01429        PERFORM 0340-CALL-LOSS-CORR-W-MAST                         WCOMP072
+01430        GO TO 0320-PURGE-WRITE.                                    WCOMP072
+01431      IF L-CARD-KIND = 10                                          WCOMP072
+01432        PERFORM 0340-CALL-LOSS-CORR-W-MAST                         WCOMP072
+01433        GO TO 0320-PURGE-WRITE.                                    WCOMP072
+01434      IF L-CARD-KIND NOT = 80 AND 90                               WCOMP072
+01435          GO TO 0320-PURGE-WRITE.                                  WCOMP072
+01436 * CALL WCOMP076 - LOSS CORRECTION MODULE                          WCOMP072
+01437      IF L-CARD-KIND = 90 AND STATE-CORR (L-STATE-N) = 'L'         WCOMP072
+01438        PERFORM 0340-CALL-LOSS-CORR-W-MAST                         WCOMP072
+01439        ADD TOT-IND TO L90-INDEMNITY-TOTAL-N                       WCOMP072
+01440        ADD TOT-MED TO L90-MEDICAL-TOTAL-N                         WCOMP072
+01441        ADD NO-CASES TO L90-NUMBER-OF-CASES                        WCOMP072
+01442        MOVE 2 TO CORR-IND                                         WCOMP072
+01443        MOVE LINK-RECORD TO WS-LINK-RECORD                         WCOMP072
+01444        CALL 'W610C006' USING LINKAGE-RETURN-CODE                  WCOMP072
+01445                              CORR-IND                             WCOMP072
+01446                              POLICY-SWITCHES                      WCOMP072
+01447                              POLICY-STATE-TABLE                   WCOMP072
+01448                              CATR-RECD                            WCOMP072
+01449                              GROUPED-LOSSES                       WCOMP072
+01450                              K10-RECORD                           WCOMP072
+01451                              K20-RECORD                           WCOMP072
+01452                              K40-RECORD                           WCOMP072
+01453                              WS-LINK-RECORD                       WCOMP072
+01454                              TRANSMITTAL-TOTALS                   WCOMP072
+01455                              RUN-YY-MM                            WCOMP072
+01456        IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                    WCOMP072
+01457           GOBACK                                                  WCOMP072
+01458        ELSE                                                       WCOMP072
+01459            MOVE WS-LINK-RECORD TO LINK-RECORD                     WCOMP072
+01460            GO TO 0320-PURGE-WRITE.                                WCOMP072
+01461      IF L-CARD-KIND = 90                                          WCOMP072
+01462          GO TO 0320-PURGE-WRITE.                                  WCOMP072
+01463 * CALL WCOMP077 - BUILD GROUP LOSS & CATR TABLE                   WCOMP072
+01464      IF L80-INDV-CLAIM-SW = SPACE MOVE 2 TO CORR-IND              WCOMP072
+01465         MOVE LINK-RECORD TO WS-LINK-RECORD                        WCOMP072
+01466                                                                   WCOMP072
+01467         CALL 'W610C007' USING CORR-IND                            WCOMP072
+01468                               GROUPED-LOSSES                      WCOMP072
+01469                               WS-LINK-RECORD                      WCOMP072
+01470         MOVE WS-LINK-RECORD TO LINK-RECORD.                       WCOMP072
+01471                                                                   WCOMP072
+01472 *DH ??? ALLOW PREV REPORTING OF LOSS ON SUBSEQUENT REPORTS        WCOMP072
+01473 *DH     FOR REOPENED CLAIMS                                       WCOMP072
+01474 *DH  IF L80-CLAIM-STATUS NOT = 0                                  WCOMP072
+01475 *DH      GO TO 0320-PURGE-WRITE.                                  WCOMP072
+01476 *DH  PERFORM 0340-CALL-LOSS-CORR-W-MAST.                          WCOMP072
+01477      MOVE 2 TO CORR-IND.                                          WCOMP072
+01478                                                                   WCOMP072
+01479 * CALL WCOMP076 - LOSS CORRECTION MODULE                          WCOMP072
+01480      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01481                                                                   WCOMP072
+01482      CALL 'W610C006' USING LINKAGE-RETURN-CODE                    WCOMP072
+01483                            CORR-IND                               WCOMP072
+01484                            POLICY-SWITCHES                        WCOMP072
+01485                            POLICY-STATE-TABLE                     WCOMP072
+01486                            CATR-RECD                              WCOMP072
+01487                            GROUPED-LOSSES                         WCOMP072
+01488                            K10-RECORD                             WCOMP072
+01489                            K20-RECORD                             WCOMP072
+01490                            K40-RECORD                             WCOMP072
+01491                            WS-LINK-RECORD                         WCOMP072
+01492                            TRANSMITTAL-TOTALS                     WCOMP072
+01493                            RUN-YY-MM.                             WCOMP072
+01494                                                                   WCOMP072
+01495      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01496      IF LOSS-CORRECTION-SW GREATER 1                              WCOMP072
+01497        MOVE 'L' TO STATE-CORR (L-STATE-N).                        WCOMP072
+01498                                                                   WCOMP072
+01499  0320-PURGE-WRITE.                                                WCOMP072
+01500      PERFORM 0210-WRITE-MAST-TO-UPDT.                             WCOMP072
+01501      PERFORM 0250-READ-OLD-MAST THRU 0260-FINISHED-MAST-READ.     WCOMP072
+01502                                                                   WCOMP072
+01503  0330-PURGE-END.  EXIT.                                           WCOMP072
+01504                                                              EJECTWCOMP072
+01505 ****************************************************PERFORMED**   WCOMP072
+01506  0340-CALL-LOSS-CORR-W-MAST.                                      WCOMP072
+01507      MOVE 1 TO CORR-IND.                                          WCOMP072
+01508                                                                   WCOMP072
+01509 * CALL WCOMP076 - LOSS CORRECTION MODULE                          WCOMP072
+01510      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01511      CALL 'W610C006' USING LINKAGE-RETURN-CODE                    WCOMP072
+01512                            CORR-IND                               WCOMP072
+01513                            POLICY-SWITCHES                        WCOMP072
+01514                            POLICY-STATE-TABLE                     WCOMP072
+01515                            CATR-RECD                              WCOMP072
+01516                            GROUPED-LOSSES                         WCOMP072
+01517                            K10-RECORD                             WCOMP072
+01518                            K20-RECORD                             WCOMP072
+01519                            K40-RECORD                             WCOMP072
+01520                            WS-LINK-RECORD                         WCOMP072
+01521                            TRANSMITTAL-TOTALS                     WCOMP072
+01522                            RUN-YY-MM.                             WCOMP072
+01523      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01524          GOBACK.                                                  WCOMP072
+01525      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01526                                                                   WCOMP072
+01527 ********* PERFORMED **                                            WCOMP072
+01528  0350-CALL-LOSS-CORR-W-CORR.                                      WCOMP072
+01529      MOVE 2 TO CORR-IND.                                          WCOMP072
+01530 * CALL WCOMP076 - LOSS CORRECTION MODULE                          WCOMP072
+01531      CALL 'W610C006' USING LINKAGE-RETURN-CODE                    WCOMP072
+01532                            CORR-IND                               WCOMP072
+01533                            POLICY-SWITCHES                        WCOMP072
+01534                            POLICY-STATE-TABLE                     WCOMP072
+01535                            CATR-RECD                              WCOMP072
+01536                            GROUPED-LOSSES                         WCOMP072
+01537                            K10-RECORD                             WCOMP072
+01538                            K20-RECORD                             WCOMP072
+01539                            K40-RECORD                             WCOMP072
+01540                            CORR-RECORD                            WCOMP072
+01541                            TRANSMITTAL-TOTALS                     WCOMP072
+01542                            RUN-YY-MM.                             WCOMP072
+01543      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01544         GOBACK.                                                   WCOMP072
+01545                                                              EJECTWCOMP072
+01546 ***************************************************************   WCOMP072
+01547 * ENTRY 'W610U020' - READ MAST (DISK1)                            WCOMP072
+01548 **********                                                        WCOMP072
+01549                                                                   WCOMP072
+01550  360-ENTRY-READ-BACK-TEMPMAST.                                    WCOMP072
+01551                                                                   WCOMP072
+01552      ENTRY 'W610U020' USING LINKAGE-RETURN-CODE                   WCOMP072
+01553                             UPDT-IND                              WCOMP072
+01554                             POLICY-SWITCHES                       WCOMP072
+01555                             POLICY-STATE-TABLE                    WCOMP072
+01556                             CATR-RECD                             WCOMP072
+01557                             LINK-RECORD                           WCOMP072
+01558                             TODAY8-DATE-CENTURY                   WCOMP072
+01559                             COUNTS                                WCOMP072
+01560                             RUN-YY-MM.                            WCOMP072
+01561                                                                   WCOMP072
+01562      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD.            WCOMP072
+01563                                                                   WCOMP072
+01564 *********                                                         WCOMP072
+01565 * 1ST TIME - IND NOT = 2 - OPEN INPUT DISK1                       WCOMP072
+01566 *********                                                         WCOMP072
+01567      IF UPDT-IND = 2                                              WCOMP072
+01568         GO TO 0370-READ-MAST-WRK                                  WCOMP072
+01569      ELSE                                                         WCOMP072
+01570         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+01571                               TEMPMAST OPEN-INPUT                 WCOMP072
+01572         MOVE 2 TO UPDT-IND.                                       WCOMP072
+01573      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01574         GOBACK.                                                   WCOMP072
+01575                                                                   WCOMP072
+01576 *********                                                         WCOMP072
+01577 * NEXT TIME - IND = 2 - PROCESS                                   WCOMP072
+01578 *********                                                         WCOMP072
+01579  0370-READ-MAST-WRK.                                              WCOMP072
+01580 * CALL WCOMP099 - COBOL I/O ROUTINE - READ DISK1                  WCOMP072
+01581      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01582      CALL 'W525C999' USING  LINKAGE-RETURN-CODE                   WCOMP072
+01583                             TEMPMAST READ-CODE WS-LINK-RECORD.    WCOMP072
+01584      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01585 * EOF - CLOSE DISK1 & RETURN                                      WCOMP072
+01586      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01587         MOVE ZEROES TO LINKAGE-RETURN-CODE                        WCOMP072
+01588         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+01589                                 TEMPMAST CLOSE-CODE               WCOMP072
+01590          MOVE 3 TO UPDT-IND                                       WCOMP072
+01591          GOBACK.                                                  WCOMP072
+01592      IF FIRST-REPORT-SW = 'Y' MOVE TODAY6 TO L-ISSUE-DATE.        WCOMP072
+01593                                                                   WCOMP072
+01594 *********                                                         WCOMP072
+01595 * REC 80 - LOOKUP CATR NO                                         WCOMP072
+01596 *********                                                         WCOMP072
+01597      IF L-CARD-KIND = 80 SET CT TO 1                              WCOMP072
+01598         SEARCH CATR-TBL AT END GOBACK                             WCOMP072
+01599           WHEN CATR-TBL (CT) = SPACE GOBACK                       WCOMP072
+01600           WHEN CATR-NO (CT) GREATER SPACE AND                     WCOMP072
+01601              CATR-STATE (CT) = L-STATE AND                        WCOMP072
+01602              CATR-DATA (CT) = L80-CAT-DATA                        WCOMP072
+01603           MOVE CATR-NO (CT) TO L80-CAT-NUMBER                     WCOMP072
+01604           MOVE 'Y' TO L80-INDV-CLAIM-SW                           WCOMP072
+01605           GOBACK.                                                 WCOMP072
+01606                                                                   WCOMP072
+01607 *********                                                         WCOMP072
+01608 * REC 40 - GO ACCUM REPORT CONTROL COUNTS                         WCOMP072
+01609 *********                                                         WCOMP072
+01610      IF L-CARD-KIND = 40 SET STATE-SUB TO L-STATE-N               WCOMP072
+01611        MOVE STATE-TYPE-TRANSMITTAL (STATE-SUB) TO                 WCOMP072
+01612          L40-TYPE-TRANSMITTAL                                     WCOMP072
+01613        MOVE 1 TO L40-NUM-OF-PREM-RPTS                             WCOMP072
+01614        MOVE 1 TO L40-NUM-OF-LOSS-RPTS                             WCOMP072
+01615        PERFORM 0400-KIND40-COUNTS THRU 0410-RPTS-COUNTED          WCOMP072
+01616        GOBACK.                                                    WCOMP072
+01617                                                                   WCOMP072
+01618 *********                                                         WCOMP072
+01619 * REC 10                                                          WCOMP072
+01620 *********                                                         WCOMP072
+01621      IF L-CARD-KIND = 10 AND FIRST-REPORT-SW = 'Y'                WCOMP072
+01622        MOVE 'Y' TO L10-FIRST-RPT-INDICATOR                        WCOMP072
+01623        MOVE K10-HIGHEST-CAT-NO TO L10-HIGHEST-CAT-NO.             WCOMP072
+01624                                                                   WCOMP072
+01625      GOBACK.                                                      WCOMP072
+01626                                                              EJECTWCOMP072
+01627 ***************************************************************   WCOMP072
+01628 * ENTRY 'W610U021' - READ UPDATED MAST (DISK3)                    WCOMP072
+01629 **********                                                        WCOMP072
+01630                                                                   WCOMP072
+01631  0380-ENTRY-READ-BACK-TEMPUPDT.                                   WCOMP072
+01632                                                                   WCOMP072
+01633      ENTRY 'W610U021' USING LINKAGE-RETURN-CODE                   WCOMP072
+01634                             UPDT-IND                              WCOMP072
+01635                             POLICY-SWITCHES                       WCOMP072
+01636                             POLICY-STATE-TABLE                    WCOMP072
+01637                             LINK-RECORD                           WCOMP072
+01638                             COUNTS                                WCOMP072
+01639                             RUN-YY-MM.                            WCOMP072
+01640                                                                   WCOMP072
+01641      MOVE SPACES TO WS-LINK-RECORD FILLER-LINK-RECORD.            WCOMP072
+01642 * 1ST TIME - OPEN INPUT DISK3                                     WCOMP072
+01643      IF UPDT-IND = 2 GO TO 0390-READ-UPDT-MAST                    WCOMP072
+01644          ELSE CALL 'W525C999' USING LINKAGE-RETURN-CODE           WCOMP072
+01645                                 TEMPUPDT OPEN-INPUT               WCOMP072
+01646          MOVE 2 TO UPDT-IND.                                      WCOMP072
+01647      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01648            GOBACK.                                                WCOMP072
+01649                                                                   WCOMP072
+01650 **********                                                        WCOMP072
+01651 * READ TEMP UPDATE MASTER (DISK3)                                 WCOMP072
+01652 **********                                                        WCOMP072
+01653  0390-READ-UPDT-MAST.                                             WCOMP072
+01654 * CALL WCOMP099 - COBOL I/O ROUTINE                               WCOMP072
+01655      MOVE LINK-RECORD TO WS-LINK-RECORD.                          WCOMP072
+01656      CALL 'W525C999' USING LINKAGE-RETURN-CODE                    WCOMP072
+01657                            TEMPUPDT READ-CODE WS-LINK-RECORD.     WCOMP072
+01658      MOVE WS-LINK-RECORD TO LINK-RECORD.                          WCOMP072
+01659                                                                   WCOMP072
+01660 * EOF - CLOSE FILE & RETURN                                       WCOMP072
+01661      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP072
+01662         MOVE ZEROES TO LINKAGE-RETURN-CODE                        WCOMP072
+01663         CALL 'W525C999' USING LINKAGE-RETURN-CODE                 WCOMP072
+01664                               TEMPUPDT CLOSE-CODE                 WCOMP072
+01665         MOVE 3 TO UPDT-IND                                        WCOMP072
+01666         GOBACK.                                                   WCOMP072
+01667 * REC 40 - PREM CORR - ACCUM COUNTS & RETURN                      WCOMP072
+01668      IF L-CARD-KIND = 40 AND STATE-CORR (L-STATE-N) = 'P'         WCOMP072
+01669        PERFORM 0420-ADD-TO-NUM-OF-LOSS-RPTS                       WCOMP072
+01670        PERFORM 0400-KIND40-COUNTS THRU 0410-RPTS-COUNTED          WCOMP072
+01671        GOBACK.                                                    WCOMP072
+01672 * REC 40 - LOSS CORR - ACCUM COUNTS & RETURN                      WCOMP072
+01673      IF L-CARD-KIND = 40 AND STATE-CORR (L-STATE-N) = 'L'         WCOMP072
+01674        ADD 1 TO L40-NUM-OF-LOSS-RPTS                              WCOMP072
+01675        MOVE STATE-TYPE-TRANSMITTAL (L-STATE-N) TO                 WCOMP072
+01676               L40-TYPE-TRANSMITTAL                                WCOMP072
+01677        PERFORM 0400-KIND40-COUNTS THRU 0410-RPTS-COUNTED          WCOMP072
+01678        GOBACK.                                                    WCOMP072
+01679 * REC 10                                                          WCOMP072
+01680      IF L-CARD-KIND = 10                                          WCOMP072
+01681        MOVE K10-HIGHEST-CAT-NO TO L10-HIGHEST-CAT-NO.             WCOMP072
+01682      GOBACK.                                                      WCOMP072
+01683                                                                   WCOMP072
+01684 ****************************************************PERFORMED**   WCOMP072
+01685 * ACCUM REPORT CONTROL COUNTS                                     WCOMP072
+01686 *********                                                         WCOMP072
+01687  0400-KIND40-COUNTS.                                              WCOMP072
+01688      IF FIRST-REPORT-SW NOT = ' ' ADD 1 TO NO-FIRST-RPTS          WCOMP072
+01689        GO TO 0410-RPTS-COUNTED.                                   WCOMP072
+01690      IF PREMIUM-CORRECTION-SW NOT = ' ' ADD 1 TO NO-PREM-CORR     WCOMP072
+01691        GO TO 0410-RPTS-COUNTED.                                   WCOMP072
+01692      IF LOSS-CORRECTION-SW = 'C' ADD 1 TO NO-LOSS-CORR            WCOMP072
+01693        GO TO 0410-RPTS-COUNTED.                                   WCOMP072
+01694      IF LOSS-CORRECTION-SW NOT = ' ' ADD 1 TO NO-SUB-RPTS.        WCOMP072
+01695                                                                   WCOMP072
+01696  0410-RPTS-COUNTED.                                               WCOMP072
+01697      EXIT.                                                        WCOMP072
+01698                                                                   WCOMP072
+01699 * CHUBB CHANGE - 8/18/78 - E.MANAK *** PERFORMED***               WCOMP072
+01700  0420-ADD-TO-NUM-OF-LOSS-RPTS.                                    WCOMP072
+01701      IF L40-NUM-OF-LOSS-RPTS NOT NUMERIC                          WCOMP072
+01702          MOVE 1 TO L40-NUM-OF-LOSS-RPTS                           WCOMP072
+01703              ELSE ADD 1 TO L40-NUM-OF-LOSS-RPTS.                  WCOMP072
+01704  LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                WCOMP072
+01705      CALL 'ILBOABN0' USING LCP-ABND-CODE.                         WCOMP072
+01706                                                                   WCOMP072
+01707  999-CONVERT-TO-Y2K-FORMAT      SECTION.                          WCOMP072
+01708                                                                   WCOMP072
+01709      COPY Y2KLOGIS.                                               WCOMP072

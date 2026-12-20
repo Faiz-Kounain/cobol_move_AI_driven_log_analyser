@@ -1,0 +1,1003 @@
+00001  IDENTIFICATION DIVISION.                                         11/01/01
+00002  PROGRAM-ID.     CLSWCU95.                                        CLSWCU95
+00003  DATE-WRITTEN.   SEPTEMBER 17, 2001.                              02 LV003
+00004  DATE-COMPILED.                                                   CLSWCU95
+00005                                                                   CLSWCU95
+00006 ******************************************************************CLSWCU95
+00007 * ************************************************************** *CLSWCU95
+00008 * *                                                            * *CLSWCU95
+00009 * *                 C  L  S  W  C  U  9  5                     * *CLSWCU95
+00010 * *                                                            * *CLSWCU95
+00011 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU95
+00012 * *                                                            * *CLSWCU95
+00013 * *  >  PRODUCE FLAT CANCELLATION REPORTS FOR ALL STATES       * *CLSWCU95
+00014 * *                                                            * *CLSWCU95
+00015 * *     CALLED FROM : CLSWCU01                                 * *CLSWCU95
+00016 * *                                                            * *CLSWCU95
+00017 * *                                              DB2 : Y       * *CLSWCU95
+00018 * *                                                    NCAL    * *CLSWCU95
+00019 * ************************************************************** *CLSWCU95
+00020 ******************************************************************CLSWCU95
+00021                                                                   CLSWCU95
+00022 ******************************************************************CLSWCU95
+00023 *  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *CLSWCU95
+00024 ******************************************************************CLSWCU95
+00025 *  09/01     24924 YK  NEW PROGRAM                               *CLSWCU95
+00026 *  11/01     24924 YK  ALLOW FOR MULTI-STATE POLICIES            *   CL**2
+00027 *2025/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *        
+      *                 RECOMPILE MODULE AND RELINK                    *        
+00027 ******************************************************************CLSWCU95
+00028                                                                   CLSWCU95
+00029                                                                   CLSWCU95
+00030  ENVIRONMENT DIVISION.                                            CLSWCU95
+00031  CONFIGURATION SECTION.                                           CLSWCU95
+00032                                                                   CLSWCU95
+00033 *SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           CLSWCU95
+00034  SOURCE-COMPUTER.     IBM-370-3081.                               CLSWCU95
+00035  OBJECT-COMPUTER.     IBM-370-3081.                               CLSWCU95
+00036                                                                   CLSWCU95
+00037 ***----------------------------------------------------------***  CLSWCU95
+00038                                                                   CLSWCU95
+00039  INPUT-OUTPUT SECTION.                                            CLSWCU95
+00040  FILE-CONTROL.                                                    CLSWCU95
+00041                                                                   CLSWCU95
+00042      SELECT  CANCEL-REPORT          ASSIGN TO  CANCREPT           CLSWCU95
+00043              FILE STATUS    IS  CANC-STATUS.                      CLSWCU95
+00044                                                                      CL**2
+00045                                                                      CL**2
+00046      SELECT  SORTFILE               ASSIGN TO  SORTWK01              CL**2
+00047                                                SORTWK02              CL**2
+00048                                                SORTWK03.             CL**2
+00049                                                                   CLSWCU95
+00050  DATA DIVISION.                                                   CLSWCU95
+00051  FILE SECTION.                                                    CLSWCU95
+00052                                                                   CLSWCU95
+00053 *************************                                         CLSWCU95
+00054 *  FLAT CANCEL REPORT   *                                         CLSWCU95
+00055 *************************                                         CLSWCU95
+00056                                                                   CLSWCU95
+00057  FD  CANCEL-REPORT                                                CLSWCU95
+00058      LABEL RECORDS ARE OMITTED                                    CLSWCU95
+00059      RECORD CONTAINS 132 CHARACTERS.                              CLSWCU95
+00060                                                                   CLSWCU95
+00061  01  FLAT-CANCEL-REC.                                             CLSWCU95
+00062      05  FILLER                       PIC X(132).                 CLSWCU95
+00063                                                                   CLSWCU95
+00064  SD  SORTFILE.                                                       CL**2
+00065                                                                      CL**2
+00066  01  SORT-RECORD.                                                    CL**2
+00067      05  FILLER                       PIC X(01).                     CL**2
+00068      05  SORT-POL-NUM                 PIC X(10).                     CL**2
+00069      05  FILLER                       PIC X(04).                     CL**2
+00070      05  SORT-STATE                   PIC X(02).                     CL**2
+00071      05  FILLER                       PIC X(115).                    CL**2
+00072                                                                      CL**2
+00073                                                              EJECTCLSWCU95
+00074 ******************************************************************CLSWCU95
+00075 ***       W O R K I N G - S T O R A G E   S E C T I O N        ***CLSWCU95
+00076 ******************************************************************CLSWCU95
+00077                                                                   CLSWCU95
+00078  WORKING-STORAGE SECTION.                                         CLSWCU95
+00079                                                                   CLSWCU95
+00080  01  WORKING-STORAGE-LABEL       PIC X(36)     VALUE              CLSWCU95
+00081      'CLSWCU95 WORKING STORAGE STARTS HERE'.                      CLSWCU95
+00082                                                                   CLSWCU95
+00083  01  WS-MODULE-NAME              PIC X(08)     VALUE 'CLSWCU95'.  CLSWCU95
+00084                                                                   CLSWCU95
+00085                                                                   CLSWCU95
+00086 ***------------------  EXTERNAL  FIELDS  ----------------------***CLSWCU95
+00087                                                                   CLSWCU95
+00088  01  EXTERNAL-CODES               IS EXTERNAL.                    CLSWCU95
+00089      05  EX-ERROR-CODE            PIC X(01).                      CLSWCU95
+00090          88  NO-ERRORS            VALUE 'N'.                      CLSWCU95
+00091          88  FATAL-ERROR          VALUE 'Y'.                      CLSWCU95
+00092                                                                   CLSWCU95
+00093                                                                   CLSWCU95
+00094      COPY  CWCUSDAT.                                              CLSWCU95
+00095                                                                   CLSWCU95
+00096      COPY  CWCUSERR.                                              CLSWCU95
+00097                                                                   CLSWCU95
+00098 ***------------------------------------------------------------***CLSWCU95
+00099                                                                   CLSWCU95
+00100  01  CANC-STATUS                      PIC  X(02).                 CLSWCU95
+00101  01  CANC-STATUS-R           REDEFINES  CANC-STATUS               CLSWCU95
+00102                                       PIC 9(02).                  CLSWCU95
+00103                                                                   CLSWCU95
+00104  01  WS-SWITCHES.                                                 CLSWCU95
+00105      05  END-POL-CURSOR-SW            PIC  X(01)  VALUE 'N'.      CLSWCU95
+00106          88  END-POL-CURSOR                       VALUE 'Y'.      CLSWCU95
+00107      05  END-INSD-CURSOR-SW           PIC  X(01)  VALUE 'N'.      CLSWCU95
+00108          88  END-INSD-CURSOR                      VALUE 'Y'.      CLSWCU95
+00109      05  END-ST-CURSOR-SW             PIC  X(01)  VALUE 'N'.         CL**2
+00110          88  END-ST-CURSOR                        VALUE 'Y'.         CL**2
+00111      05  SORT-EOF-SW                  PIC  X(01)  VALUE ' '.         CL**2
+00112          88  SORT-EOF                             VALUE 'Y'.         CL**2
+00113                                                                   CLSWCU95
+00114  01  COMPARE-STATE-CODE               PIC X(02).                  CLSWCU95
+00115                                                                   CLSWCU95
+00116  01  HOLD-FIELDS.                                                 CLSWCU95
+00117      05  HOLD-LINE-CTRL               PIC S9(04) VALUE +0 COMP.   CLSWCU95
+00118      05  HOLD-LINE-COUNTER            PIC S9(04) VALUE +0 COMP.   CLSWCU95
+00119      05  HOLD-PAGE-COUNT              PIC  9(03) VALUE ZEROES.    CLSWCU95
+00120                                                                   CLSWCU95
+00121  01  WORK-FIELDS.                                                 CLSWCU95
+00122      05  WORK-FILLER                  PIC X(136) VALUE SPACES.    CLSWCU95
+00123                                                                   CLSWCU95
+00124  01  WS-WORK-FIELDS.                                              CLSWCU95
+00125      05  WS-POL-NUM                   PIC X(10).                  CLSWCU95
+00126      05  WS-POL-TERM                  PIC S9(04) USAGE COMP.      CLSWCU95
+00127      05  WS-TRANS-SER-NUM             PIC S9(04) USAGE COMP.      CLSWCU95
+00128      05  WS-REPORTING-DATE            PIC X(07).                  CLSWCU95
+00129      05  WS-POLICY-DATE.                                          CLSWCU95
+00130          10  WS-POLICY-YEAR           PIC  X(04).                 CLSWCU95
+00131          10  WS-DASH                  PIC  X(01).                 CLSWCU95
+00132          10  WS-POLICY-MONTH          PIC  X(02).                 CLSWCU95
+00133      05  WS-EFF-INSURANCE-DATE.                                   CLSWCU95
+00134          10  WS-EFF-INSURANCE-YEAR    PIC  X(04).                 CLSWCU95
+00135          10  FILLER                   PIC  X(01).                 CLSWCU95
+00136          10  WS-EFF-INSURANCE-MONTH   PIC  X(02).                 CLSWCU95
+00137          10  FILLER                   PIC  X(01).                 CLSWCU95
+00138          10  WS-EFF-INSURANCE-DAY     PIC  X(02).                 CLSWCU95
+00139      05  WS-EXP-INSURANCE-DATE.                                   CLSWCU95
+00140          10  WS-EXP-INSURANCE-YEAR    PIC  X(04).                 CLSWCU95
+00141          10  FILLER                   PIC  X(01).                 CLSWCU95
+00142          10  WS-EXP-INSURANCE-MONTH   PIC  X(02).                 CLSWCU95
+00143          10  FILLER                   PIC  X(01).                 CLSWCU95
+00144          10  WS-EXP-INSURANCE-DAY     PIC  X(02).                 CLSWCU95
+00145      05  WS-AGT-CANC.                                             CLSWCU95
+00146          10 WS-AGT-PRE                PIC X(02).                  CLSWCU95
+00147          10 WS-AGT-MAIN               PIC X(05).                  CLSWCU95
+00148          10 WS-AGT-SUB                PIC X(05).                  CLSWCU95
+00149      05  WS-INSURED-NAME              PIC X(100).                    CL**3
+00150      05  WS-NAME-LENGTH               PIC S9(04) COMP-4.             CL**3
+00151                                                                   CLSWCU95
+00152  01  WS-SORT-RECORD.                                                 CL**2
+00153      05  WS-SORT-REC.                                                CL**2
+00154          10  FILLER                   PIC X(01)  VALUE SPACES.       CL**2
+00155          10  WS-SORT-POL-NUM          PIC X(10)  VALUE SPACES.       CL**2
+00156          10  FILLER                   PIC X(04)  VALUE SPACES.       CL**2
+00157          10  WS-SORT-STATE            PIC X(02)  VALUE SPACES.       CL**2
+00158          10  FILLER                   PIC X(04)  VALUE SPACES.       CL**2
+00159          10  WS-SORT-NAME             PIC X(70)  VALUE SPACES.       CL**2
+00160          10  FILLER                   PIC X(01)  VALUE SPACES.       CL**2
+00161          10  WS-SORT-POL-EFF-DATE     PIC X(10)  VALUE SPACES.       CL**2
+00162          10  FILLER                   PIC X(03)  VALUE SPACES.       CL**2
+00163          10  WS-SORT-POL-EXP-DATE     PIC X(10)  VALUE SPACES.       CL**2
+00164          10  FILLER                   PIC X(03)  VALUE SPACES.       CL**2
+00165          10  WS-SORT-AGENT-PRE        PIC X(02)  VALUE SPACES.       CL**2
+00166          10  FILLER                   PIC X(01)  VALUE '-'.          CL**2
+00167          10  WS-SORT-AGENT-MAIN       PIC X(05)  VALUE SPACES.       CL**2
+00168          10  FILLER                   PIC X(01)  VALUE '-'.          CL**2
+00169          10  WS-SORT-AGENT-SUB        PIC X(05)  VALUE SPACES.       CL**2
+00170                                                                      CL**2
+00171  01  CANC-POL-EFF.                                                   CL**2
+00172      05  CANC-EFF-MM                  PIC X(02)  VALUE SPACES.       CL**2
+00173      05  FILLER                       PIC X(01)  VALUE '/'.          CL**2
+00174      05  CANC-EFF-DD                  PIC X(02)  VALUE SPACES.       CL**2
+00175      05  FILLER                       PIC X(01)  VALUE '/'.          CL**2
+00176      05  CANC-EFF-CCYY                PIC X(04)  VALUE SPACES.       CL**2
+00177                                                                      CL**2
+00178  01  CANC-POL-EXP.                                                   CL**2
+00179      05  CANC-EXP-MM                  PIC X(02)  VALUE SPACES.       CL**2
+00180      05  FILLER                       PIC X(01)  VALUE '/'.          CL**2
+00181      05  CANC-EXP-DD                  PIC X(02)  VALUE SPACES.       CL**2
+00182      05  FILLER                       PIC X(01)  VALUE '/'.          CL**2
+00183      05  CANC-EXP-CCYY                PIC X(04)  VALUE SPACES.       CL**2
+00184                                                                      CL**2
+00185                                                                      CL**2
+00186 ******************************************************************CLSWCU95
+00187 *         R  E  P  O  R  T             L  I  N  E  S             *CLSWCU95
+00188 ******************************************************************CLSWCU95
+00189                                                                   CLSWCU95
+00190  01  HEADINGS.                                                    CLSWCU95
+00191      05  HEADING-1.                                               CLSWCU95
+00192          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU95
+00193          10  FILLER                   PIC X(17)  VALUE            CLSWCU95
+00194                    'RUN DATE.........'.                           CLSWCU95
+00195          10  HDG-RUN-DATE             PIC X(10)  VALUE SPACES.    CLSWCU95
+00196          10  FILLER                   PIC X(23)  VALUE SPACES.    CLSWCU95
+00197          10  HDG-COMPANY-NAME         PIC X(45)  VALUE            CLSWCU95
+00198              'SELECTIVE INSURANCE GROUP, INC.              '.     CLSWCU95
+00199          10  FILLER                   PIC X(17)  VALUE SPACES.    CLSWCU95
+00200          10  HDG-REPORT               PIC X(19)  VALUE            CLSWCU95
+00201              'REPORT=RCLSM8101003'.                               CLSWCU95
+00202                                                                   CLSWCU95
+00203      05  HEADING-2.                                               CLSWCU95
+00204          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU95
+00205          10  FILLER                   PIC X(17)  VALUE            CLSWCU95
+00206                    'VALUATION DATE...'.                           CLSWCU95
+00207          10  HDG-VAL-DATE             PIC X(07)  VALUE SPACES.    CLSWCU95
+00208          10  FILLER                   PIC X(88)  VALUE SPACES.    CLSWCU95
+00209          10  FILLER                   PIC X(05)  VALUE            CLSWCU95
+00210                    'PAGE '.                                       CLSWCU95
+00211          10  HDG-PAGE                 PIC ZZ9    VALUE ZEROES.    CLSWCU95
+00212          10  FILLER                   PIC X(11)  VALUE SPACES.    CLSWCU95
+00213                                                                   CLSWCU95
+00214      05  HEADING-3.                                               CLSWCU95
+00215          10  FILLER                   PIC X(30)  VALUE SPACES.    CLSWCU95
+00216                                                                   CLSWCU95
+00217          10  FILLER VALUE 'W O R K E R S   C O M P E N S A T I O' CLSWCU95
+00218                               PIC X(37).                          CLSWCU95
+00219          10  FILLER VALUE ' N   U N I T   S T A T   R E P O R T'  CLSWCU95
+00220                               PIC X(36).                          CLSWCU95
+00221          10  FILLER                   PIC X(29)    VALUE SPACES.     CL**2
+00222                                                                   CLSWCU95
+00223      05  HEADING-4.                                                  CL**2
+00224          10  FILLER               PIC X(43)    VALUE SPACES.         CL**2
+00225          10  FILLER VALUE 'C A N C E L L E D    F L A T    '         CL**2
+00226                                   PIC X(32).                         CL**2
+00227          10  FILLER VALUE 'P O L I C I E S'                          CL**2
+00228                                   PIC X(15).                         CL**2
+00229          10  FILLER               PIC X(42)    VALUE SPACES.         CL**2
+00230                                                                      CL**2
+00231      05  HEADING-5.                                               CLSWCU95
+00232          10  FILLER           PIC X(03)  VALUE SPACES.            CLSWCU95
+00233          10  FILLER           PIC X(06)  VALUE 'POLICY'.          CLSWCU95
+00234          10  FILLER           PIC X(05)  VALUE SPACES.            CLSWCU95
+00235          10  FILLER           PIC X(05)  VALUE 'STATE'.           CLSWCU95
+00236          10  FILLER           PIC X(10)  VALUE SPACES.            CLSWCU95
+00237          10  FILLER           PIC X(15)  VALUE 'NAME OF INSURED'. CLSWCU95
+00238          10  FILLER           PIC X(49)  VALUE SPACES.            CLSWCU95
+00239          10  FILLER           PIC X(08)  VALUE 'EFF DATE'.        CLSWCU95
+00240          10  FILLER           PIC X(05)  VALUE SPACES.            CLSWCU95
+00241          10  FILLER           PIC X(08)  VALUE 'EXP DATE'.        CLSWCU95
+00242          10  FILLER           PIC X(08)  VALUE SPACES.            CLSWCU95
+00243          10  FILLER           PIC X(05)  VALUE 'AGENT'.           CLSWCU95
+00244          10  FILLER           PIC X(05)  VALUE SPACES.            CLSWCU95
+00245                                                                   CLSWCU95
+00246  01  DETAIL-LINE.                                                 CLSWCU95
+00247      05  CANC-FLAT-DETAIL.                                        CLSWCU95
+00248          10  FILLER            PIC X(01)  VALUE SPACES.           CLSWCU95
+00249          10  CANC-POL-NUM      PIC X(10)  VALUE SPACES.           CLSWCU95
+00250          10  FILLER            PIC X(04)  VALUE SPACES.           CLSWCU95
+00251          10  CANC-STATE        PIC X(02)  VALUE SPACES.           CLSWCU95
+00252          10  FILLER            PIC X(04)  VALUE SPACES.           CLSWCU95
+00253          10  CANC-NAME         PIC X(70)  VALUE SPACES.           CLSWCU95
+00254          10  FILLER            PIC X(01)  VALUE SPACES.           CLSWCU95
+00255          10  CANC-POL-EFF-DATE PIC X(10)  VALUE SPACES.           CLSWCU95
+00256          10  FILLER            PIC X(03)  VALUE SPACES.           CLSWCU95
+00257          10  CANC-POL-EXP-DATE PIC X(10)  VALUE SPACES.           CLSWCU95
+00258          10  FILLER            PIC X(03)  VALUE SPACES.           CLSWCU95
+00259          10  CANC-AGENT-PRE    PIC X(02)  VALUE SPACES.           CLSWCU95
+00260          10  FILLER            PIC X(01)  VALUE '-'.              CLSWCU95
+00261          10  CANC-AGENT-MAIN   PIC X(05)  VALUE SPACES.           CLSWCU95
+00262          10  FILLER            PIC X(01)  VALUE '-'.              CLSWCU95
+00263          10  CANC-AGENT-SUB    PIC X(05)  VALUE SPACES.           CLSWCU95
+00264                                                                   CLSWCU95
+00265                                                                   CLSWCU95
+00266 ***-----------------  INCLUDE  STATEMENTS  ------------------***  CLSWCU95
+00267                                                                   CLSWCU95
+00268      EXEC  SQL                                                    CLSWCU95
+00269               INCLUDE  CPMPLCR                                    CLSWCU95
+00270      END-EXEC.                                                    CLSWCU95
+00271                                                                   CLSWCU95
+00272      EXEC  SQL                                                    CLSWCU95
+00273               INCLUDE  CPMCANC                                    CLSWCU95
+00274      END-EXEC.                                                    CLSWCU95
+00275                                                                   CLSWCU95
+00276      EXEC  SQL                                                       CL**2
+00277               INCLUDE  CPMWST                                        CL**2
+00278      END-EXEC.                                                       CL**2
+00279                                                                      CL**2
+00280      EXEC  SQL                                                    CLSWCU95
+00281               INCLUDE  CPMNMLN                                    CLSWCU95
+00282      END-EXEC.                                                    CLSWCU95
+00283                                                                   CLSWCU95
+00284      EXEC  SQL                                                    CLSWCU95
+00285               INCLUDE  SQLCA                                      CLSWCU95
+00286      END-EXEC.                                                    CLSWCU95
+00287                                                                   CLSWCU95
+00288                                                                   CLSWCU95
+00289 ***-----------------  POLICY  CURSOR  -----------------***        CLSWCU95
+00290                                                                   CLSWCU95
+00291      EXEC  SQL                                                    CLSWCU95
+00292         DECLARE  POL-CSR  CURSOR FOR                              CLSWCU95
+00293           SELECT  DISTINCT                                        CLSWCU95
+00294                 PC.POL_NUM,                                       CLSWCU95
+00295                 PC.POL_TERM,                                      CLSWCU95
+00296                 PC.TRANS_SER_NUM,                                 CLSWCU95
+00297                 PC.CNTL_STATE_CODE,                               CLSWCU95
+00298                 PC.EXP_INSURANCE_DATE,                            CLSWCU95
+00299                 PC.MULT_STATE_IND,                                CLSWCU95
+00300                 PC.PRODUCER_CODE,                                 CLSWCU95
+00301                 PC.EFF_INSURANCE_DATE                             CLSWCU95
+00302                                                                   CLSWCU95
+00303           FROM   CPM_POLCORE1   PC                                CLSWCU95
+00304                                                                   CLSWCU95
+00305          WHERE  PC.POL_NUM                   LIKE  'WC%'          CLSWCU95
+00306           AND  SUBSTR(CHAR(PC.EFF_INSURANCE_DATE),1,7)            CLSWCU95
+00307                                             = :WS-REPORTING-DATE  CLSWCU95
+00308           AND  PC.OFF_TRANS_SER_NUM  IS  NULL                     CLSWCU95
+00309           AND  PC.POL_NUM  IN                                     CLSWCU95
+00310                (SELECT CI.POL_NUM                                 CLSWCU95
+00311                 FROM  CPM_CANCINFO   CI                           CLSWCU95
+00312                 WHERE PC.POL_NUM      =  CI.POL_NUM               CLSWCU95
+00313                 AND   PC.POL_TERM     =  CI.POL_TERM              CLSWCU95
+00314                 AND   CI.OFF_TRANS_SER_NUM IS NULL                CLSWCU95
+00315                 AND   CI.CANC_REINST_IND = 'C'                    CLSWCU95
+00316                 AND   CI.CANC_HOW_CODE   = '3')                   CLSWCU95
+00317                                                                   CLSWCU95
+00318          ORDER BY  1                                                 CL**2
+00319      END-EXEC.                                                    CLSWCU95
+00320                                                                   CLSWCU95
+00321 ***------------------   INSURED  CURSOR   --------------------*** CLSWCU95
+00322                                                                   CLSWCU95
+00323      EXEC  SQL                                                    CLSWCU95
+00324         DECLARE  INSD-CSR    CURSOR  FOR                          CLSWCU95
+00325            SELECT  DISTINCT                                       CLSWCU95
+00326                LINE_NBR_ID,                                       CLSWCU95
+00327                INSD_NAME_TEXT                                     CLSWCU95
+00328            FROM                                                   CLSWCU95
+00329                CPM_NAMELINE   NL                                  CLSWCU95
+00330                                                                   CLSWCU95
+00331            WHERE  NL.POL_NUM                = :WS-POL-NUM         CLSWCU95
+00332              AND  NL.POL_TERM               = :WS-POL-TERM        CLSWCU95
+00333              AND  LINE_NBR_ID               <  '004'              CLSWCU95
+00334              AND  (NL.TRANS_SER_NUM         = :WS-TRANS-SER-NUM   CLSWCU95
+00335               OR   NL.TRANS_SER_NUM         < :WS-TRANS-SER-NUM)  CLSWCU95
+00336              AND  (NL.OFF_TRANS_SER_NUM     > :WS-TRANS-SER-NUM   CLSWCU95
+00337               OR   NL.OFF_TRANS_SER_NUM  IS  NULL)                CLSWCU95
+00338                                                                   CLSWCU95
+00339          ORDER BY   LINE_NBR_ID                                   CLSWCU95
+00340      END-EXEC.                                                    CLSWCU95
+00341                                                                   CLSWCU95
+00342 ***------------------    STATE  CURSOR    --------------------***    CL**2
+00343                                                                      CL**2
+00344      EXEC  SQL                                                       CL**2
+00345         DECLARE  ST-CSR      CURSOR  FOR                             CL**2
+00346            SELECT  DISTINCT                                          CL**2
+00347                ST.POL_NUM,                                           CL**2
+00348                ST.COV_STATE_CODE                                     CL**2
+00349            FROM                                                      CL**2
+00350                CPM_WCOMP_STATE    ST                                 CL**2
+00351                                                                      CL**2
+00352            WHERE  ST.POL_NUM                = :WS-POL-NUM            CL**2
+00353              AND  ST.POL_TERM               = :WS-POL-TERM           CL**2
+00354              AND  (ST.TRANS_SER_NUM         = :WS-TRANS-SER-NUM      CL**2
+00355               OR   ST.TRANS_SER_NUM         < :WS-TRANS-SER-NUM)     CL**2
+00356              AND  (ST.OFF_TRANS_SER_NUM     > :WS-TRANS-SER-NUM      CL**2
+00357               OR   ST.OFF_TRANS_SER_NUM  IS  NULL)                   CL**2
+00358                                                                      CL**2
+00359          ORDER BY  2, 1                                              CL**2
+00360      END-EXEC.                                                       CL**2
+00361                                                                      CL**2
+00362                                                              EJECTCLSWCU95
+00363 ******************************************************************CLSWCU95
+00364 *            ***************************************             *CLSWCU95
+00365 *            * P R O C E D U R E   D I V I S I O N *             *CLSWCU95
+00366 *            ***************************************             *CLSWCU95
+00367 ******************************************************************CLSWCU95
+00368                                                                   CLSWCU95
+00369  PROCEDURE DIVISION.                                              CLSWCU95
+00370                                                                   CLSWCU95
+00371 ******************************************************************CLSWCU95
+00372 *                   0 0 0 0 - M A I N L I N E                    *CLSWCU95
+00373 *                                                                *CLSWCU95
+00374 ******************************************************************CLSWCU95
+00375                                                                   CLSWCU95
+00376  0000-MAINLINE.                                                   CLSWCU95
+00377                                                                   CLSWCU95
+00378      PERFORM  0500-INITIALIZE.                                    CLSWCU95
+00379                                                                   CLSWCU95
+00380      IF NO-ERRORS                                                    CL**2
+00381          SORT  SORTFILE   ASCENDING  SORT-STATE                      CL**2
+00382                                      SORT-POL-NUM                    CL**2
+00383               INPUT PROCEDURE 1000-GET-POLICY-INFO                   CL**2
+00384               OUTPUT PROCEDURE 5000-PROCESS-RECORDS                  CL**2
+00385      END-IF.                                                         CL**2
+00386                                                                   CLSWCU95
+00387      IF NO-ERRORS                                                 CLSWCU95
+00388          PERFORM  6000-CLOSE-FLAT-CANCEL-REPORT                      CL**2
+00389      END-IF.                                                      CLSWCU95
+00390                                                                   CLSWCU95
+00391      GOBACK.                                                      CLSWCU95
+00392                                                                   CLSWCU95
+00393                                                                   CLSWCU95
+00394 ******************************************************************CLSWCU95
+00395 *                   0 5 0 0 - I N I T I A L I Z E                *CLSWCU95
+00396 *                                                                *CLSWCU95
+00397 ******************************************************************CLSWCU95
+00398                                                                   CLSWCU95
+00399  0500-INITIALIZE.                                                 CLSWCU95
+00400                                                                   CLSWCU95
+00401      MOVE  CNTL-RUN-DATE              TO  HDG-RUN-DATE.           CLSWCU95
+00402                                                                   CLSWCU95
+00403      MOVE  VALUATION-DATE             TO  HDG-VAL-DATE.           CLSWCU95
+00404                                                                   CLSWCU95
+00405      INITIALIZE  WS-WORK-FIELDS                                   CLSWCU95
+00406                  WS-SWITCHES                                         CL**2
+00407                  COMPARE-STATE-CODE.                                 CL**2
+00408                                                                   CLSWCU95
+00409      INITIALIZE  WS-SORT-RECORD.                                     CL**2
+00410                                                                      CL**2
+00411      MOVE  REPORTING-YEAR             TO  WS-POLICY-YEAR.         CLSWCU95
+00412      MOVE  REPORTING-MONTH            TO  WS-POLICY-MONTH.        CLSWCU95
+00413      MOVE  '-'                        TO  WS-DASH.                CLSWCU95
+00414                                                                   CLSWCU95
+00415      MOVE  WS-POLICY-DATE             TO  WS-REPORTING-DATE.      CLSWCU95
+00416                                                                   CLSWCU95
+00417      OPEN OUTPUT CANCEL-REPORT.                                   CLSWCU95
+00418                                                                   CLSWCU95
+00419      IF  CANC-STATUS      NOT EQUAL  ZERO                         CLSWCU95
+00420          SET  FATAL-ERROR            TO  TRUE                     CLSWCU95
+00421          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU95
+00422          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU95
+00423          MOVE  CANC-STATUS           TO  EI-US-FILE-STATUS        CLSWCU95
+00424          MOVE  'CANC-REPORT    '     TO  EI-US-SQL-OPERATION      CLSWCU95
+00425          DISPLAY '***********************************'            CLSWCU95
+00426          DISPLAY 'ERROR OPENING CANC-REPORT         '             CLSWCU95
+00427          DISPLAY 'FILE STATUS IS ' CANC-STATUS                    CLSWCU95
+00428          DISPLAY '***********************************'            CLSWCU95
+00429          PERFORM 9900-FILE-ERROR                                  CLSWCU95
+00430      END-IF.                                                      CLSWCU95
+00431                                                                   CLSWCU95
+00432                                                                   CLSWCU95
+00433 ******************************************************************CLSWCU95
+00434 *            1 0 0 0 - G E T - P O L I C Y - I N F O             *CLSWCU95
+00435 *                                                                *CLSWCU95
+00436 *   - SELECT NEEDED DATA FROM  POLCORE1                          *CLSWCU95
+00437 *                                                                *CLSWCU95
+00438 ******************************************************************CLSWCU95
+00439                                                                   CLSWCU95
+00440  1000-GET-POLICY-INFO.                                            CLSWCU95
+00441                                                                   CLSWCU95
+00442      MOVE  'N'     TO  END-POL-CURSOR-SW.                         CLSWCU95
+00443                                                                   CLSWCU95
+00444      PERFORM  1020-OPEN-POL-CSR.                                  CLSWCU95
+00445                                                                   CLSWCU95
+00446      IF NO-ERRORS                                                 CLSWCU95
+00447         PERFORM  1040-FETCH-POL-CSR                               CLSWCU95
+00448           UNTIL  END-POL-CURSOR  OR  FATAL-ERROR                  CLSWCU95
+00449      END-IF.                                                      CLSWCU95
+00450                                                                   CLSWCU95
+00451      PERFORM  1060-CLOSE-POL-CSR.                                 CLSWCU95
+00452                                                                   CLSWCU95
+00453                                                                   CLSWCU95
+00454 ******************************************************************CLSWCU95
+00455 *             1 0 2 0 - O P E N - P O L - C S R                  *CLSWCU95
+00456 *                                                                *CLSWCU95
+00457 *   - OPEN  POL-CSR                                              *CLSWCU95
+00458 *                                                                *CLSWCU95
+00459 ******************************************************************CLSWCU95
+00460                                                                   CLSWCU95
+00461  1020-OPEN-POL-CSR.                                               CLSWCU95
+00462                                                                   CLSWCU95
+00463      EXEC  SQL                                                    CLSWCU95
+00464              OPEN  POL-CSR                                        CLSWCU95
+00465      END-EXEC.                                                    CLSWCU95
+00466                                                                   CLSWCU95
+00467      EVALUATE  SQLCODE                                            CLSWCU95
+00468         WHEN  0                                                   CLSWCU95
+00469            CONTINUE                                               CLSWCU95
+00470         WHEN  OTHER                                               CLSWCU95
+00471            SET  FATAL-ERROR             TO  TRUE                  CLSWCU95
+00472            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU95
+00473            MOVE  '1005'                 TO  EI-US-MSG-CODE        CLSWCU95
+00474            MOVE  'POL-CSR /OPEN'        TO  EI-US-SQL-OPERATION   CLSWCU95
+00475            PERFORM  9999-DB2-ERROR                                CLSWCU95
+00476      END-EVALUATE.                                                CLSWCU95
+00477                                                                   CLSWCU95
+00478                                                                   CLSWCU95
+00479 ******************************************************************CLSWCU95
+00480 *              1 0 2 0 - F E T C H - P O L - C S R               *CLSWCU95
+00481 *                                                                *CLSWCU95
+00482 *  -  FETCH WCOMP POLICY DATA                                    *CLSWCU95
+00483 *                                                                *CLSWCU95
+00484 ******************************************************************CLSWCU95
+00485                                                                   CLSWCU95
+00486  1040-FETCH-POL-CSR.                                              CLSWCU95
+00487                                                                   CLSWCU95
+00488      INITIALIZE  DCLCPM-POLCORE1.                                 CLSWCU95
+00489                                                                   CLSWCU95
+00490      EXEC  SQL                                                    CLSWCU95
+00491         FETCH  POL-CSR                                            CLSWCU95
+00492           INTO                                                    CLSWCU95
+00493                 :DCLCPM-POLCORE1.POL-NUM,                         CLSWCU95
+00494                 :DCLCPM-POLCORE1.POL-TERM,                        CLSWCU95
+00495                 :DCLCPM-POLCORE1.TRANS-SER-NUM,                   CLSWCU95
+00496                 :DCLCPM-POLCORE1.CNTL-STATE-CODE,                 CLSWCU95
+00497                 :DCLCPM-POLCORE1.EXP-INSURANCE-DATE,              CLSWCU95
+00498                 :DCLCPM-POLCORE1.MULT-STATE-IND,                  CLSWCU95
+00499                 :DCLCPM-POLCORE1.PRODUCER-CODE,                   CLSWCU95
+00500                 :DCLCPM-POLCORE1.EFF-INSURANCE-DATE               CLSWCU95
+00501      END-EXEC.                                                    CLSWCU95
+00502                                                                   CLSWCU95
+00503      EVALUATE  SQLCODE                                               CL**2
+00504         WHEN  0                                                      CL**2
+00505               PERFORM 1080-MOVE-POLCORE-FIELDS                       CL**2
+00506               PERFORM 2000-WCOMP-STATE-INFO                          CL**2
+00507         WHEN  100                                                    CL**2
+00508            SET  END-POL-CURSOR          TO  TRUE                     CL**2
+00509         WHEN  OTHER                                                  CL**2
+00510            SET  FATAL-ERROR             TO  TRUE                     CL**2
+00511            INITIALIZE  ERROR-INFORMATION-US-RECORD                   CL**2
+00512            MOVE  '1001'                 TO  EI-US-MSG-CODE           CL**2
+00513            MOVE  'POL-CSR /FETCH'       TO  EI-US-SQL-OPERATION      CL**2
+00514            PERFORM  9999-DB2-ERROR                                   CL**2
+00515      END-EVALUATE.                                                   CL**2
+00516                                                                   CLSWCU95
+00517                                                             EJECT CLSWCU95
+00518 ******************************************************************CLSWCU95
+00519 *           1 0 6 0 - C L O S E - P O L - C S R                  *CLSWCU95
+00520 *                                                                *CLSWCU95
+00521 *  -  CLOSE   POL-CSR                                            *CLSWCU95
+00522 *                                                                *CLSWCU95
+00523 ******************************************************************CLSWCU95
+00524                                                                   CLSWCU95
+00525  1060-CLOSE-POL-CSR.                                              CLSWCU95
+00526                                                                   CLSWCU95
+00527      EXEC  SQL                                                    CLSWCU95
+00528              CLOSE  POL-CSR                                       CLSWCU95
+00529      END-EXEC.                                                    CLSWCU95
+00530                                                                   CLSWCU95
+00531      EVALUATE  SQLCODE                                            CLSWCU95
+00532         WHEN  0                                                   CLSWCU95
+00533         WHEN  -501                                                CLSWCU95
+00534            CONTINUE                                               CLSWCU95
+00535         WHEN  OTHER                                               CLSWCU95
+00536            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU95
+00537            SET  FATAL-ERROR             TO  TRUE                  CLSWCU95
+00538            MOVE  '1006'                 TO  EI-US-MSG-CODE        CLSWCU95
+00539            MOVE  'POL-CSR /CLOSE'       TO  EI-US-SQL-OPERATION   CLSWCU95
+00540            PERFORM  9999-DB2-ERROR                                CLSWCU95
+00541      END-EVALUATE.                                                CLSWCU95
+00542                                                                   CLSWCU95
+00543                                                             EJECT CLSWCU95
+00544 ******************************************************************CLSWCU95
+00545 *          1 0 8 0 - M O V E - P O L C O R E - F I E L D S       *CLSWCU95
+00546 *                                                                *CLSWCU95
+00547 ******************************************************************CLSWCU95
+00548                                                                   CLSWCU95
+00549  1080-MOVE-POLCORE-FIELDS.                                        CLSWCU95
+00550                                                                   CLSWCU95
+00551      MOVE  POL-NUM OF DCLCPM-POLCORE1       TO  WS-POL-NUM.       CLSWCU95
+00552      MOVE  POL-TERM OF DCLCPM-POLCORE1      TO  WS-POL-TERM.      CLSWCU95
+00553      MOVE  TRANS-SER-NUM OF DCLCPM-POLCORE1 TO  WS-TRANS-SER-NUM. CLSWCU95
+00554                                                                   CLSWCU95
+00555      MOVE +1                                TO  WS-NAME-LENGTH.   CLSWCU95
+00556      MOVE SPACES                            TO  WS-INSURED-NAME.  CLSWCU95
+00557                                                                   CLSWCU95
+00558 ******************************************************************   CL**2
+00559 *            2 0 0 0 - W C O M P - S T A T E - I N F O           *   CL**2
+00560 *                                                                *   CL**2
+00561 *  -  OPEN  CURSOR  FOR  WCOMP STATE TABLE                       *   CL**2
+00562 *  -  PROCESS CURSOR UNTIL END                                   *   CL**2
+00563 *  -  CLOSE CURSOR  FOR  WCOMP STATE TABLE                       *   CL**2
+00564 *                                                                *   CL**2
+00565 ******************************************************************   CL**2
+00566                                                                      CL**2
+00567  2000-WCOMP-STATE-INFO.                                              CL**2
+00568                                                                      CL**2
+00569      INITIALIZE  END-ST-CURSOR-SW.                                   CL**2
+00570                                                                      CL**2
+00571      PERFORM  2020-OPEN-STATE-CURSOR.                                CL**2
+00572                                                                      CL**2
+00573      IF  NO-ERRORS                                                   CL**2
+00574          PERFORM  2040-FETCH-COVERAGE-STATE                          CL**2
+00575             UNTIL  END-ST-CURSOR  OR  FATAL-ERROR                    CL**2
+00576      END-IF.                                                         CL**2
+00577                                                                      CL**2
+00578      PERFORM  2060-CLOSE-STATE-CURSOR.                               CL**2
+00579                                                                      CL**2
+00580                                                                      CL**2
+00581                                                             EJECT    CL**2
+00582 ******************************************************************   CL**2
+00583 *           2 0 2 0 - O P E N - S T A T E - C U R S O R          *   CL**2
+00584 *                                                                *   CL**2
+00585 *  -  OPEN  CURSOR FOR  STATE TABLE                              *   CL**2
+00586 *                                                                *   CL**2
+00587 ******************************************************************   CL**2
+00588                                                                      CL**2
+00589  2020-OPEN-STATE-CURSOR.                                             CL**2
+00590                                                                      CL**2
+00591      EXEC  SQL                                                       CL**2
+00592              OPEN  ST-CSR                                            CL**2
+00593      END-EXEC.                                                       CL**2
+00594                                                                      CL**2
+00595      EVALUATE  SQLCODE                                               CL**2
+00596         WHEN  0                                                      CL**2
+00597            CONTINUE                                                  CL**2
+00598         WHEN  OTHER                                                  CL**2
+00599            SET  FATAL-ERROR             TO  TRUE                     CL**2
+00600            INITIALIZE  ERROR-INFORMATION-US-RECORD                   CL**2
+00601            MOVE  '1005'                 TO  EI-US-MSG-CODE           CL**2
+00602            MOVE  'ST-CSR / OPEN'        TO  EI-US-SQL-OPERATION      CL**2
+00603            PERFORM  9999-DB2-ERROR                                   CL**2
+00604      END-EVALUATE.                                                   CL**2
+00605                                                                      CL**2
+00606                                                             EJECT    CL**2
+00607 ******************************************************************   CL**2
+00608 *         2 0 4 0 - F E T C H - C O V E R A G E - S T A T E      *   CL**2
+00609 *                                                                *   CL**2
+00610 *  -  FETCH  COVERAGE STATE INTO DCLGEN                          *   CL**2
+00611 *                                                                *   CL**2
+00612 ******************************************************************   CL**2
+00613                                                                      CL**2
+00614  2040-FETCH-COVERAGE-STATE.                                          CL**2
+00615                                                                      CL**2
+00616      INITIALIZE  DCLCPM-WCOMP-STATE.                                 CL**2
+00617                                                                      CL**2
+00618      EXEC  SQL                                                       CL**2
+00619         FETCH  ST-CSR                                                CL**2
+00620            INTO                                                      CL**2
+00621                :DCLCPM-WCOMP-STATE.POL-NUM,                          CL**2
+00622                :DCLCPM-WCOMP-STATE.COV-STATE-CODE                    CL**2
+00623      END-EXEC.                                                       CL**2
+00624                                                                      CL**2
+00625      EVALUATE  SQLCODE                                               CL**2
+00626         WHEN  0                                                      CL**2
+00627            PERFORM 3000-INSD-NAME-INFO                               CL**2
+00628         WHEN  100                                                    CL**2
+00629            SET  END-ST-CURSOR       TO  TRUE                         CL**2
+00630         WHEN  OTHER                                                  CL**2
+00631            SET  FATAL-ERROR         TO  TRUE                         CL**2
+00632            INITIALIZE  ERROR-INFORMATION-US-RECORD                   CL**2
+00633            MOVE  '1001'                 TO  EI-US-MSG-CODE           CL**2
+00634            MOVE  'ST-CSR / FETCH'       TO  EI-US-SQL-OPERATION      CL**2
+00635            MOVE  POL-NUM OF DCLCPM-POLCORE1  TO  EI-US-POL-NUM       CL**2
+00636            MOVE  POL-TERM OF DCLCPM-POLCORE1 TO  EI-US-POL-TERM      CL**2
+00637            MOVE  TRANS-SER-NUM OF DCLCPM-POLCORE1                    CL**2
+00638                                         TO  EI-US-TRANS-SER-NUM      CL**2
+00639            PERFORM  9999-DB2-ERROR                                   CL**2
+00640      END-EVALUATE.                                                   CL**2
+00641                                                                      CL**2
+00642                                                             EJECT    CL**2
+00643 ******************************************************************   CL**2
+00644 *           2 0 6 0 - C L O S E - S T A T E - C U R S O R        *   CL**2
+00645 *                                                                *   CL**2
+00646 *  -  CLOSE CURSOR FOR  WCOMP STATE TABLE                        *   CL**2
+00647 *                                                                *   CL**2
+00648 ******************************************************************   CL**2
+00649                                                                      CL**2
+00650  2060-CLOSE-STATE-CURSOR.                                            CL**2
+00651                                                                      CL**2
+00652      EXEC  SQL                                                       CL**2
+00653              CLOSE  ST-CSR                                           CL**2
+00654      END-EXEC.                                                       CL**2
+00655                                                                      CL**2
+00656      EVALUATE  SQLCODE                                               CL**2
+00657         WHEN  0                                                      CL**2
+00658         WHEN  -501                                                   CL**2
+00659            CONTINUE                                                  CL**2
+00660         WHEN  OTHER                                                  CL**2
+00661            SET  FATAL-ERROR             TO  TRUE                     CL**2
+00662            INITIALIZE  ERROR-INFORMATION-US-RECORD                   CL**2
+00663            MOVE  '1006'                 TO  EI-US-MSG-CODE           CL**2
+00664            MOVE  'ST-CSR / CLOSE'       TO  EI-US-SQL-OPERATION      CL**2
+00665            PERFORM  9999-DB2-ERROR                                   CL**2
+00666      END-EVALUATE.                                                   CL**2
+00667                                                                      CL**2
+00668                                                             EJECT    CL**2
+00669 ******************************************************************CLSWCU95
+00670 *            3 0 0 0 - I N S D - N A M E - I N F O               *   CL**2
+00671 *                                                                *CLSWCU95
+00672 *  -  OPEN  CURSOR  FOR  INSURED NAMES                           *CLSWCU95
+00673 *  -  PROCESS CURSOR UNTIL END                                   *CLSWCU95
+00674 *  -  CLOSE CURSOR  FOR  INSURED NAMES                           *CLSWCU95
+00675 *                                                                *CLSWCU95
+00676 ******************************************************************CLSWCU95
+00677                                                                   CLSWCU95
+00678  3000-INSD-NAME-INFO.                                                CL**2
+00679                                                                   CLSWCU95
+00680      INITIALIZE  END-INSD-CURSOR-SW.                              CLSWCU95
+00681                                                                   CLSWCU95
+00682      PERFORM  3020-OPEN-INSD-CURSOR.                                 CL**2
+00683                                                                   CLSWCU95
+00684      IF  NO-ERRORS                                                CLSWCU95
+00685          PERFORM  3040-FETCH-INSD-DATA                               CL**2
+00686             UNTIL  END-INSD-CURSOR  OR  FATAL-ERROR               CLSWCU95
+00687      END-IF.                                                      CLSWCU95
+00688                                                                   CLSWCU95
+00689      IF  NO-ERRORS                                                CLSWCU95
+00690          PERFORM  4000-BUILD-SORT-RECORDS                            CL**2
+00691      END-IF.                                                      CLSWCU95
+00692                                                                   CLSWCU95
+00693      PERFORM  3060-CLOSE-INSD-CURSOR.                                CL**2
+00694                                                                   CLSWCU95
+00695                                                                   CLSWCU95
+00696                                                             EJECT CLSWCU95
+00697 ******************************************************************CLSWCU95
+00698 *           3 0 2 0 - O P E N - I N S D - C U R S O R            *   CL**2
+00699 *                                                                *CLSWCU95
+00700 *  -  OPEN  CURSOR FOR  INSURED  NAMES                           *CLSWCU95
+00701 *                                                                *CLSWCU95
+00702 ******************************************************************CLSWCU95
+00703                                                                   CLSWCU95
+00704  3020-OPEN-INSD-CURSOR.                                              CL**2
+00705                                                                   CLSWCU95
+00706      EXEC  SQL                                                    CLSWCU95
+00707              OPEN  INSD-CSR                                       CLSWCU95
+00708      END-EXEC.                                                    CLSWCU95
+00709                                                                   CLSWCU95
+00710      EVALUATE  SQLCODE                                            CLSWCU95
+00711         WHEN  0                                                   CLSWCU95
+00712            CONTINUE                                               CLSWCU95
+00713         WHEN  OTHER                                               CLSWCU95
+00714            SET  FATAL-ERROR             TO  TRUE                  CLSWCU95
+00715            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU95
+00716            MOVE  '1005'                 TO  EI-US-MSG-CODE        CLSWCU95
+00717            MOVE  'INSD-CSR / OPEN'      TO  EI-US-SQL-OPERATION   CLSWCU95
+00718            PERFORM  9999-DB2-ERROR                                CLSWCU95
+00719      END-EVALUATE.                                                CLSWCU95
+00720                                                                   CLSWCU95
+00721                                                             EJECT CLSWCU95
+00722 ******************************************************************CLSWCU95
+00723 *              3 0 4 0 - F E T C H - I N S D - D A T A           *   CL**2
+00724 *                                                                *CLSWCU95
+00725 *  -  FETCH  INSURED NAMES  INTO DCLGEN                          *CLSWCU95
+00726 *  -  BUILD  NAME FIELD FROM RETRIEVED DATA                      *CLSWCU95
+00727 *                                                                *CLSWCU95
+00728 ******************************************************************CLSWCU95
+00729                                                                   CLSWCU95
+00730  3040-FETCH-INSD-DATA.                                               CL**2
+00731                                                                   CLSWCU95
+00732      INITIALIZE  DCLCPM-NAMELINE.                                 CLSWCU95
+00733                                                                   CLSWCU95
+00734      EXEC  SQL                                                    CLSWCU95
+00735         FETCH  INSD-CSR                                           CLSWCU95
+00736            INTO                                                   CLSWCU95
+00737                :DCLCPM-NAMELINE.LINE-NBR-ID,                      CLSWCU95
+00738                :DCLCPM-NAMELINE.INSD-NAME-TEXT                    CLSWCU95
+00739      END-EXEC.                                                    CLSWCU95
+00740                                                                   CLSWCU95
+00741      EVALUATE  SQLCODE                                            CLSWCU95
+00742         WHEN  0                                                   CLSWCU95
+00743            PERFORM   3500-PROCESS-INSD-NAME                          CL**2
+00744         WHEN  100                                                 CLSWCU95
+00745            SET  END-INSD-CURSOR    TO  TRUE                       CLSWCU95
+00746         WHEN  OTHER                                               CLSWCU95
+00747            SET  FATAL-ERROR        TO  TRUE                       CLSWCU95
+00748            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU95
+00749            MOVE  '1001'                 TO  EI-US-MSG-CODE        CLSWCU95
+00750            MOVE  'INSD-CSR / FETCH'     TO  EI-US-SQL-OPERATION   CLSWCU95
+00751            MOVE  POL-NUM OF DCLCPM-POLCORE1  TO  EI-US-POL-NUM    CLSWCU95
+00752            MOVE  POL-TERM OF DCLCPM-POLCORE1 TO  EI-US-POL-TERM   CLSWCU95
+00753            MOVE  TRANS-SER-NUM OF DCLCPM-POLCORE1                 CLSWCU95
+00754                                         TO  EI-US-TRANS-SER-NUM   CLSWCU95
+00755            PERFORM  9999-DB2-ERROR                                CLSWCU95
+00756      END-EVALUATE.                                                CLSWCU95
+00757                                                                   CLSWCU95
+00758                                                             EJECT CLSWCU95
+00759 ******************************************************************CLSWCU95
+00760 *           3 0 6 0 - C L O S E - I N S D - C U R S O R          *   CL**2
+00761 *                                                                *CLSWCU95
+00762 *  -  CLOSE CURSOR FOR  INSURED  NAMES                           *CLSWCU95
+00763 *                                                                *CLSWCU95
+00764 ******************************************************************CLSWCU95
+00765                                                                   CLSWCU95
+00766  3060-CLOSE-INSD-CURSOR.                                             CL**2
+00767                                                                   CLSWCU95
+00768      EXEC  SQL                                                    CLSWCU95
+00769              CLOSE  INSD-CSR                                      CLSWCU95
+00770      END-EXEC.                                                    CLSWCU95
+00771                                                                   CLSWCU95
+00772      EVALUATE  SQLCODE                                            CLSWCU95
+00773         WHEN  0                                                   CLSWCU95
+00774         WHEN  -501                                                CLSWCU95
+00775            CONTINUE                                               CLSWCU95
+00776         WHEN  OTHER                                               CLSWCU95
+00777            SET  FATAL-ERROR             TO  TRUE                  CLSWCU95
+00778            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU95
+00779            MOVE  '1006'                 TO  EI-US-MSG-CODE        CLSWCU95
+00780            MOVE  'INSD-CSR / CLOSE'     TO  EI-US-SQL-OPERATION   CLSWCU95
+00781            PERFORM  9999-DB2-ERROR                                CLSWCU95
+00782      END-EVALUATE.                                                CLSWCU95
+00783                                                                   CLSWCU95
+00784                                                             EJECT CLSWCU95
+00785 ******************************************************************CLSWCU95
+00786 *         3 5 0 0 - P R O C E S S - I N S D - N A M E            *   CL**2
+00787 *                                                                *CLSWCU95
+00788 *                                                                *CLSWCU95
+00789 ******************************************************************CLSWCU95
+00790                                                                   CLSWCU95
+00791  3500-PROCESS-INSD-NAME.                                             CL**2
+00792                                                                   CLSWCU95
+00793      IF  INSD-NAME-TEXT-TEXT  NOT   EQUAL   SPACES                CLSWCU95
+00794                                                                   CLSWCU95
+00795          MOVE  INSD-NAME-TEXT-TEXT (1:INSD-NAME-TEXT-LEN)         CLSWCU95
+00796            TO WS-INSURED-NAME (WS-NAME-LENGTH:INSD-NAME-TEXT-LEN) CLSWCU95
+00797                                                                   CLSWCU95
+00798          COMPUTE  WS-NAME-LENGTH  =                               CLSWCU95
+00799                   WS-NAME-LENGTH  +  INSD-NAME-TEXT-LEN + 1       CLSWCU95
+00800          END-COMPUTE                                              CLSWCU95
+00801                                                                   CLSWCU95
+00802      END-IF.                                                      CLSWCU95
+00803                                                                   CLSWCU95
+00804                                                            EJECT  CLSWCU95
+00805 ******************************************************************   CL**2
+00806 *          4 0 0 0 - B U I L D - S O R T - R E C O R D S         *   CL**2
+00807 *                                                                *   CL**2
+00808 ******************************************************************   CL**2
+00809                                                                      CL**2
+00810  4000-BUILD-SORT-RECORDS.                                            CL**2
+00811                                                                      CL**2
+00812      INITIALIZE  WS-SORT-RECORD.                                     CL**2
+00813                                                                      CL**2
+00814      MOVE  POL-NUM OF DCLCPM-POLCORE1  TO  WS-SORT-POL-NUM.          CL**2
+00815      MOVE  COV-STATE-CODE              TO  WS-SORT-STATE.            CL**2
+00816      MOVE  WS-INSURED-NAME             TO  WS-SORT-NAME.             CL**2
+00817      MOVE  EFF-INSURANCE-DATE          TO  WS-EFF-INSURANCE-DATE.    CL**2
+00818      MOVE  WS-EFF-INSURANCE-DAY        TO  CANC-EFF-DD.              CL**2
+00819      MOVE  WS-EFF-INSURANCE-MONTH      TO  CANC-EFF-MM.              CL**2
+00820      MOVE  WS-EFF-INSURANCE-YEAR       TO  CANC-EFF-CCYY.            CL**2
+00821      MOVE  CANC-POL-EFF                TO  WS-SORT-POL-EFF-DATE.     CL**2
+00822      MOVE  EXP-INSURANCE-DATE          TO  WS-EXP-INSURANCE-DATE.    CL**2
+00823      MOVE  WS-EXP-INSURANCE-DAY        TO  CANC-EXP-DD.              CL**2
+00824      MOVE  WS-EXP-INSURANCE-MONTH      TO  CANC-EXP-MM.              CL**2
+00825      MOVE  WS-EXP-INSURANCE-YEAR       TO  CANC-EXP-CCYY.            CL**2
+00826      MOVE  CANC-POL-EXP                TO  WS-SORT-POL-EXP-DATE.     CL**2
+00827      MOVE  PRODUCER-CODE               TO  WS-AGT-CANC.              CL**2
+00828      MOVE  WS-AGT-PRE                  TO  WS-SORT-AGENT-PRE.        CL**2
+00829      MOVE  WS-AGT-MAIN                 TO  WS-SORT-AGENT-MAIN.       CL**2
+00830      MOVE  WS-AGT-SUB                  TO  WS-SORT-AGENT-SUB.        CL**2
+00831                                                                      CL**2
+00832      RELEASE SORT-RECORD  FROM  WS-SORT-RECORD.                      CL**2
+00833                                                                      CL**2
+00834      MOVE +1                                TO  WS-NAME-LENGTH.      CL**2
+00835      MOVE SPACES                            TO  WS-INSURED-NAME.     CL**2
+00836                                                                      CL**2
+00837 ******************************************************************   CL**2
+00838 *          5 0 0 0 - P R O C E S S - R E C O R D S               *   CL**2
+00839 *                                                                *   CL**2
+00840 ******************************************************************   CL**2
+00841                                                                      CL**2
+00842  5000-PROCESS-RECORDS.                                               CL**2
+00843                                                                      CL**2
+00844      IF NO-ERRORS                                                    CL**2
+00845          PERFORM  5200-RETURN-SORT-FILE                              CL**2
+00846              UNTIL  SORT-EOF  OR  FATAL-ERROR                        CL**2
+00847      END-IF.                                                         CL**2
+00848                                                                      CL**2
+00849                                                                      CL**2
+00850 ******************************************************************   CL**2
+00851 *          5 2 0 0 - R E T U R N - S O R T - F I L E             *   CL**2
+00852 *                                                                *   CL**2
+00853 ******************************************************************   CL**2
+00854                                                                      CL**2
+00855  5200-RETURN-SORT-FILE.                                              CL**2
+00856                                                                      CL**2
+00857      RETURN SORTFILE INTO DETAIL-LINE                                CL**2
+00858          AT END  MOVE  'Y' TO SORT-EOF-SW.                           CL**2
+00859                                                                      CL**2
+00860      IF NOT  SORT-EOF                                                CL**2
+00861          IF  CANC-STATE     =   COMPARE-STATE-CODE                   CL**2
+00862              MOVE  DETAIL-LINE         TO  FLAT-CANCEL-REC           CL**2
+00863              MOVE  2                   TO  HOLD-LINE-CTRL            CL**2
+00864              ADD  +2                   TO  HOLD-LINE-COUNTER         CL**2
+00865              PERFORM  5500-WRITE-REPORT-LINES                        CL**2
+00866          ELSE                                                        CL**2
+00867              MOVE ZERO                 TO   HOLD-PAGE-COUNT          CL**2
+00868              PERFORM  5400-WRITE-REPORT-HEADINGS                     CL**2
+00869              MOVE  CANC-STATE          TO  COMPARE-STATE-CODE        CL**2
+00870              MOVE  DETAIL-LINE         TO  FLAT-CANCEL-REC           CL**2
+00871              MOVE  2                   TO  HOLD-LINE-CTRL            CL**2
+00872              ADD  +2                   TO  HOLD-LINE-COUNTER         CL**2
+00873              PERFORM  5500-WRITE-REPORT-LINES                        CL**2
+00874          END-IF                                                      CL**2
+00875      END-IF.                                                         CL**2
+00876                                                                      CL**2
+00877                                                                      CL**2
+00878 ******************************************************************   CL**2
+00879 *      5 4 0 0 - W R I T E - R E P O R T - H E A D I N G S       *   CL**2
+00880 *                                                                *   CL**2
+00881 ******************************************************************   CL**2
+00882                                                                      CL**2
+00883  5400-WRITE-REPORT-HEADINGS.                                         CL**2
+00884                                                                      CL**2
+00885      MOVE  +0                     TO  HOLD-LINE-COUNTER.          CLSWCU95
+00886      MOVE  HEADING-1              TO  FLAT-CANCEL-REC.            CLSWCU95
+00887      WRITE  FLAT-CANCEL-REC  AFTER ADVANCING PAGE.                CLSWCU95
+00888                                                                   CLSWCU95
+00889      IF  CANC-STATUS           NOT EQUAL   ZERO                   CLSWCU95
+00890          SET  FATAL-ERROR            TO  TRUE                     CLSWCU95
+00891          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU95
+00892          DISPLAY '==============================================' CLSWCU95
+00893          DISPLAY '==  ERROR WRITING TO CANCEL-REPORT          ==' CLSWCU95
+00894          DISPLAY '==  REC : '  FLAT-CANCEL-REC                    CLSWCU95
+00895          DISPLAY '==  FILE STATUS = ' CANC-STATUS                 CLSWCU95
+00896                                      '                        ==' CLSWCU95
+00897          DISPLAY '==============================================' CLSWCU95
+00898          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU95
+00899          MOVE  CANC-STATUS           TO  EI-US-FILE-STATUS        CLSWCU95
+00900          MOVE  'CANCEL-REPORT     '  TO  EI-US-SQL-OPERATION      CLSWCU95
+00901          PERFORM 9900-FILE-ERROR                                  CLSWCU95
+00902      ELSE                                                         CLSWCU95
+00903          ADD   1                     TO  HOLD-PAGE-COUNT          CLSWCU95
+00904          MOVE  HOLD-PAGE-COUNT       TO  HDG-PAGE                 CLSWCU95
+00905          MOVE  HEADING-2             TO  FLAT-CANCEL-REC          CLSWCU95
+00906          MOVE  1                     TO  HOLD-LINE-CTRL           CLSWCU95
+00907          ADD  +1                     TO  HOLD-LINE-COUNTER        CLSWCU95
+00908          PERFORM  5500-WRITE-REPORT-LINES                            CL**2
+00909                                                                   CLSWCU95
+00910          MOVE  HEADING-3             TO  FLAT-CANCEL-REC          CLSWCU95
+00911          MOVE  2                     TO  HOLD-LINE-CTRL           CLSWCU95
+00912          ADD  +2                     TO  HOLD-LINE-COUNTER        CLSWCU95
+00913          PERFORM  5500-WRITE-REPORT-LINES                            CL**2
+00914                                                                   CLSWCU95
+00915          MOVE  HEADING-4             TO  FLAT-CANCEL-REC          CLSWCU95
+00916          MOVE  2                     TO  HOLD-LINE-CTRL           CLSWCU95
+00917          ADD  +2                     TO  HOLD-LINE-COUNTER        CLSWCU95
+00918          PERFORM  5500-WRITE-REPORT-LINES                            CL**2
+00919                                                                   CLSWCU95
+00920          MOVE  HEADING-5             TO  FLAT-CANCEL-REC          CLSWCU95
+00921          MOVE  3                     TO  HOLD-LINE-CTRL           CLSWCU95
+00922          ADD  +3                     TO  HOLD-LINE-COUNTER        CLSWCU95
+00923          PERFORM  5500-WRITE-REPORT-LINES                            CL**2
+00924      END-IF.                                                      CLSWCU95
+00925                                                                   CLSWCU95
+00926                                                                   CLSWCU95
+00927 ******************************************************************CLSWCU95
+00928 *         5 5 0 0 - W R I T E - R E P O R T - L I N E S          *   CL**2
+00929 *                                                                *CLSWCU95
+00930 ******************************************************************CLSWCU95
+00931                                                                   CLSWCU95
+00932  5500-WRITE-REPORT-LINES.                                            CL**2
+00933                                                                   CLSWCU95
+00934      WRITE FLAT-CANCEL-REC AFTER ADVANCING  HOLD-LINE-CTRL LINES.    CL**2
+00935                                                                      CL**2
+00936      IF HOLD-LINE-COUNTER  >  +55                                 CLSWCU95
+00937          PERFORM  5400-WRITE-REPORT-HEADINGS                         CL**2
+00938      END-IF.                                                      CLSWCU95
+00939                                                                   CLSWCU95
+00940      IF  CANC-STATUS           NOT EQUAL   ZERO                   CLSWCU95
+00941          SET  FATAL-ERROR            TO  TRUE                     CLSWCU95
+00942          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU95
+00943          DISPLAY '==============================================' CLSWCU95
+00944          DISPLAY '==  ERROR WRITING TO CANCEL-REPORT          ==' CLSWCU95
+00945          DISPLAY '==  REC : '  FLAT-CANCEL-REC                    CLSWCU95
+00946          DISPLAY '==  FILE STATUS = ' CANC-STATUS                 CLSWCU95
+00947                                      '                        ==' CLSWCU95
+00948          DISPLAY '==============================================' CLSWCU95
+00949          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU95
+00950          MOVE  CANC-STATUS           TO  EI-US-FILE-STATUS        CLSWCU95
+00951          MOVE  'CANCEL-REPORT     '  TO  EI-US-SQL-OPERATION      CLSWCU95
+00952          PERFORM 9900-FILE-ERROR                                  CLSWCU95
+00953      END-IF.                                                      CLSWCU95
+00954                                                                   CLSWCU95
+00955                                                                   CLSWCU95
+00956 ******************************************************************CLSWCU95
+00957 *    6 0 0 0 - C L O S E - F L A T - C A N C E L - R E P O R T   *   CL**2
+00958 *                                                                *CLSWCU95
+00959 ******************************************************************CLSWCU95
+00960                                                                   CLSWCU95
+00961  6000-CLOSE-FLAT-CANCEL-REPORT.                                      CL**2
+00962                                                                   CLSWCU95
+00963      CLOSE CANCEL-REPORT.                                         CLSWCU95
+00964                                                                   CLSWCU95
+00965      IF  CANC-STATUS      NOT EQUAL  ZERO                         CLSWCU95
+00966          SET  FATAL-ERROR            TO  TRUE                     CLSWCU95
+00967          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU95
+00968          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU95
+00969          MOVE  CANC-STATUS           TO  EI-US-FILE-STATUS        CLSWCU95
+00970          MOVE  'CANC-REPORT    '     TO  EI-US-SQL-OPERATION      CLSWCU95
+00971          DISPLAY '***********************************'            CLSWCU95
+00972          DISPLAY 'ERROR CLOSING CANC-REPORT          '            CLSWCU95
+00973          DISPLAY 'FILE STATUS IS ' CANC-STATUS                    CLSWCU95
+00974          DISPLAY '***********************************'            CLSWCU95
+00975          PERFORM 9900-FILE-ERROR                                  CLSWCU95
+00976      END-IF.                                                      CLSWCU95
+00977                                                                   CLSWCU95
+00978                                                                   CLSWCU95
+00979 ***************************************************************** CLSWCU95
+00980 *  9 9 0 0 - F I L E - E R R O R                                * CLSWCU95
+00981 *                                                               * CLSWCU95
+00982 *        CALLED WHEN A FILE STATUS ERROR OCCURS                 * CLSWCU95
+00983 ***************************************************************** CLSWCU95
+00984                                                                   CLSWCU95
+00985  9900-FILE-ERROR.                                                 CLSWCU95
+00986                                                                   CLSWCU95
+00987      CALL 'CLSWCU99'            USING  WORK-FILLER                CLSWCU95
+00988                                        WS-MODULE-NAME.            CLSWCU95
+00989                                                                   CLSWCU95
+00990 ******************************************************************CLSWCU95
+00991 *                9 9 9 9 - D B 2 - E R R O R                     *CLSWCU95
+00992 *                                                                *CLSWCU95
+00993 *   -  CALL  CLSWCU99  FOR DB2 ERROR PROCESSING                  *CLSWCU95
+00994 *                                                                *CLSWCU95
+00995 ******************************************************************CLSWCU95
+00996                                                                   CLSWCU95
+00997  9999-DB2-ERROR.                                                  CLSWCU95
+00998                                                                   CLSWCU95
+00999      CALL 'CLSWCU99'     USING   SQLCA                            CLSWCU95
+01000                                  WS-MODULE-NAME.                  CLSWCU95
+01001                                                                   CLSWCU95

@@ -1,0 +1,1085 @@
+000100 ID DIVISION.                                                     00000100
+000200                                                                  00000200
+000300 PROGRAM-ID. WCOMP076.                                            00000300
+000400*              YEAR 2000 CONVERSION 06/1997.                      00000400
+000500*              PROGRAM CONVERTED BY                               00000500
+000600*              COBOL CONVERSION AID PO 5785-ABJ                   00000600
+000700*              CONVERSION DATE 05/28/97 01:33:16.                 00000700
+000800                                                                  00000800
+000900*DATE-COMPILED.                                                   00000900
+001000                                                                  00001000
+001100*REMARKS.                                                         00001100
+001200****************************************************************  00001200
+001300*    CATALOG NAME  -    WCOMP076.                                 00001300
+001400*    PROGRAM NAME  -    LOSS CORRECTION MODULE.                   00001400
+001500*    OS CONVERSION -    06/83.                                    00001500
+001600*    LOSS CORRECTION MODULE.                                      00001600
+001700****************************************************************  00001700
+001800*    05/18/78 - SOURCE CODE DOCUMENTED.                           00001800
+001900*    05/16/79 - E.MANAK - ORIGINAL SPM.                           00001900
+002000*    WO 4015, PROD4/14/80 SPM 4/30/80CARRIER CODE RECOMPILE.      00002000
+002100*    WO 6684 - PROD 01/03/83 - PSU 01/17/83 - S. FRANEK           00002100
+002200*       RECOMPILE FOR NEW K10 COPYBOOK (K10-DIVD-PLAN)            00002200
+002300*S11894 - STANDARDIZE COPYBOOKS.                         A. PEROSI00002300
+002400*S11894 - NY STATE.                                  K.KELLERMEYER00002400
+002500*S20287 - PROD FIX - NEW 250 RECORD LENGTH FOR MAG TAPE. Y. KANEPS00002500
+002600*P0691  - INCREASE OCCURS FOR RECORD 05 - WCUSMAGT.      Y. KANEPS00002600
+002700*S20644 - ALLOW FOR ILLINOIS.                           M.P.MISHRA00002700
+002800*S21993 - ALLOW FOR IOWA.                                 K. ASHA 00002800
+002900*S21994 - ALLOW FOR INDIANA.                            M.P.MISHRA00002900
+003000*S22011 - ALLOW FOR WISCONSIN.                            K. ASHA 00003000
+003100*  REVISED 06/07/1997  -BY 78 VIJAY PRASAD -Y2K CONVERSION.       00003100
+003200*S20302 - RECOMPILE FOR COPYBOOK WCUSLOSS.               Y. KANEPS00003200
+003300*S23434 - RECOMPILE FOR COPYBOOKS - PREM/LOSS REC - 350. Y. KANEPS00003300
+003400*S23375 - ALLOW FOR RHODE ISLAND                        M. SRINIVA00003400
+003500*S22956 - ADD MICHIGAN TO UNIT STAT CYCLE          SATYAM OFFSHORE00003500
+003600*S22313 - EXPAND CLAIM NUMBER TO 8 POSITIONS.            Y. KANEPS00003600
+003700*S24924 - RECOMPILE FOR COPYBOOKS -  MULTI-STATE IND.    Y. KANEPS00003700
+003800*S26529 - ALLOW FOR SHORT TERM POLICIES.                 Y. KANEPS00003800
+003900*S26886 - ALLOW FOR FLORIDA.                             Y. KANEPS00003900
+004000************************************                              00004000
+004100* DATE    RTS     VER   BY   DESCRIPTION                          00004100
+004200*          #       #                                              00004200
+004300* 08/05  PROD FIX 11    TJ   0C7 IN JAN 04 DATA RUN               00004300
+004400* 01/06  PROD FIX 12    TJ   INCREASE OCCURS RECORD 04 - WCUSMAGT 00004400
+004500* 12/07  819627   14    MM   MA EXPANSION AUTOMATION SMF WCOMP    00004500
+004600* 01/10  1138800  15    SG   PROD FIX COPYBOOK WCUSTRAN           00004600
+004700* 05/11  1143150  16    DP   WCUSREDF COPY BOOK CHANGE FOR NY     00004700
+004800* 08/11  1274720  18    DP   WCUS0010 COPY BOOK CHANGE FOR WI     00004800
+004900* 06/12  1175350  19    RT   WCUSMAGT COPYBOOK CHANGE-NEW FIELD   00004900
+005000* 07/12  1361821  20    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL  00005000
+005100*                            COPYBOOK CHANGES ONLY                00005100
+005200* 11/12  1364060  21    RT   WCUSCARR COPYBK CHNG FOR NY NEW COMP 00005200
+005300* 01/19  1977960  22    AQ   OUT OF BALANCE UNIT STAT - ITEW COMP 00005300
+005310* 06/22  2291940  23    FS   VT GEO EXPANSION-UNITSTAT            00005400
+005310* 07/22  2301330  24    NS   ID GEO EXPANSION-UNITSTAT            00005500
+026100* 12/23  2398030  25    NS   WV & ME GEO EXPANSION-UNITSTAT       00005600
+00051 * 12/23  2344222  26    NS   RECOMPILE FOR COPYBOOK WCUSREDF.     00005700
+005900* 04/24  2464950  27    NS   PROD FIX FOR COPYBOOK WCUSTRAN -     00005710
+005900*                            DUMMY -SOC7 ISSUE PWCOMP061.         00005720
+005310* 10/24  2463250  28    NS   OR & NV GEO EXPANSION-UNITSTAT       00005800
+00051 * 10/24  2474170  29    NS   RECOMPILE FOR COPYBOOK WCUSREDF.     00005810
+005310* 08/25  2579590  30    NS   KS GEO EXPANSION-UNITSTAT            00005820
+005400******************************************************************00005900
+005500******************************************************************00006000
+005600 ENVIRONMENT DIVISION.                                            00006100
+005700                                                                  00006200
+005800 CONFIGURATION SECTION.                                           00006300
+005900                                                                  00006400
+006000 SOURCE-COMPUTER. IBM-370-3084.                                   00006500
+006100 OBJECT-COMPUTER. IBM-370-3084.                                   00006600
+006200                                                                  00006700
+006300 DATA DIVISION.                                                   00006800
+006400                                                             EJECT00006900
+006500******************************************************************00007000
+006600 WORKING-STORAGE SECTION.                                         00007100
+006700 01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      00007200
+006800******************************************************************00007300
+006900                                                                  00007400
+007000 01  FILLER                      PIC  X(36)  VALUE                00007500
+007100     'WCOMP076 WORKING STORAGE STARTS HERE'.                      00007600
+007200                                                                  00007700
+007300 77  LAST-PG-NO  VALUE ZEROS               PIC 99.                00007800
+007400 77  WS-ZEROS  VALUE ZEROS                 PIC 99.                00007900
+007500 77  SAVE-PG                               PIC 99.                00008000
+007600 77  SAVE-LN                               PIC 99.                00008100
+007700 77  LAST-CLAIM-NO                         PIC X(7).              00008200
+007800 77  TRANS-TYPE                            PIC 9    VALUE ZERO.   00008300
+007900 77  HOLD-CLAIM-NUMBER                     PIC X(8).              00008400
+008000 01  HOLD-K20-INSD-NAME2.                                         00008500
+008100     05  H-K20-INSD-N2  OCCURS  31 TIMES   PIC X.                 00008600
+008200                                                                  00008700
+008300 01  HOLD-RISK-ID.                                                00008800
+008400     05  FILLER               PIC X(01).                          00008900
+008500     05  HOLD-RISK-9          PIC X(09).                          00009000
+008600                                                                  00009100
+008700 01  DATE-WORK-AREA.                                              00009200
+008800     05  WORK-DATE                         PIC 9(6) VALUE ZEROS.  00009300
+008900     05  REPORT-DATE                       PIC 9(4) VALUE ZEROS.  00009400
+009000                                                                  00009500
+009100 01  NEW-SUBSCRIPTS.                                              00009600
+009200     05  LOSS-CNT                          PIC 9(3) VALUE ZEROS.  00009700
+009300     05  LOSS-SUB                          PIC 9(3) VALUE 001.    00009800
+009400     05  NAME1-SUB                         PIC 9(2) VALUE ZEROS.  00009900
+009500     05  NAME2-SUB                         PIC 9(2) VALUE ZEROS.  00010000
+009600                                                                  00010100
+009700 01  ACCUMULATE-INDEM-MED-RPTD.                                   00010200
+009800     05  ACCUM-INDEMNITY-RPTD              PIC S9(8) VALUE ZEROS. 00010300
+009900     05  ACCUM-MEDICAL-RPTD                PIC S9(8) VALUE ZEROS. 00010400
+010000                                                                  00010500
+010100 01  NEW-SWITCHES.                                                00010600
+010200     05  90-CARD-PASS1-SW                  PIC X     VALUE SPACE. 00010700
+010300         88  90-CARD-PASS1                           VALUE 'Y'.   00010800
+010400                                                                  00010900
+010500 01  HOLD-CLAIM.                                                  00011000
+010600     02  FILLER VALUE ' '               PIC X.                    00011100
+010700     02  H-SET-OFF                      PIC XX.                   00011200
+010800     02  FILLER VALUE '-'               PIC X.                    00011300
+010900     02  H-OCC-NO                       PIC XXX.                  00011400
+011000     02  FILLER VALUE '-'               PIC X.                    00011500
+011100     02  H-CLMNT-NO                     PIC XX.                   00011600
+011200                                                                  00011700
+011300 01  WS-USLSH-MESS.                                               00011800
+011400     02  WS-OTHER-SER-MESS                            PIC X(9).   00011900
+011500     02  WS-OTHER-SER-NO                              PIC Z(6).   00012000
+011600                                                             EJECT00012100
+011700* PRINT RECORD                                                    00012200
+011800 01  FILLER                 PIC X(8)  VALUE 'WCUSPRNT'.           00012300
+011900 01  PRT-LINK-RECD. COPY WCUSPRNT REPLACING                       00012400
+012000                                 ==01  PRT-LINK-RECD.== BY ====.  00012500
+012100                                                             EJECT00012600
+012200* HEADING LINE PRINT TABLE                                        00012700
+012300 01  PRINT-TABLE.                                                 00012800
+012400     02  PRINT-HEADERS.                                           00012900
+012500         04  LINE1.                                               00013000
+012600             06  FILLER                              PIC X.       00013100
+012700             06  LINE1-RPT-TYPE                      PIC X.       00013200
+012800             06  LINE1-RPT-NO                        PIC X.       00013300
+012900             06  FILLER                              PIC X.       00013400
+013000             06  FILLER                              PIC X(6).    00013500
+013100             06  LINE1-PAREN1                        PIC X.       00013600
+013200             06  LINE1-YR                            PIC XX.      00013700
+013300             06  LINE1-PAREN2                        PIC X.       00013800
+013400             06  FILLER                              PIC X.       00013900
+013500             06  LINE1-POLICY                        PIC X(10).   00014000
+013600             06  FILLER                              PIC X(5).    00014100
+013700             06  LINE1-STATE                         PIC X(5).    00014200
+013800             06  LINE1-STATE-NO                      PIC Z99.     00014300
+013900             06  LINE1-NJ REDEFINES                               00014400
+014000                    LINE1-STATE-NO                   PIC XXX.     00014500
+014100             06  LINE1-CARRIER                       PIC X(21).   00014600
+014200             06  LINE1-CARRIER-NO                    PIC X(6).    00014700
+014300             06  LINE1-SER-NO                        PIC Z(6).    00014800
+014400             06  LINE1-USLSH-SER-NO REDEFINES                     00014900
+014500                 LINE1-SER-NO.                                    00015000
+014600               08  LINE1-US-MESSAGE                  PIC XX.      00015100
+014700               08  LINE1-US-SER-NO                   PIC Z(4).    00015200
+014800             06  LINE1-DASH1                         PIC X.       00015300
+014900             06  LINE1-PAGE-X.                                    00015400
+015000               08  LINE1-PAGE                        PIC 99.      00015500
+015100             06  FILLER                              PIC X(8).    00015600
+015200         04  LINE2.                                               00015700
+015300             06  FILLER                              PIC X(29).   00015800
+015400             06  LINE2-INSURED                       PIC X(40).   00015900
+015500             06  FILLER                              PIC X(11).   00016000
+015600         04  LINE3.                                               00016100
+015700             06  FILLER                              PIC X.       00016200
+015800             06  LINE3-EFF-MO                        PIC XX.      00016300
+015900             06  LINE3-DASH1                         PIC X.       00016400
+016000             06  LINE3-EFF-DAY                       PIC XX.      00016500
+016100             06  LINE3-DASH2                         PIC X.       00016600
+016200             06  LINE3-EFF-YR                        PIC XX.      00016700
+016300             06  FILLER                              PIC XXX.     00016800
+016400             06  LINE3-TERM                          PIC X.       00016900
+016500             06  FILLER                              PIC XXX.     00017000
+016600             06  LINE3-EXP-MO                        PIC XX.      00017100
+016700             06  LINE3-DASH3                         PIC X.       00017200
+016800             06  LINE3-EXP-DAY                       PIC XX.      00017300
+016900             06  LINE3-DASH4                         PIC X.       00017400
+017000             06  LINE3-EXP-YR                        PIC XX.      00017500
+017100             06  FILLER                              PIC X(5).    00017600
+017200             06  LINE3-INSURED                       PIC X(40).   00017700
+017300             06  FILLER                              PIC X(11).   00017800
+017400         04  LINE4.                                               00017900
+017500             06  FILLER                              PIC X(33).   00018000
+017600             06  LINE4-OTHER1                        PIC X(20).   00018100
+017700             06  LINE4-OTHER2                        PIC X(15).   00018200
+017800             06  FILLER                              PIC X(12).   00018300
+017900         04  LINE5.                                               00018400
+018000             06  FILLER                              PIC X(6).    00018500
+018100             06  LINE5-COND91                        PIC X.       00018600
+018200             06  FILLER                              PIC XX.      00018700
+018300             06  LINE5-COND92                        PIC X.       00018800
+018400             06  FILLER                              PIC XX.      00018900
+018500             06  LINE5-COND93                        PIC X.       00019000
+018600             06  FILLER                              PIC XX.      00019100
+018700             06  LINE5-COND94                        PIC X.       00019200
+018800             06  FILLER                              PIC XX.      00019300
+018900             06  LINE5-COND95                        PIC X.       00019400
+019000             06  FILLER                              PIC XX.      00019500
+019100             06  LINE5-COND96                        PIC X.       00019600
+019200             06  FILLER                              PIC XX.      00019700
+019300             06  LINE5-COND97                        PIC X.       00019800
+019400             06  FILLER                              PIC XX.      00019900
+019500             06  LINE5-COND98                        PIC X.       00020000
+019600             06  FILLER                              PIC X.       00020100
+019700             06  LINE5-OTHER1                        PIC X(20).   00020200
+019800             06  LINE5-OTHER2                        PIC X(10).   00020300
+019900             06  LINE5-OTHER3                        PIC X(9).    00020400
+020000             06  LINE5-ORIG-SER-NO                   PIC Z(5).    00020500
+020100             06  FILLER                              PIC X(5).    00020600
+020200             06  LINE5-BRANCH                        PIC XX.      00020700
+020300         04  LINE6                                   PIC X(80).   00020800
+020400     02  HDR-LINE  REDEFINES PRINT-HEADERS                        00020900
+020500         OCCURS 6 INDEXED BY HDR                     PIC X(80).   00021000
+020600* DETAIL LINE PRINT TABLE                                         00021100
+020700     02  PRINT-DETAIL.                                            00021200
+020800       03  PRINT-PAGE OCCURS 500 TIMES                            00021300
+020900           INDEXED BY PG.                                         00021400
+021000         04  DETAIL-LINES  OCCURS 18 TIMES                        00021500
+021100             INDEXED BY LN.                                       00021600
+021200           05  DETAILS.                                           00021700
+021300             06  DETAIL-CLAIM-NO.                                 00021800
+021400               08  FILLER                            PIC X.       00021900
+021500               08  DETAIL-SETTLING-OFF               PIC XX.      00022000
+021600               08  DETAIL-OCCURANCE                  PIC XXX.     00022100
+021700               08  DETAIL-CLAIMANT                   PIC XX.      00022200
+021800               08  FILLER                            PIC X.       00022300
+021900             06  DETAIL-PREV-NO-OF-CASES                          00022400
+022000                 REDEFINES DETAIL-CLAIM-NO.                       00022500
+022100               08  FILLER                            PIC X(4).    00022600
+022200               08  DET-PREV-NO-OF-CASES              PIC Z(4).    00022700
+022300               08  FILLER                            PIC X(1).    00022800
+022400             06  DETAIL-ACC-DATE.                                 00022900
+022500                 08  DETAIL-ACC-MO                   PIC XX.      00023000
+022600                 08  DETAIL-DASH3                    PIC X.       00023100
+022700                 08  DETAIL-ACC-DAY                  PIC XX.      00023200
+022800                 08  DETAIL-DASH4                    PIC X.       00023300
+022900                 08  DETAIL-ACC-YR                   PIC XX.      00023400
+023000             06  DETAIL-CURR-NO-OF-CASES                          00023500
+023100                 REDEFINES DETAIL-ACC-DATE.                       00023600
+023200                 08  FILLER                          PIC XX.      00023700
+023300                 08  DET-CURR-NO-OF-CASES            PIC ZZZZ.    00023800
+023400                 08  FILLER                          PIC XX.      00023900
+023500             06  DET-PREV-OR-REV OCCURS 2 INDEXED                 00024000
+023600                     BY PREV-OR-REV.                              00024100
+023700               07  DETAIL-LOSS-CLASS     JUST RIGHT PIC X(4).     00024200
+023800               07  FILLER                          PIC X.         00024300
+023900               07  DETAIL-INJURY                PIC XX.           00024400
+024000               07  DETAIL-INDEMNITY             PIC Z(8).         00024500
+024100               07  DETAIL-MEDICAL               PIC Z(8).         00024600
+024200               07  FILLER                       PIC X(1).         00024700
+024300               07  DETAIL-STATUS                PIC X.            00024800
+024400               07  DETAIL-LOSS-COVER            PIC X(4).         00024900
+024500               07  DETAIL-CAT-NO                PIC XX.           00025000
+024600               07  FILLER                       PIC X.            00025100
+024700           05  TOTAL-LINE REDEFINES DETAILS.                      00025200
+024800             06  TOTAL-CASES OCCURS 2.                            00025300
+024900               07  FILLER                            PIC X(4).    00025400
+025000               07  TOTAL-NUM-CLAIMS                  PIC Z(4).    00025500
+025100             06  TOTAL-PD OCCURS 2.                               00025600
+025200               07  FILLER                            PIC X(7).    00025700
+025300               07  TOTAL-INDEMNITY                   PIC Z(8).    00025800
+025400               07  TOTAL-MEDICAL                     PIC Z(8).    00025900
+025500               07  FILLER                            PIC X(9).    00026000
+025600                                                             EJECT00026100
+025700* CARRIERS                                                        00026200
+025800 01  FILLER                 PIC X(8)  VALUE 'WCUSCARR'.           00026300
+025900 01  CARRIERS. COPY WCUSCARR REPLACING                            00026400
+026000                                      ==01  CARRIERS.== BY ====.  00026500
+026100                                                             EJECT00026600
+026200* STATE NAMES TABLE                                               00026700
+026300 01  FILLER                 PIC X(8)  VALUE 'WCSTNAME'.           00026800
+026400 01  STATE-NAME-TBL. COPY WCSTNAME REPLACING                      00026900
+026500                        ==01  STATE-CONVERSION-TABLE.== BY ====.  00027000
+026600                                                             EJECT00027100
+026700* BUREAU MAGNETIC TAPE WORK AREA                                  00027200
+026800 01  FILLER                 PIC X(8)  VALUE 'WCUSMAGT'.           00027300
+026900*RTS-1175350-B CHANGED BACK FOR PRODUCTION                        00027400
+027000 01  BUREAU-WK-REC. COPY WCUSMAGT REPLACING                       00027500
+027100*01  BUREAU-WK-REC. COPY WCUST2GT REPLACING                       00027600
+027200*RTS-1175350-E                                                    00027700
+027300                                ==01  BUREAU-WK-RECD.== BY ====.  00027800
+027400                                                             EJECT00027900
+027500                                                                  00028000
+027600 01  BUREAU-RECORD.                                               00028100
+027700     05  BUREAU-LINK                            PIC X(40).        00028200
+027800     05  BUREAU-REC                             PIC X(210).       00028300
+027900                                                                  00028400
+028000 01  SPACE-FILL-TABLE                    PIC X(1200) VALUE SPACES.00028500
+028100 01  CLAIM-NUMBER-TABLE  REDEFINES  SPACE-FILL-TABLE.             00028600
+028200     05  CLAIM-NO-TABLE  OCCURS  150 TIMES  INDEXED BY  CLAIM-IDX.00028700
+028300         10  CLAIM-NUMBER                PIC X(7).                00028800
+028400         10  SUB-ENTRY                   PIC X.                   00028900
+028500                                                             EJECT00029000
+028600*Y2K                                                              00029100
+028700 COPY Y2KFLDS.                                                    00029200
+028800*Y2K                                                              00029300
+028900******************************************************************00029400
+029000 LINKAGE SECTION.                                                 00029500
+029100******************************************************************00029600
+029200                                                                  00029700
+029300 01  LINKAGE-RETURN-CODE                   PIC S9(04).            00029800
+029400                                                                  00029900
+029500 01  CORR-IND                              PIC 9.                 00030000
+029600                                                                  00030100
+029700 01  RUN-YY-MM                             PIC 9(4).              00030200
+029800                                                             EJECT00030300
+029900 01  POLICY-SWITCHES. COPY WCUS0120 REPLACING                     00030400
+030000                               ==01  POLICY-SWITCHES.== BY ====.  00030500
+030100                                                             EJECT00030600
+030200 01  POLICY-STATE-TABLE. COPY WCUS0130 REPLACING                  00030700
+030300                            ==01  POLICY-STATE-TABLE.== BY ====.  00030800
+030400                                                             EJECT00030900
+030500 01  CATR-RECD. COPY WCUSCATR REPLACING                           00031000
+030600                                     ==01  CATR-RECD.== BY ====.  00031100
+030700                                                             EJECT00031200
+030800 01  GROUPED-LOSSES. COPY WCUSLOSS REPLACING                      00031300
+030900                                ==01  GROUPED-LOSSES.== BY ====.  00031400
+031000                                                             EJECT00031500
+031100                                                                  00031600
+031200*RTS-1274720-B                                                    00031700
+031300 01  K10-RECORD. COPY WCUS0010 REPLACING                          00031800
+031400                                    ==01  K10-RECORD.== BY ====.  00031900
+031500                                                             EJECT00032000
+031600*RTS-1274720-E                                                    00032100
+031700                                                                  00032200
+031800 01  K20-RECORD. COPY WCUS0020 REPLACING                          00032300
+031900                                    ==01  K20-RECORD.== BY ====.  00032400
+032000                                                             EJECT00032500
+032100 01  K40-RECORD. COPY WCUS0040 REPLACING                          00032600
+032200                                    ==01  K40-RECORD.== BY ====.  00032700
+032300                                                             EJECT00032800
+032400*RTS-1143150-B                                                    00032900
+032500 01  LINK-RECORD. COPY WCUSREDF REPLACING                         00033000
+032600*01  LINK-RECORD. COPY WCUSD1DF REPLACING                         00033100
+032700*RTS-1143150-B                                                    00033200
+032800                                   ==01  LINK-RECORD.== BY ====.  00033300
+032900                                                             EJECT00033400
+033000                                                                  00033500
+033100 01  TRANSMITTAL-TOTALS. COPY WCUSTRAN REPLACING                  00033600
+033200                            ==01  TRANSMITTAL-TOTALS.== BY ====.  00033700
+033300                                                             EJECT00033800
+033400******************************************************************00033900
+033500 PROCEDURE DIVISION.                                              00034000
+033600******************************************************************00034100
+033700                                                                  00034200
+033800*********                                                         00034300
+033900* ENTRY 'W610C006'                                                00034400
+034000*********                                                         00034500
+034100                                                                  00034600
+034200     ENTRY 'W610C006' USING LINKAGE-RETURN-CODE                   00034700
+034300                            CORR-IND                              00034800
+034400                            POLICY-SWITCHES                       00034900
+034500                            POLICY-STATE-TABLE                    00035000
+034600                            CATR-RECD                             00035100
+034700                            GROUPED-LOSSES                        00035200
+034800                            K10-RECORD                            00035300
+034900                            K20-RECORD                            00035400
+035000                            K40-RECORD                            00035500
+035100                            LINK-RECORD                           00035600
+035200                            TRANSMITTAL-TOTALS                    00035700
+035300                            RUN-YY-MM.                            00035800
+035400                                                                  00035900
+035500     SET PREV-OR-REV TO CORR-IND.                                 00036000
+035600                                                                  00036100
+035700* GO TO ROUTINES BASED ON CARD KIND                               00036200
+035800     IF L-CARD-KIND = 80 GO TO 0020-KIND80.                       00036300
+035900     IF L-CARD-KIND = 90 GO TO 0050-KIND90.                       00036400
+036000     IF L-CARD-KIND = 40 GO TO 0110-KIND40.                       00036500
+036100     IF L-CARD-KIND = 10 GO TO 0230-KIND10.                       00036600
+036200                                                                  00036700
+036300*********                                                         00036800
+036400* RETURN TO CALLING PROGRAM                                       00036900
+036500*********                                                         00037000
+036600                                                                  00037100
+036700 0010-RETURN-CONTROL.                                             00037200
+036800                                                                  00037300
+036900     GOBACK.                                                      00037400
+037000                                                             EJECT00037500
+037100****************************************************************  00037600
+037200* SEARCH GROUP LOSS TABLE - RECORD 80                             00037700
+037300**********                                                        00037800
+037400                                                                  00037900
+037500 0020-KIND80.                                                     00038000
+037600                                                                  00038100
+037700     IF L80-INDV-CLAIM-SW = 'Y' GO TO 0030-NON-GROUPED-CLAIMS.    00038200
+037800                                                                  00038300
+037900* GROUP CLAIMS                                                    00038400
+038000     SET GRP TO 1.                                                00038500
+038100     SEARCH GRP-LOSS-TBL                                          00038600
+038200       WHEN GRP-LOSS-KEY (GRP) = L80-CLASS-INJ                    00038700
+038300         MOVE 'X' TO GRP-CHG-IND (GRP).                           00038800
+038400     GO TO 0010-RETURN-CONTROL.                                   00038900
+038500                                                                  00039000
+038600* INDIVIDUAL CLAIMS                                               00039100
+038700 0030-NON-GROUPED-CLAIMS.                                         00039200
+038800     IF L80-CLAIM-NO = LAST-CLAIM-NO                              00039300
+038900       GO TO 0040-LOAD-PRINT-TBL.                                 00039400
+039000     SET LN UP BY 1.                                              00039500
+039100     IF LN GREATER 16 SET PG UP BY 1                              00039600
+039200       SET LN TO 1.                                               00039700
+039300     MOVE L80-CLAIM-NO TO LAST-CLAIM-NO.                          00039800
+039400                                                                  00039900
+039500* LOAD PRINT TABLE                                                00040000
+039600 0040-LOAD-PRINT-TBL.                                             00040100
+039700                                                                  00040200
+039800     MOVE  L80-NEW-CLAIM-NO  TO  HOLD-CLAIM-NUMBER.               00040300
+039900     INSPECT HOLD-CLAIM-NUMBER                                    00040400
+040000         REPLACING LEADING  ZEROS  BY  SPACE.                     00040500
+040100     MOVE  HOLD-CLAIM-NUMBER  TO                                  00040600
+040200               BR5-CLAIM-NUMBER (LOSS-CNT).                       00040700
+040300                                                                  00040800
+040400     MOVE  '0001'   TO  BR5-NUMBER-CLAIMS (LOSS-CNT).             00040900
+040500                                                                  00041000
+040600     IF  L80-LOSSFILE-IND  EQUAL  'Y'                             00041100
+040700         MOVE  '1'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT)          00041200
+040800     ELSE                                                         00041300
+040900         MOVE  '0'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT).         00041400
+041000                                                                  00041500
+041100     MOVE L80-SETTLING-OFF TO                                     00041600
+041200         DETAIL-SETTLING-OFF (PG LN).                             00041700
+041300     MOVE L80-OCCURANCE-NO TO                                     00041800
+041400         DETAIL-OCCURANCE (PG LN).                                00041900
+041500     MOVE L80-CLAIMANT-NO TO                                      00042000
+041600         DETAIL-CLAIMANT (PG LN).                                 00042100
+041700     MOVE  L80-ACCIDENT-MO   TO  DETAIL-ACC-MO (PG LN)            00042200
+041800                                 BR5-ACC-MM (LOSS-CNT).           00042300
+041900     MOVE  L80-ACCIDENT-DAY  TO  DETAIL-ACC-DAY (PG LN)           00042400
+042000                                 BR5-ACC-DD (LOSS-CNT).           00042500
+042100     MOVE  L80-ACCIDENT-YR   TO  DETAIL-ACC-YR (PG LN)            00042600
+042200                                 BR5-ACC-YY (LOSS-CNT).           00042700
+042300     MOVE L80-CLASS-CODE TO                                       00042800
+042400             DETAIL-LOSS-CLASS (PG LN PREV-OR-REV)                00042900
+042500             BR5-CLASS-CODE (LOSS-CNT).                           00043000
+042600     MOVE L80-INJURY-CODE TO                                      00043100
+042700             DETAIL-INJURY (PG LN PREV-OR-REV)                    00043200
+042800             BR5-INJURY-CODE (LOSS-CNT).                          00043300
+042900     MOVE L80-INDEMNITY-RPTD-N TO                                 00043400
+043000             DETAIL-INDEMNITY (PG LN PREV-OR-REV)                 00043500
+043100             BR5-INDEMNITY (LOSS-CNT)                             00043600
+043200     MOVE L80-MEDICAL-RPTD-N TO                                   00043700
+043300              DETAIL-MEDICAL (PG LN PREV-OR-REV)                  00043800
+043400              BR5-MEDICAL (LOSS-CNT).                             00043900
+043500     MOVE L80-LOSS-COVER-CODE TO                                  00044000
+043600             DETAIL-LOSS-COVER (PG LN PREV-OR-REV)                00044100
+043700             BR5-LOSS-COV-CODE (LOSS-CNT).                        00044200
+043800     MOVE L80-CAT-NUMBER TO                                       00044300
+043900              DETAIL-CAT-NO (PG LN PREV-OR-REV).                  00044400
+044000                                                                  00044500
+044100     IF L80-CAT-NUMBER NOT NUMERIC                                00044600
+044200        MOVE ZEROES TO BR5-CAT-NUMBER (LOSS-CNT)                  00044700
+044300     ELSE                                                         00044800
+044400        MOVE L80-CAT-NUMBER TO BR5-CAT-NUMBER (LOSS-CNT).         00044900
+044500                                                                  00045000
+044600     MOVE L80-CLAIM-STATUS TO DETAIL-STATUS (PG LN PREV-OR-REV)   00045100
+044700                              BR5-CLAIM-STATUS (LOSS-CNT).        00045200
+044800     MOVE '-' TO DETAIL-DASH3 (PG LN).                            00045300
+044900     MOVE '-' TO DETAIL-DASH4 (PG LN).                            00045400
+045000     IF PG GREATER LAST-PG-NO SET LAST-PG-NO TO PG.               00045500
+045100     GO TO 0010-RETURN-CONTROL.                                   00045600
+045200                                                                  00045700
+045300*        90 RECORD                                                00045800
+045400 0050-KIND90.                                                     00045900
+045500     IF GRP-LOSS-KEY (+1) NOT = SPACE AND CORR-IND = 1            00046000
+045600        SET GRP PREV-CURR PREV-OR-REV TO 1                        00046100
+045700        PERFORM 0070-GROUPED-LOSS-PRINT THRU 0080-GLP-EXIT.       00046200
+045800     MOVE  L90-NUMBER-OF-CASES  TO                                00046300
+045900           TOTAL-NUM-CLAIMS (LAST-PG-NO 17 CORR-IND)              00046400
+046000           BR6-TOT-CLAIMS.                                        00046500
+046100     MOVE L90-INDEMNITY-TOTAL-N TO                                00046600
+046200          TOTAL-INDEMNITY (LAST-PG-NO 17 CORR-IND).               00046700
+046300     MOVE L90-MEDICAL-TOTAL-N TO                                  00046800
+046400          TOTAL-MEDICAL (LAST-PG-NO 17 CORR-IND).                 00046900
+046500     SET TRN TO 1.                                                00047000
+046600     SET TRN-T TO CORR-IND.                                       00047100
+046700* SEARCH TRANSMITTAL TABLE                                        00047200
+046800     SEARCH TRANSMITTAL-TBL AT END DISPLAY                        00047300
+046900         '**BLEW TRANSMITTAL TABLE**'                             00047400
+047000         DISPLAY K10-RECORD K40-RECORD                            00047500
+047100         DISPLAY '*KEY*' PL-TRANSMITTAL-KEY                       00047600
+047200         GO TO 0060-GENERATE-STAT                                 00047700
+047300       WHEN TRN-KEY (TRN) = SPACE                                 00047800
+047400         MOVE PL-TRANSMITTAL-KEY TO TRN-KEY (TRN)                 00047900
+047500       WHEN TRN-KEY (TRN) = PL-TRANSMITTAL-KEY NEXT SENTENCE.     00048000
+047600                                                                  00048100
+047700     ADD L90-INDEMNITY-TOTAL-N TO TRN-INDEMNITY-TOT (TRN TRN-T).  00048200
+047800     ADD L90-MEDICAL-TOTAL-N TO TRN-MEDICAL-TOT (TRN TRN-T).      00048300
+047900     ADD L90-NUMBER-OF-CASES TO TRN-NO-CLAIMS-TOT (TRN TRN-T).    00048400
+048000                                                                  00048500
+048100* GENERATE PRINT STAT                                             00048600
+048200 0060-GENERATE-STAT.                                              00048700
+048300     IF CORR-IND = 2                                              00048800
+048400       SET PG TO LAST-PG-NO                                       00048900
+048500       PERFORM 0150-PRINT-STATE THRU 0185-PRINT-END-EXIT.         00049000
+048600     GO TO 0010-RETURN-CONTROL.                                   00049100
+048700                                                                  00049200
+048800*****************************************************PERFORMED**  00049300
+048900* PRINT GROUP LOSSES                                              00049400
+049000**********                                                        00049500
+049100 0070-GROUPED-LOSS-PRINT.                                         00049600
+049200     SEARCH GRP-LOSS-TBL AT END GO TO 0080-GLP-EXIT               00049700
+049300       WHEN GRP-CHG-IND (GRP) NOT = SPACE NEXT SENTENCE.          00049800
+049400     SET LN UP BY 1.                                              00049900
+049500     IF LN GREATER 16 SET PG UP BY 1 SET LN TO 1.                 00050000
+049600     IF GRP-LOSS-DATA (GRP PREV-CURR) NOT = SPACE                 00050100
+049700       PERFORM 0090-PRINT-PREV-GRP THRU 0093-PREV-GRP-EXIT.       00050200
+049800     IF GRP-LOSS-DATA (GRP PREV-CURR + 1) NOT = SPACE             00050300
+049900       PERFORM 0100-PRINT-CURR-GRP THRU 0103-CURR-GRP-EXIT.       00050400
+050000     IF PG GREATER LAST-PG-NO SET LAST-PG-NO TO PG.               00050500
+050100     SET GRP UP BY 1.                                             00050600
+050200     IF GRP GREATER 500 OR  GRP-LOSS-KEY (GRP) = SPACE            00050700
+050300           GO TO 0080-GLP-EXIT.                                   00050800
+050400     GO TO 0070-GROUPED-LOSS-PRINT.                               00050900
+050500                                                                  00051000
+050600 0080-GLP-EXIT.                                                   00051100
+050700      EXIT.                                                       00051200
+050800                                                             EJECT00051300
+050900*****************************************************PERFORMED**  00051400
+051000* PRINT PREVIOUS GROUP                                            00051500
+051100**********                                                        00051600
+051200 0090-PRINT-PREV-GRP.                                             00051700
+051300     IF GRP-NO-CLAIMS (GRP PREV-CURR) = 1                         00051800
+051400       AND GRP-LOSS-DATA (GRP PREV-CURR + 1) = SPACE              00051900
+051500         SET SAVE-PG TO PG                                        00052000
+051600         SET SAVE-LN TO LN                                        00052100
+051700         PERFORM 0105-MATCH-CLAIM-NO THRU 0109-EXIT               00052200
+051800         SET PG TO SAVE-PG                                        00052300
+051900         SET LN TO SAVE-LN.                                       00052400
+052000     IF GRP-CHG-IND (GRP) = ' ' GO TO 0093-PREV-GRP-EXIT.         00052500
+052100     MOVE GRP-CLASS (GRP) TO                                      00052600
+052200             DETAIL-LOSS-CLASS (PG LN PREV-OR-REV)                00052700
+052300             BR5-CLASS-CODE (LOSS-CNT).                           00052800
+052400                                                                  00052900
+052500     IF  L80-LOSSFILE-IND  EQUAL  'Y'                             00053000
+052600         MOVE  '1'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT)          00053100
+052700     ELSE                                                         00053200
+052800         MOVE  '0'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT).         00053300
+052900     MOVE GRP-INJ-CODE (GRP) TO                                   00053400
+053000             DETAIL-INJURY (PG LN PREV-OR-REV)                    00053500
+053100             BR5-INJURY-CODE (LOSS-CNT).                          00053600
+053200     MOVE GRP-IND-RPTD (GRP PREV-CURR) TO                         00053700
+053300              DETAIL-INDEMNITY (PG LN PREV-OR-REV)                00053800
+053400              BR5-INDEMNITY (LOSS-CNT).                           00053900
+053500     MOVE GRP-MED-RPTD (GRP PREV-CURR) TO                         00054000
+053600              DETAIL-MEDICAL (PG LN PREV-OR-REV)                  00054100
+053700              BR5-MEDICAL (LOSS-CNT).                             00054200
+053800     MOVE '1' TO DETAIL-STATUS (PG LN PREV-OR-REV)                00054300
+053900                 BR5-CLAIM-STATUS (LOSS-CNT).                     00054400
+054000     MOVE  GRP-NO-CLAIMS (GRP PREV-CURR)  TO                      00054500
+054100               DET-PREV-NO-OF-CASES (PG LN)                       00054600
+054200               BR5-NUMBER-CLAIMS (LOSS-CNT).                      00054700
+054300                                                                  00054800
+054400 0093-PREV-GRP-EXIT.                                              00054900
+054500      EXIT.                                                       00055000
+054600                                                             EJECT00055100
+054700*****************************************************PERFORMED**  00055200
+054800* PRINT CURRENT GROUP                                             00055300
+054900**********                                                        00055400
+055000 0100-PRINT-CURR-GRP.                                             00055500
+055100     IF GRP-NO-CLAIMS (GRP PREV-CURR + 1) = 1                     00055600
+055200       AND GRP-LOSS-DATA (GRP PREV-CURR) = SPACE                  00055700
+055300         SET SAVE-PG TO PG SET SAVE-LN TO LN                      00055800
+055400         SET PREV-CURR PREV-OR-REV TO 2                           00055900
+055500         PERFORM 0105-MATCH-CLAIM-NO THRU 0109-EXIT               00056000
+055600         SET PG TO SAVE-PG SET LN TO SAVE-LN                      00056100
+055700         SET PREV-CURR PREV-OR-REV TO 1.                          00056200
+055800     IF GRP-CHG-IND (GRP) = ' ' GO TO 0103-CURR-GRP-EXIT.         00056300
+055900     IF GRP-LOSS-DATA (GRP PREV-CURR) NOT = SPACE                 00056400
+056000       AND (GRP-NO-CLAIMS (GRP PREV-CURR) = 1 AND                 00056500
+056100         GRP-NO-CLAIMS (GRP PREV-CURR + 1) GREATER 1 OR           00056600
+056200         GRP-NO-CLAIMS (GRP PREV-CURR + 1) = 1 AND                00056700
+056300         GRP-NO-CLAIMS (GRP PREV-CURR) GREATER 1)                 00056800
+056400        SET LN UP BY 1.                                           00056900
+056500     IF LN GREATER 16 SET PG UP BY 1 SET LN TO 1.                 00057000
+056600     MOVE GRP-CLASS (GRP) TO                                      00057100
+056700         DETAIL-LOSS-CLASS (PG LN PREV-OR-REV + 1)                00057200
+056800             BR5-CLASS-CODE (LOSS-CNT).                           00057300
+056900                                                                  00057400
+057000     IF  L80-LOSSFILE-IND  EQUAL  'Y'                             00057500
+057100         MOVE  '1'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT)          00057600
+057200     ELSE                                                         00057700
+057300         MOVE  '0'  TO  BR5-PREV-REPORTED-IND (LOSS-CNT).         00057800
+057400     MOVE GRP-INJ-CODE (GRP) TO                                   00057900
+057500             DETAIL-INJURY (PG LN PREV-OR-REV + 1)                00058000
+057600             BR5-INJURY-CODE (LOSS-CNT).                          00058100
+057700     MOVE GRP-IND-RPTD (GRP PREV-CURR + 1) TO                     00058200
+057800              DETAIL-INDEMNITY (PG LN PREV-OR-REV + 1)            00058300
+057900              BR5-INDEMNITY (LOSS-CNT).                           00058400
+058000     MOVE GRP-MED-RPTD (GRP PREV-CURR + 1) TO                     00058500
+058100              DETAIL-MEDICAL (PG LN PREV-OR-REV + 1)              00058600
+058200              BR5-MEDICAL (LOSS-CNT).                             00058700
+058300     MOVE '1' TO DETAIL-STATUS (PG LN PREV-OR-REV + 1)            00058800
+058400                 BR5-CLAIM-STATUS (LOSS-CNT).                     00058900
+058500     MOVE  GRP-NO-CLAIMS (GRP PREV-CURR + 1)  TO                  00059000
+058600               DET-CURR-NO-OF-CASES (PG LN)                       00059100
+058700               BR5-NUMBER-CLAIMS (LOSS-CNT).                      00059200
+058800                                                                  00059300
+058900 0103-CURR-GRP-EXIT.                                              00059400
+059000      EXIT.                                                       00059500
+059100                                                             EJECT00059600
+059200********** PERFORMED THRU 0190-EXIT **********                    00059700
+059300* MATCH CLAIM NUMBERS                                             00059800
+059400**********                                                        00059900
+059500 0105-MATCH-CLAIM-NO.                                             00060000
+059600     MOVE GRP-SET-OFF (GRP PREV-CURR) TO H-SET-OFF.               00060100
+059700     MOVE GRP-OCC-NO (GRP PREV-CURR) TO H-OCC-NO.                 00060200
+059800     MOVE GRP-CLMNT-NO (GRP PREV-CURR) TO H-CLMNT-NO.             00060300
+059900     SET PG TO 1.                                                 00060400
+060000                                                                  00060500
+060100* SEARCH DETAIL LINES FOR CLAIM MATCH                             00060600
+060200 0107-SEARCH-DETAILS.                                             00060700
+060300     SET LN TO 1.                                                 00060800
+060400     SEARCH DETAIL-LINES                                          00060900
+060500         WHEN HOLD-CLAIM = DETAIL-CLAIM-NO (PG LN)                00061000
+060600       MOVE GRP-CLASS (GRP) TO                                    00061100
+060700                DETAIL-LOSS-CLASS (PG LN PREV-OR-REV)             00061200
+060800                BR5-CLASS-CODE (LOSS-CNT)                         00061300
+060900       MOVE GRP-INJ-CODE (GRP) TO                                 00061400
+061000                DETAIL-INJURY (PG LN PREV-OR-REV)                 00061500
+061100                BR5-INJURY-CODE (LOSS-CNT)                        00061600
+061200       MOVE GRP-IND-RPTD (GRP PREV-CURR) TO                       00061700
+061300                DETAIL-INDEMNITY (PG LN PREV-OR-REV)              00061800
+061400                BR5-INDEMNITY (LOSS-CNT)                          00061900
+061500       MOVE GRP-MED-RPTD (GRP PREV-CURR) TO                       00062000
+061600              DETAIL-MEDICAL (PG LN PREV-OR-REV)                  00062100
+061700              BR5-MEDICAL (LOSS-CNT)                              00062200
+061800       MOVE '1' TO DETAIL-STATUS (PG LN PREV-OR-REV)              00062300
+061900                   BR5-CLAIM-STATUS (LOSS-CNT)                    00062400
+062000       MOVE SPACE TO GRP-CHG-IND (GRP)                            00062500
+062100       GO TO 0109-EXIT.                                           00062600
+062200     SET PG UP BY 1.                                              00062700
+062300     IF PG GREATER 20 OR PRINT-PAGE (PG) = SPACE                  00062800
+062400       GO TO 0109-EXIT.                                           00062900
+062500     GO TO 0107-SEARCH-DETAILS.                                   00063000
+062600                                                                  00063100
+062700 0109-EXIT.                                                       00063200
+062800      EXIT.                                                       00063300
+062900                                                             EJECT00063400
+063000* 40 RECORD PRINT LINE                                            00063500
+063100 0110-KIND40.                                                     00063600
+063200     SET PG TO 1. SET LN TO WS-ZEROS.                             00063700
+063300     MOVE 1 TO LAST-PG-NO.                                        00063800
+063400     MOVE SPACE TO LAST-CLAIM-NO.                                 00063900
+063500     MOVE SPACES TO PRINT-DETAIL.                                 00064000
+063600     MOVE SPACES TO LINE4 LINE5.                                  00064100
+063700     MOVE SPACE TO LINE1-DASH1 LINE1-PAGE-X.                      00064200
+063800     MOVE K40-STATE TO PL-STATE.                                  00064300
+063900     SET STATE-SUB TO K40-STATE.                                  00064400
+064000     MOVE STATE-TYPE-TRANSMITTAL (STATE-SUB) TO                   00064500
+064100       PL-TYPE-TRANSMITTAL.                                       00064600
+064200     MOVE SPACE TO LINE1-US-MESSAGE.                              00064700
+064300     IF  K40-STATE EQUAL  TO  55                                  00064800
+064400         MOVE  04          TO  LINE1-STATE-NO                     00064900
+064500                               BLK-STATE-NO-N                     00065000
+064600         SET  ST-NAME-SUB  TO  4                                  00065100
+064700     ELSE                                                         00065200
+064800         SET  ST-NAME-SUB  TO  K40-STATE                          00065300
+064900         MOVE  K40-STATE   TO  LINE1-STATE-NO                     00065400
+065000                               BLK-STATE-NO-N.                    00065500
+065100     MOVE STATES-5POS (ST-NAME-SUB) TO LINE1-STATE.               00065600
+065200     IF K40-STATE NOT = 04 AND 55 GO TO 0130-CHK-STATE-CONDS.     00065700
+065300     MOVE SPACE TO LINE1-CARRIER-NO.                              00065800
+065400     IF K10-CAL-USLSH-ON-POL NOT = 'Y'                            00065900
+065500         GO TO 0140-CHK-RETRO-RATED.                              00066000
+065600     MOVE SPACES TO WS-USLSH-MESS.                                00066100
+065700     IF K40-STATE EQUAL TO 4                                      00066200
+065800         MOVE 'USLS&H   ' TO WS-OTHER-SER-MESS                    00066300
+065900        MOVE WS-USLSH-MESS TO LINE4-OTHER2.                       00066400
+066000     IF K10-CAL-ON-POL EQUAL TO 'Y'                               00066500
+066100     IF K40-STATE EQUAL TO 55                                     00066600
+066200         MOVE 'FED      ' TO WS-OTHER-SER-MESS                    00066700
+066300         MOVE WS-USLSH-MESS TO LINE4-OTHER2.                      00066800
+066400     GO TO 0140-CHK-RETRO-RATED.                                  00066900
+066500                                                                  00067000
+066600* CHECK STATE                                                     00067100
+066700 0130-CHK-STATE-CONDS.                                            00067200
+066800     IF  K40-STATE  EQUAL TO  29                                  00067300
+066900         MOVE  K40-STATE  TO  BLK-STATE-NO-N                      00067400
+067000         MOVE  '029'      TO  LINE1-NJ.                           00067500
+067100                                                                  00067600
+067200* MOVE PROPER CARRIER TO PRINT LINE                               00067700
+067300 0135-BLD-LINE1-CARR-NO.                                          00067800
+067400     SET  CAR-IDX  TO  1                                          00067900
+067500     SEARCH  CARRIER-TBL                                          00068000
+067600         WHEN  CARRIER-CO (CAR-IDX)   EQUAL  K10-COMPANY          00068100
+067700             MOVE  CARRIER-ID-NO (CAR-IDX)  TO  LINE1-CARRIER-NO  00068200
+067800                                                BLK-CARRIER-NO.   00068300
+067900                                                                  00068400
+068000     MOVE ZEROES TO BR1-INTERSTATE-RATED91.                       00068500
+068100                                                                  00068600
+068200*S23375                                                           00068700
+068300***S22956****                                                     00068800
+068400**   IF K40-STATE = (08 OR 19 OR 45 OR 32 OR 39 OR 10 OR 41       00068900
+068500**                      OR 12 OR 13 OR 14 OR 48 OR 38)            00069000
+068600     IF K40-STATE = (08 OR 19 OR 45 OR 32 OR 39 OR 10 OR 41       00069100
+068700                        OR 12 OR 13 OR 14 OR 48 OR 38 OR 01       00069200
+068800                        OR 06 OR 16 OR 24 OR 21 OR 22 OR 31       00069300
+068900*RTS-819627-B                                                     00069400
+069000*                       OR 09)                                    00069500
+069100*RTS-1977960-BEG                                                  00069600
+069200*                       OR 09 OR 20)                              00069700
+069210*RTS-2291940-BEG                                                  00069800
+069300*                       OR 09 OR 20 OR 02 OR 05 OR 30 OR 43)      00069900
+069301                        OR 09 OR 20 OR 02 OR 05 OR 30 OR 43       00070000
+069210*RTS-2301330-BEG                                                  00070100
+069302*                       OR 44)                                    00070200
+069210*RTS-2398030-BEG                                                  00070300
+069302*                       OR 44 OR 11)                              00070400
+039710*RTS-2463250-BEG                                                  00070500
+069302*                       OR 44 OR 11 OR 47 OR 18)                  00070600
+039810*RTS-2579590-BEG                                                  00070800
+069302*                       OR 44 OR 11 OR 47 OR 18 OR 36 OR 27)      00070801
+069302                        OR 44 OR 11 OR 47 OR 18 OR 36 OR 27       00070802
+069302                        OR 15)                                    00070803
+039810*RTS-2579590-END                                                  00070804
+039810*RTS-2463250-END                                                  00070810
+069210*RTS-2398030-END                                                  00070900
+069210*RTS-2301330-END                                                  00071000
+069310*RTS-2291940-END                                                  00071100
+069400*RTS-1977960-END                                                  00071200
+069500*RTS-819627-E                                                     00071300
+069600***S22956****                                                     00071400
+069700         IF K10-RISK-ID-NO NOT EQUAL SPACES                       00071500
+069800         MOVE K10-RISK-ID-NO TO LINE5-OTHER1.                     00071600
+069900                                                                  00071700
+070000     MOVE K10-RISK-ID-NO TO HOLD-RISK-ID.                         00071800
+070100     MOVE HOLD-RISK-9 TO BR1-RISK-ID-NO.                          00071900
+070200                                                                  00072000
+070300     IF K10-CANCEL-DATE NOT = SPACE                               00072100
+070400         MOVE  '1'  TO  BR1-CANCELED-POLICY93                     00072200
+070500         MOVE 'X' TO LINE5-COND93                                 00072300
+070600     ELSE                                                         00072400
+070700         MOVE ZEROES TO BR1-CANCELED-POLICY93.                    00072500
+070800                                                                  00072600
+070900     IF K10-C-ESTIMATED-AUDIT EQUAL TO 'Y'                        00072700
+071000         MOVE  '1'  TO  BR1-ESTIMATED-AUDIT94                     00072800
+071100         MOVE 'X' TO LINE5-COND94                                 00072900
+071200     ELSE                                                         00073000
+071300         MOVE ZEROES TO BR1-ESTIMATED-AUDIT94.                    00073100
+071400                                                                  00073200
+071500 0140-CHK-RETRO-RATED.                                            00073300
+071600     IF K10-C-RETRO-RATED EQUAL TO '1' OR                         00073400
+071700           K10-C-RETRO-RATED = '2'                                00073500
+071800         AND K40-STATE NOT = 04 AND 29 AND 55                     00073600
+071900      OR K10-C-RETRO-RATED = '3' AND K40-STATE NOT = 29           00073700
+072000      OR K10-C-RETRO-RATED = '4' AND K40-STATE NOT = 04 AND 55    00073800
+072100         MOVE  '1'  TO  BR1-RETRO-RATED98                         00073900
+072200         MOVE 'X' TO LINE5-COND98.                                00074000
+072300                                                                  00074100
+072400     IF K10-C-RETRO-RATED EQUAL TO '5'                            00074200
+072500       AND K40-STATE = (04 OR 29 OR 55)                           00074300
+072600      OR K10-C-RETRO-RATED = '6' AND K40-STATE = 29               00074400
+072700      OR K10-C-RETRO-RATED = '7' AND K40-STATE = (04 OR 55)       00074500
+072800         MOVE  '1'  TO  BR1-RETRO-RATED98                         00074600
+072900         MOVE 'X' TO LINE5-COND98.                                00074700
+073000                                                                  00074800
+073100     IF K40-STATE EQUAL 07 OR 37                                  00074900
+073200        IF BR1-RETRO-RATED98 EQUAL '1'                            00075000
+073300           MOVE '2' TO BR1-RETRO-RATED98.                         00075100
+073400                                                                  00075200
+073500     IF BR1-RETRO-RATED98 NOT NUMERIC                             00075300
+073600        MOVE ZEROES TO BR1-RETRO-RATED98.                         00075400
+073700                                                                  00075500
+073800     INSPECT K40-FIRST-RPT-SERIAL-NO                              00075600
+073900       REPLACING ALL SPACES BY ZEROS.                             00075700
+074000     MOVE  ZEROS                    TO  BLK-ZERO-FILL.            00075800
+074100     MOVE  K40-FIRST-RPT-SERIAL-NO  TO  LINE5-ORIG-SER-NO         00075900
+074200                                        BLK-SERIAL-NO.            00076000
+074300     MOVE K10-PROD-BRANCH TO LINE5-BRANCH.                        00076100
+074400     GO TO 0010-RETURN-CONTROL.                                   00076200
+074500                                                                  00076300
+074600********** PERFORMED THRU 0180-PRINT-END **********               00076400
+074700* PRINT REPORT                                                    00076500
+074800**********                                                        00076600
+074900                                                                  00076700
+075000 0150-PRINT-STATE.                                                00076800
+075100     SET PG LN TO 1.                                              00076900
+075200     PERFORM 0190-PRT-HDR THRU 0210-PRT-HDR-EXIT.                 00077000
+075300                                                                  00077100
+075400* PRINT DETAIL LINES                                              00077200
+075500 0160-PRT-DETAIL-LINES.                                           00077300
+075600     ADD 1 TO PL-LINE.                                            00077400
+075700     MOVE DETAIL-LINES (PG LN) TO PL-DATA.                        00077500
+075800     PERFORM 0220-WRITE-RPT-PRT.                                  00077600
+075900     SET LN UP BY 1.                                              00077700
+076000     IF LN NOT GREATER 17 GO TO 0160-PRT-DETAIL-LINES.            00077800
+076100                                                                  00077900
+076200* GO TO NEXT PAGE TO PRINT                                        00078000
+076300 0170-NEXT-PAGE.                                                  00078100
+076400     SET PG UP BY 1.                                              00078200
+076500     IF PG GREATER 20 OR LAST-PG-NO GO TO 0180-PRINT-END.         00078300
+076600     PERFORM 0190-PRT-HDR THRU 0210-PRT-HDR-EXIT.                 00078400
+076700     SET LN TO 1.                                                 00078500
+076800     GO TO 0160-PRT-DETAIL-LINES.                                 00078600
+076900 0180-PRINT-END.                                                  00078700
+077000      PERFORM  0350-WRITE-MAG-TAPE.                               00078800
+077100                                                                  00078900
+077200 0185-PRINT-END-EXIT.                                             00079000
+077300      EXIT.                                                       00079100
+077400                                                             EJECT00079200
+077500********** PERFORMED THRU 0210-PRT-HDR-EXIT **********            00079300
+077600* PRINT HEADINGS                                                  00079400
+077700**********                                                        00079500
+077800 0190-PRT-HDR.                                                    00079600
+077900     SET HDR TO 1.                                                00079700
+078000     MOVE 00 TO PL-LINE.                                          00079800
+078100     SET  PL-PAGE TO PG.                                          00079900
+078200     IF PG NOT = 1 MOVE '-' TO LINE1-DASH1                        00080000
+078300       SET LINE1-PAGE TO PG.                                      00080100
+078400                                                                  00080200
+078500 0200-HDR-LOOP.                                                   00080300
+078600     ADD 1 TO PL-LINE.                                            00080400
+078700     MOVE HDR-LINE (HDR) TO PL-DATA.                              00080500
+078800     PERFORM 0220-WRITE-RPT-PRT.                                  00080600
+078900     SET HDR UP BY 1.                                             00080700
+079000     IF HDR NOT GREATER 6 GO TO 0200-HDR-LOOP.                    00080800
+079100 0210-PRT-HDR-EXIT.                                               00080900
+079200      EXIT.                                                       00081000
+079300                                                             EJECT00081100
+079400*****************************************************PERFORMED**  00081200
+079500* WRITE REPORT - CALL WCOMP071 - I/O MODULE                       00081300
+079600**********                                                        00081400
+079700 0220-WRITE-RPT-PRT.                                              00081500
+079800     CALL 'W610WPRT' USING LINKAGE-RETURN-CODE                    00081600
+079900                           PRT-LINK-RECD.                         00081700
+080000                                                                  00081800
+080100     IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      00081900
+080200        GO TO 0010-RETURN-CONTROL.                                00082000
+080300                                                             EJECT00082100
+080400****************************************************************  00082200
+080500* 10 RECORD PRINT LINE                                            00082300
+080600**********                                                        00082400
+080700 0230-KIND10.                                                     00082500
+080800                                                                  00082600
+080900     MOVE  SPACES     TO  BUREAU-WK-REC                           00082700
+081000                          CLAIM-NUMBER-TABLE.                     00082800
+081100     MOVE  ZEROS      TO  BR6-TOT-RECDS                           00082900
+081200                          ACCUMULATE-INDEM-MED-RPTD.              00083000
+081300     MOVE  1          TO  LOSS-CNT.                               00083100
+081400     MOVE  'Y'        TO  90-CARD-PASS1-SW.                       00083200
+081500     MOVE  ZEROS      TO  BR6-TOT-RECDS                           00083300
+081600                          ACCUMULATE-INDEM-MED-RPTD.              00083400
+081700     SET   CLAIM-IDX  TO  1.                                      00083500
+081800     MOVE SPACE TO PRINT-TABLE PRT-LINK-RECD.                     00083600
+081900                                                                  00083700
+082000****  DUE TO A COMPARISON OF POLICY NUMBER BETWEEN THE REPORT     00083800
+082100****  DISK AND THE BUREAU FILE, THE POLICY NUMBER IS PASSED       00083900
+082200****  TO WCOMP085 WITH THE PREFIX OF 'WC '. THE POLICY NUMBER     00084000
+082300****  IS FORMATTED IN WCOMP085 TO COMPLY WITH THE WAY IT WAS      00084100
+082400****  ORIGINALLY REPORTED ON THE DEC. PAGE.                       00084200
+082500                                                                  00084300
+082600     MOVE  L-POLICY-NO  TO  PL-POLICY                             00084400
+082700                            BLK-POLNO                             00084500
+082800                            LINE1-POLICY.                         00084600
+082900                                                                  00084700
+083000     MOVE  L-EFF-YR   TO  PL-EFF-YR                               00084800
+083100                          LINE3-EFF-YR                            00084900
+083200                          BLK-EFF-YY.                             00085000
+083300     MOVE  L-EFF-MO   TO  PL-EFF-MO                               00085100
+083400                          LINE3-EFF-MO                            00085200
+083500                          BLK-EFF-MM.                             00085300
+083600     MOVE  L-EFF-DAY  TO  PL-EFF-DAY                              00085400
+083700                          LINE3-EFF-DAY                           00085500
+083800                          BLK-EFF-DD.                             00085600
+083900     MOVE L10-EXP-YR TO LINE1-YR.                                 00085700
+084000     MOVE '(' TO LINE1-PAREN1.                                    00085800
+084100     MOVE ')' TO LINE1-PAREN2.                                    00085900
+084200     IF  L10-CANCEL-DATE  EQUAL  SPACE                            00086000
+084300         MOVE  L10-EXP-YR      TO  LINE3-EXP-YR                   00086100
+084400                                   BR1-EXP-YY                     00086200
+084500         MOVE  L10-EXP-MO      TO  LINE3-EXP-MO                   00086300
+084600                                   BR1-EXP-MM                     00086400
+084700         MOVE  L10-EXP-DAY     TO  LINE3-EXP-DAY                  00086500
+084800                                   BR1-EXP-DD                     00086600
+084900     ELSE                                                         00086700
+085000         MOVE  L10-CANCEL-YR   TO  LINE3-EXP-YR                   00086800
+085100                                   BR1-EXP-YY                     00086900
+085200         MOVE  L10-CANCEL-MO   TO  LINE3-EXP-MO                   00087000
+085300                                   BR1-EXP-MM                     00087100
+085400         MOVE  L10-CANCEL-DAY  TO  LINE3-EXP-DAY                  00087200
+085500                                   BR1-EXP-DD.                    00087300
+085600                                                                  00087400
+085700     MOVE  K10-RPT-DATE      TO  REPORT-DATE.                     00087500
+085800                                                                  00087600
+085900*================*( Y2K CODE GENERATION BEGAN )*=================*00087700
+086000     INITIALIZE Y2K-FIELDS.                                       00087800
+086100     MOVE REPORT-DATE                TO DATE-1.                   00087900
+086200     SET DATE-1-IS-YYMM              TO TRUE.                     00088000
+086300                                                                  00088100
+086400     MOVE RUN-YY-MM                  TO DATE-2.                   00088200
+086500     SET DATE-2-IS-YYMM              TO TRUE.                     00088300
+086600                                                                  00088400
+086700     PERFORM 999-CONVERT-TO-Y2K-FORMAT.                           00088500
+086800                                                                  00088600
+086900*==================*( CODE GENERATION ENDED )*===================*00088700
+087000                                                                  00088800
+087100*Y2K SUBTRACT  REPORT-DATE  FROM  RUN-YY-MM                       00088900
+087200     SUBTRACT  DATE-1N-RETURN-CCYYMM FROM  DATE-2N-RETURN-CCYYMM  00089000
+087300         GIVING  WORK-DATE.                                       00089100
+087400                                                                  00089200
+087500     IF  WORK-DATE  GREATER  506                                  00089300
+087600         MOVE  '5'           TO  BLK-RPT-NO                       00089400
+087700     ELSE                                                         00089500
+087800     IF  WORK-DATE  GREATER  406                                  00089600
+087900         MOVE  '4'           TO  BLK-RPT-NO                       00089700
+088000     ELSE                                                         00089800
+088100     IF  WORK-DATE  GREATER  306                                  00089900
+088200         MOVE  '3'           TO  BLK-RPT-NO                       00090000
+088300     ELSE                                                         00090100
+088400     IF  WORK-DATE  GREATER  206                                  00090200
+088500         MOVE  '2'           TO  BLK-RPT-NO.                      00090300
+088600                                                                  00090400
+088700     ADD  10000                  BLK-EFF-DATE-N                   00090500
+088800         GIVING  WORK-DATE.                                       00090600
+088900                                                                  00090700
+089000*================*( Y2K CODE GENERATION BEGAN )*=================*00090800
+089100     INITIALIZE Y2K-FIELDS.                                       00090900
+089200     MOVE BR1-EXP-DATE-N             TO DATE-1.                   00091000
+089300     SET DATE-1-IS-YYMMDD            TO TRUE.                     00091100
+089400                                                                  00091200
+089500     MOVE WORK-DATE                  TO DATE-2.                   00091300
+089600     SET DATE-2-IS-YYMMDD            TO TRUE.                     00091400
+089700                                                                  00091500
+089800     PERFORM 999-CONVERT-TO-Y2K-FORMAT.                           00091600
+089900                                                                  00091700
+090000*==================*( CODE GENERATION ENDED )*===================*00091800
+090100                                                                  00091900
+090200     IF  ((BR1-EXP-DATE-N EQUAL WORK-DATE) OR                     00092000
+090300*Y2K     (BR1-EXP-DATE-N LESS THAN WORK-DATE))                    00092100
+090400         (DATE-1-RETURN LESS THAN DATE-2-RETURN))                 00092200
+090500         MOVE  '1'           TO  LINE3-TERM                       00092300
+090600                                 BR1-TERM                         00092400
+090700     ELSE                                                         00092500
+090800         MOVE  '3'           TO  LINE3-TERM                       00092600
+090900                                 BR1-TERM.                        00092700
+091000                                                                  00092800
+091100     MOVE  '0'               TO  BLK-CORR-IND.                    00092900
+091200                                                                  00093000
+091300     MOVE L10-COMPANY TO PL-COMPANY.                              00093100
+091400     SET CAR-IDX TO 1.                                            00093200
+091500     SEARCH CARRIER-TBL                                           00093300
+091600       WHEN L10-COMPANY = CARRIER-CO (CAR-IDX)                    00093400
+091700         MOVE CARRIER-CO-NAME (CAR-IDX) TO LINE1-CARRIER.         00093500
+091800     MOVE '-' TO LINE3-DASH1 LINE3-DASH2 LINE3-DASH3              00093600
+091900       LINE3-DASH4.                                               00093700
+092000                                                                  00093800
+092100     IF  K20-INSURED-NAME1  EQUAL  SPACES                         00093900
+092200         MOVE  K20-INSURED-NAME2  TO  LINE2-INSURED               00094000
+092300         MOVE  SPACES             TO  LINE3-INSURED               00094100
+092400     ELSE                                                         00094200
+092500         MOVE  K20-INSURED-NAME2  TO  LINE3-INSURED.              00094300
+092600                                                                  00094400
+092700     INSPECT LINE2-INSURED REPLACING                              00094500
+092800         ALL  '|'  BY  SPACE.                                     00094600
+092900                                                                  00094700
+093000     INSPECT LINE3-INSURED REPLACING                              00094800
+093100         ALL  '|'  BY  SPACE.                                     00094900
+093200                                                                  00095000
+093300     IF  K20-INSURED-NAME1  EQUAL  SPACES                         00095100
+093400         MOVE  K20-INSURED-NAME2  TO  BR2-INSD-NAME               00095200
+093500     ELSE                                                         00095300
+093600         MOVE  K20-INSURED-NAME1  TO  BR2-INSD-NAME               00095400
+093700         MOVE  K20-INSURED-NAME2  TO  HOLD-K20-INSD-NAME2         00095500
+093800         PERFORM  0400-CONNECT-INSURED-NAME.                      00095600
+093900                                                                  00095700
+094000     IF L10-CANCEL-TYPE = 1                                       00095800
+094100       MOVE 'PRO RATA       ' TO LINE4-OTHER1.                    00095900
+094200     IF L10-CANCEL-TYPE = 2                                       00096000
+094300       MOVE 'SHORT RATE     ' TO LINE4-OTHER1.                    00096100
+094400     MOVE LOSS-CORRECTION-SW TO LINE1-RPT-TYPE PL-TYPE-RPT.       00096200
+094500     IF LOSS-CORRECTION-SW = 'C' MOVE 6 TO PL-TYPE-RPT.           00096300
+094600     GO TO 0010-RETURN-CONTROL.                                   00096400
+094700                                                             EJECT00096500
+094800******************************************************************00096600
+094900**  ROUTINE TO WRITE BUREAU-WK-RECD FOR BUREAT REPORTING          00096700
+095000**      ON MAGNETIC TAPE.                                         00096800
+095100**                                                                00096900
+095200                                                                  00097000
+095300 0350-WRITE-MAG-TAPE.                                             00097100
+095400                                                                  00097200
+095500     MOVE  BUREAU-LINK-DATA  TO  BUREAU-LINK.                     00097300
+095600                                                                  00097400
+095700     MOVE  '1'               TO  BR1-REC-TYPE.                    00097500
+095800     MOVE  BUREAU-RECD1      TO  BUREAU-REC.                      00097600
+095900     PERFORM  0370-CALL-WCOMP071.                                 00097700
+096000                                                                  00097800
+096100     MOVE  '2'               TO  BR2-REC-TYPE.                    00097900
+096200     MOVE  BUREAU-RECD2      TO  BUREAU-REC.                      00098000
+096300     PERFORM  0370-CALL-WCOMP071.                                 00098100
+096400                                                                  00098200
+096500     PERFORM  0360-MOVE-LOSS-REC                                  00098300
+096600         VARYING  LOSS-SUB  FROM  1 BY 1                          00098400
+096700           UNTIL  LOSS-SUB  GREATER THAN  LOSS-CNT.               00098500
+096800                                                                  00098600
+096900     ADD   3                 TO  BR6-TOT-RECDS.                   00098700
+097000     MOVE  '6'               TO  BR6-REC-TYPE.                    00098800
+097100     MOVE  ZEROS             TO  BR6-EXPOSURES-PREMIUMS.          00098900
+097200     MOVE  BUREAU-RECD6      TO  BUREAU-REC.                      00099000
+097300     PERFORM  0370-CALL-WCOMP071.                                 00099100
+097400                                                                  00099200
+097500     IF  BUREAU-RECD7A  NOT EQUAL  SPACES                         00099300
+097600         MOVE  BUREAU-RECD7A  TO  BUREAU-REC                      00099400
+097700         PERFORM  0370-CALL-WCOMP071                              00099500
+097800                                                                  00099600
+097900         MOVE  BUREAU-RECD7B  TO  BUREAU-REC                      00099700
+098000         PERFORM  0370-CALL-WCOMP071                              00099800
+098100                                                                  00099900
+098200         MOVE  BUREAU-RECD7C  TO  BUREAU-REC                      00100000
+098300         PERFORM  0370-CALL-WCOMP071                              00100100
+098400                                                                  00100200
+098500         MOVE  BUREAU-RECD7D  TO  BUREAU-REC                      00100300
+098600         PERFORM  0370-CALL-WCOMP071                              00100400
+098700                                                                  00100500
+098800         MOVE  BUREAU-RECD7E  TO  BUREAU-REC                      00100600
+098900         PERFORM  0370-CALL-WCOMP071                              00100700
+099000                                                                  00100800
+099100         MOVE  BUREAU-RECD7F  TO  BUREAU-REC                      00100900
+099200         PERFORM  0370-CALL-WCOMP071                              00101000
+099300                                                                  00101100
+099400         MOVE  BUREAU-RECD7G  TO  BUREAU-REC                      00101200
+099500         PERFORM  0370-CALL-WCOMP071.                             00101300
+099600                                                                  00101400
+099700                                                                  00101500
+099800***************************************************************** 00101600
+099900***************************************************************** 00101700
+100000**  ROUTINE THAT MOVES EACH OCCUR OF THE LOSS WORK AREA TO ITS    00101800
+100100**      OUTPUT RECORD.                                            00101900
+100200**                                                                00102000
+100300                                                                  00102100
+100400 0360-MOVE-LOSS-REC.                                              00102200
+100500                                                                  00102300
+100600     MOVE  '5'                      TO  BR5-REC-TYPE (LOSS-SUB).  00102400
+100700     ADD   1                        TO  BR6-TOT-RECDS.            00102500
+100800     MOVE  BUREAU-RECD5 (LOSS-SUB)  TO  BUREAU-REC.               00102600
+100900     PERFORM  0370-CALL-WCOMP071.                                 00102700
+101000                                                                  00102800
+101100                                                             EJECT00102900
+101200***************************************************************** 00103000
+101300***************************************************************** 00103100
+101400**  ROUTINE THAT CALLS WCOMP071 TO WRITE BUREAU TAPE              00103200
+101500**  NEW YORK NOT ALLOW ON TAPE YET                                00103300
+101600                                                                  00103400
+101700 0370-CALL-WCOMP071.                                              00103500
+101800                                                                  00103600
+101900     IF K40-STATE EQUAL '31'                                      00103700
+102000         NEXT SENTENCE                                            00103800
+102100     ELSE                                                         00103900
+102200     CALL  'W610BUREAU'  USING  LINKAGE-RETURN-CODE               00104000
+102300                                BUREAU-RECORD.                    00104100
+102400                                                             EJECT00104200
+102500 0400-CONNECT-INSURED-NAME.                                       00104300
+102600                                                                  00104400
+102700     MOVE  79  TO  NAME1-SUB.                                     00104500
+102800     PERFORM  0410-SET-NAME1-SUB                                  00104600
+102900         UNTIL  BR2-INSD-NM-TBL (NAME1-SUB)  NOT EQUAL  SPACE.    00104700
+103000                                                                  00104800
+103100     ADD  2    TO  NAME1-SUB.                                     00104900
+103200                                                                  00105000
+103300     PERFORM  0420-MOVE-INSD-NAME2                                00105100
+103400         VARYING  NAME2-SUB  FROM  1 BY 1                         00105200
+103500           UNTIL  NAME2-SUB  GREATER  31.                         00105300
+103600                                                                  00105400
+103700     INSPECT BR2-INSD-NAME                                        00105500
+103800         REPLACING ALL  '|'  BY  ' '.                             00105600
+103900                                                                  00105700
+104000     IF  BR2-INSD-NAME1-1POS  EQUAL  SPACE                        00105800
+104100         MOVE  BR2-INSD-NAME-REST  TO  BR2-INSD-NAME.             00105900
+104200                                                                  00106000
+104300 0410-SET-NAME1-SUB.                                              00106100
+104400                                                                  00106200
+104500     IF  BR2-INSD-NM-TBL (NAME1-SUB)  EQUAL  SPACE                00106300
+104600         SUBTRACT  1  FROM  NAME1-SUB.                            00106400
+104700                                                                  00106500
+104800 0420-MOVE-INSD-NAME2.                                            00106600
+104900                                                                  00106700
+105000     MOVE  H-K20-INSD-N2 (NAME2-SUB)  TO                          00106800
+105100               BR2-INSD-NM-TBL (NAME1-SUB).                       00106900
+105200                                                                  00107000
+105300     ADD  1  TO  NAME1-SUB.                                       00107100
+105400 LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                00107200
+105500     CALL 'ILBOABN0' USING LCP-ABND-CODE.                         00107300
+105600                                                                  00107400
+105700 999-CONVERT-TO-Y2K-FORMAT      SECTION.                          00107500
+105800                                                                  00107600
+105900     COPY Y2KLOGIS.                                               00107700

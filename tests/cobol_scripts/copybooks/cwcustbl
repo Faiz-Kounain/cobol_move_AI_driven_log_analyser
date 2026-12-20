@@ -1,0 +1,14 @@
+      ****************************************************************          
+      *     C L A S   U N I T   S T A T   R E C O R D   T A B L E    *          
+      *                                                              *          
+      *     COPYBOOK :  CWCUSTBL                                     *          
+      *      USED IN :  CLSWCU01, CLSWCU10, CLSWCU20, CLSWCU30,      *          
+      *                 CLSWCU40, CLSWCU50                           *          
+      *                                                              *          
+      * REVISED BY: Y.KANEPS 03/03  INCREASED OCCURS FROM 100 TO 800 *          
+      * REVISED BY: Y.KANEPS 08/04  INCR OCCURS FROM 800 TO 3000     *          
+      ****************************************************************          
+       01  EXT-UNIT-STAT-TABLE        IS  EXTERNAL.                             
+           05  EXT-USTAT-SUB                PIC S9(04)  COMP-4.                 
+           05  EXT-USTAT-RECORD  OCCURS  3000 TIMES                             
+                                            PIC  X(350).                        

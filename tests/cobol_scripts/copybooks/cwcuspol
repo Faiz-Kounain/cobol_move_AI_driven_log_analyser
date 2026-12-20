@@ -1,0 +1,27 @@
+      ******************************************************************
+      *    C L A S - WC UNIT STAT POLICY EXTERNAL DATA (CWCUSPOL)      *
+      *    USED IN: CLSWCU01, CLSWCU10, CLSWCU20, CLSWCU30,            *
+      *             CLSWCU40, CLSWCU50                                 *
+      ******************************************************************
+       01  EXT-POL-DATA                  IS EXTERNAL.
+           05  EXT-POL-NUM               PIC X(10).
+           05  EXT-POL-TERM              PIC S9(04) COMP.
+           05  EXT-TRANS-SER-NUM         PIC S9(04) COMP.
+           05  EXT-CNTL-STATE-CODE       PIC X(02).
+           05  EXT-COV-STATE-CODE        PIC X(02).
+           05  EXT-NUM-COV-STATE         PIC X(02).
+           05  EXT-EXP-INSURANCE-DATE    PIC X(10).
+           05  EXT-EFF-INSURANCE-DATE    PIC X(10).
+           05  EXT-COMPANY-CODE          PIC X(02).
+           05  EXT-MULT-STATE-IND        PIC X(01).
+           05  EXT-TERM-ID               PIC X(03).
+           05  EXT-PRODUCER-CODE         PIC X(12).
+           05  EXT-BRANCH-OFF            PIC X(12).
+           05  EXT-POL-TYPE              PIC X(01).
+           05  EXT-RETROSPEC-RATE-IND    PIC X(01).
+           05  EXT-CANC-HOW-CODE         PIC X(01).
+           05  EXT-CANC-REASON-CODE      PIC X(01).
+           05  EXT-BILL-PLAN             PIC X(01).
+           05  EXT-CANC-EFF-DATE         PIC X(08).
+           05  EXT-POL-EFF-DATE          PIC X(08).
+           05  EXT-POL-EXP-DATE          PIC X(08).

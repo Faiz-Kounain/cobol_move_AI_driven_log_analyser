@@ -1,0 +1,138 @@
+  ID DIVISION.
+  PROGRAM-ID.    DATECON2 IS INITIAL.
+  AUTHOR.        WAYNE MCCOLE.
+  DATE-COMPILED.
+
+ *REVISED 02/28/97 - PROG. 9A - DAVE VORHIES.
+ *    RECOMPILING USING CURRENT COBOL II COMPILER, AS OPPOSED TO
+ *    THE 1992 VERSION.
+ *               CONVERTS - MMDDYYYY TO YYYYDDD
+ *                          YYYYDDD  TO MMDDYYYY
+
+  ENVIRONMENT DIVISION.
+  CONFIGURATION SECTION.
+  INPUT-OUTPUT SECTION.
+  I-O-CONTROL.
+  DATA DIVISION.
+  FILE SECTION.
+
+  WORKING-STORAGE SECTION.
+
+  01  WS-PROGRAM-WORK-AREA.
+      05  QUOTIENT         COMP SYNC  PIC S9(03).
+      05  LEAP-DAY         COMP SYNC  PIC S9(03)  VALUE +000.
+      05  WS-WORK-YYYY                PIC S9(04)  VALUE +0000.
+      05  FILLER REDEFINES WS-WORK-YYYY.
+          10  FILLER                  PIC  9(02).
+          10  WS-WORK-YY              PIC  9(02).
+      05  WS-GREGDATE                 PIC  9(08)  VALUE 99999999.
+      05  FILLER REDEFINES WS-GREGDATE.
+          10  WS-GREG-MM              PIC  9(02).
+          10  WS-GREG-DD              PIC  9(02).
+          10  WS-GREG-YYYY            PIC  9(04).
+      05  WS-JULDATE                  PIC  9(07)  VALUE 9999999.
+      05  FILLER REDEFINES WS-JULDATE.
+          10  WS-JUL-YYYY             PIC  9(04).
+          10  WS-JUL-DDD              PIC  9(03).
+      05  WS-DATE-TABLE.
+          10  NUMBER-OF-DAYS          PIC  X(39)  VALUE
+             '000031059090120151181212243273304334365'.
+          10  FILLER REDEFINES NUMBER-OF-DAYS.
+              15  DAYS      OCCURS 13 PIC 999.
+
+  LINKAGE SECTION.
+
+  01  PARM-DATE-SW             COMP-3 PIC S9(01).
+  01  PARM-JULDATE             COMP-3 PIC S9(07).
+  01  PARM-GREGDATE            COMP-3 PIC S9(08).
+
+  PROCEDURE DIVISION USING PARM-DATE-SW PARM-JULDATE PARM-GREGDATE.
+
+      IF PARM-DATE-SW NUMERIC
+
+
+          IF PARM-DATE-SW = +0 AND
+             PARM-GREGDATE NUMERIC
+              PERFORM GREGORIAN-TO-JULIAN
+          ELSE
+          IF PARM-DATE-SW = +1 AND
+             PARM-JULDATE NUMERIC
+              PERFORM JULIAN-TO-GREGORIAN.
+
+      MOVE WS-GREGDATE TO PARM-GREGDATE.
+      MOVE WS-JULDATE TO PARM-JULDATE.
+
+      GOBACK.
+
+  GREGORIAN-TO-JULIAN.
+
+      MOVE PARM-GREGDATE TO WS-GREGDATE.
+
+      IF WS-GREG-MM > 02 OR
+        (WS-GREG-MM = 02 AND WS-GREG-DD = 29)
+          MOVE WS-GREG-YYYY TO WS-WORK-YYYY
+          PERFORM CHECK-IF-LEAP-YEAR.
+
+      IF   WS-GREG-DD > 00 AND
+
+        (((WS-GREG-MM = 01 OR 03 OR 05 OR 07 OR 08 OR 10 OR 12) AND
+           WS-GREG-DD < 32) OR
+
+         ((WS-GREG-MM = 04 OR 06 OR 09 OR 11) AND
+           WS-GREG-DD < 31) OR
+
+          (WS-GREG-MM = 02 AND (WS-GREG-DD < 29 OR
+          (LEAP-DAY = +001 AND WS-GREG-DD < 30))))
+
+              IF WS-GREG-MM = 02
+                  MOVE +000 TO LEAP-DAY
+              END-IF
+
+              COMPUTE WS-JUL-DDD = DAYS(WS-GREG-MM)
+                                 + WS-GREG-DD
+                                 + LEAP-DAY
+
+              MOVE WS-GREG-YYYY TO WS-JUL-YYYY.
+
+  JULIAN-TO-GREGORIAN.
+
+      MOVE PARM-JULDATE TO WS-JULDATE.
+
+      IF WS-JUL-DDD > +059
+          MOVE WS-JUL-YYYY TO WS-WORK-YYYY
+          PERFORM CHECK-IF-LEAP-YEAR.
+      IF WS-JUL-DDD < 366 OR
+        (LEAP-DAY = +001 AND WS-JUL-DDD = 366)
+
+          PERFORM
+              VARYING WS-GREG-MM FROM 2 BY 1
+               UNTIL DAYS(WS-GREG-MM) + LEAP-DAY >= WS-JUL-DDD
+          END-PERFORM
+
+          SUBTRACT 1 FROM WS-GREG-MM
+
+          IF WS-GREG-MM = 02
+              MOVE +000 TO LEAP-DAY
+          END-IF
+
+          COMPUTE WS-GREG-DD = WS-JUL-DDD
+                             - DAYS(WS-GREG-MM)
+                             - LEAP-DAY
+
+          MOVE WS-JUL-YYYY TO WS-GREG-YYYY.
+
+  CHECK-IF-LEAP-YEAR.
+
+      IF WS-WORK-YY = 00
+          DIVIDE WS-WORK-YYYY BY 400
+              GIVING QUOTIENT REMAINDER LEAP-DAY
+      ELSE
+          DIVIDE WS-WORK-YY BY 4
+              GIVING QUOTIENT REMAINDER LEAP-DAY.
+
+      IF LEAP-DAY = +000
+          MOVE +001 TO LEAP-DAY
+      ELSE
+          MOVE +000 TO LEAP-DAY.
+
+ * END OF SOURCE STATEMENTS FOR PROGRAM DATECON2

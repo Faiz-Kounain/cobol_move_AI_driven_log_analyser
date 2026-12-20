@@ -1,0 +1,14 @@
+      ******************************************************************        
+      *     C L A S - WC UNIT STAT PREMIUM RECORD COUNT                *        
+      *                                                                *        
+      *                                                                *        
+      *  CREATED BY : Y.KANEPS    05/01                                *        
+      *  REVISED BY : X.XXXXXX    __/__                                *        
+      *                                                                *        
+      *    COPYBOOK : CWCUSCNT                       LENGTH :  ?? POS. *        
+      *     USED IN : CLSWCU01, CLSWCU10, CLSWCU20                     *        
+      *               CLSWCU30, CLSWCU40, CLSWCU50     INIT : CLSWCU01 *        
+      *                                                                *        
+      ******************************************************************        
+       01  EXT-PREM-REC-COUNT            IS  EXTERNAL.                          
+           05  EXT-PREMIUM-REC-CNT        PIC  S9(09)     COMP-3.               

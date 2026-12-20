@@ -1,0 +1,17 @@
+      ******************************************************************        
+      *     C L A S - WC UNIT STAT TOTALS                              *        
+      *                                                                *        
+      *                                                                *        
+      *  CREATED BY : Y.KANEPS    05/01                                *        
+      *  REVISED BY : X.XXXXXX    __/__                                *        
+      *                                                                *        
+      *    COPYBOOK : CWCUSTOT                       LENGTH :  ?? POS. *        
+      *     USED IN : CLSWCU01, CLSWCU40               INIT : CLSWCU40 *        
+      *                                                                *        
+      ******************************************************************        
+       01  EXT-US-TOTALS                 IS  EXTERNAL.                          
+           05  EXT-PAYROLL-TOTAL          PIC  S9(09)     COMP-3.               
+           05  EXT-EXPOSURE-OT-PAYROLL    PIC  S9(09)     COMP-3.               
+           05  EXT-MANUAL-PREM-TOTAL      PIC  S9(09)V99  COMP-3.               
+           05  EXT-STANDARD-PREM-TOTAL    PIC  S9(09)V99  COMP-3.               
+           05  EXT-PREM-DISC              PIC  S9(09)V99  COMP-3.               

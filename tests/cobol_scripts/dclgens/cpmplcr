@@ -1,0 +1,257 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_POLCORE1)                                     *        
+      *        LIBRARY(TC1.DB2.SRCLIB(CPMPLCR))                        *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_POLCORE1 TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             AUDIT_PERIOD                   CHAR(1) NOT NULL,                   
+             CNTL_STATE_CODE                CHAR(2) NOT NULL,                   
+             MAILING_ST                     CHAR(2) NOT NULL,                   
+             EXP_INSURANCE_DATE             DATE NOT NULL,                      
+             COMPANY_CODE                   CHAR(2) NOT NULL,                   
+             LEGAL_ENTITY                   CHAR(1) NOT NULL,                   
+             MULT_STATE_IND                 CHAR(1) NOT NULL,                   
+             OLD_POL_NUM                    CHAR(10) NOT NULL,                  
+             OLD_POL_TERM                   SMALLINT NOT NULL,                  
+             OLD_POL_EFF_DATE               DATE,                               
+             PKG_POLICY_IND                 CHAR(3) NOT NULL,                   
+             PREV_POL_IND                   CHAR(1) NOT NULL,                   
+             TABLE_EFF_DATE                 DATE NOT NULL,                      
+             TERM_ID                        CHAR(3) NOT NULL,                   
+             PKG_POLICY_CODE                CHAR(2) NOT NULL,                   
+             SIC_CD_PLUS                    CHAR(6) NOT NULL,                   
+             UW_ACCT_NO                     CHAR(7) NOT NULL,                   
+             PRODUCER_CODE                  CHAR(12) NOT NULL,                  
+             AGCY_ACCT_CODE                 CHAR(10) NOT NULL,                  
+             BRANCH_OFF                     CHAR(2) NOT NULL,                   
+             RATING_TECH                    CHAR(3) NOT NULL,                   
+             UNDERWRITER                    CHAR(3) NOT NULL,                   
+             UW_TECH                        CHAR(3) NOT NULL,                   
+             CASH_W_APP                     CHAR(1) NOT NULL,                   
+             EFF_INSURANCE_DATE             DATE NOT NULL,                      
+             POLICY_TYPE                    CHAR(11) NOT NULL,                  
+             MISC_POOL_CODE                 CHAR(2) NOT NULL,                   
+             MISC_REINS_IND                 CHAR(1) NOT NULL,                   
+             PREPAID_POLICY_IND             CHAR(1) NOT NULL,                   
+             OTH_LEGAL_ENT_DESC             VARCHAR(50) NOT NULL,               
+             POLICY_ID_TEXT                 VARCHAR(25) NOT NULL,               
+             INSURED_NAME                   VARCHAR(30) NOT NULL,               
+             MISC_BUSINESS_TYPE             VARCHAR(40) NOT NULL,               
+             MISC_POOL_DESC                 VARCHAR(59) NOT NULL,               
+             POLW_BUSINESS_TYPE             VARCHAR(25) NOT NULL,               
+             ORIGIN_BRANCH_OFF              CHAR(2) NOT NULL,                   
+             NUM_MULTI_YR_POL               SMALLINT NOT NULL,                  
+             ACTUAL_POL_TERM                SMALLINT NOT NULL,                  
+             MULTI_YR_POL_EFF_D             DATE NOT NULL,                      
+             MULTI_YR_POL_EXP_D             DATE NOT NULL,                      
+             SRM_INDICATOR                  CHAR(1) NOT NULL,                   
+             ASSUMED_BUS_TABLE              VARCHAR(25) NOT NULL,               
+             YEARS_IN_BUSINESS              CHAR(3) NOT NULL,                   
+             DEAL_NUMBER                    CHAR(4) NOT NULL,                   
+             DEAL_DATE                      DATE NOT NULL,                      
+             CLIENT_ID                      CHAR(15) NOT NULL,                  
+             KY_EXEMP_CODE                  CHAR(2) NOT NULL,                   
+             DEFER_PREM_IND                 CHAR(1) NOT NULL,                   
+             QUOTE_SOURCE_ID                CHAR(2) NOT NULL,                   
+             QUOTE_DATE_EXP_AGT             DATE,                               
+             QUOTE_DATE_EXP_AMS             DATE,                               
+             AGENT_REGISTN_CODE             CHAR(2) NOT NULL,                   
+             ACCOUNT_NO                     DECIMAL(10, 0) NOT NULL,            
+             SERVICE_CNTR_CODE              CHAR(1) NOT NULL,                   
+             APPLIED_BR_IND                 CHAR(1) NOT NULL,                   
+             EMP_LEASE_CODE                 CHAR(1) NOT NULL,                   
+             TRSM_EXCL_IND                  CHAR(1) NOT NULL,                   
+             TRSM_PCT_OVERRIDE              DECIMAL(5, 2) NOT NULL,             
+             AUTO_RENEWAL_CTR               CHAR(1) NOT NULL,                   
+             ORIGINAL_EFF_DATE              DATE NOT NULL,                      
+             CONTINUOUS_POL_IND             CHAR(1) NOT NULL,                   
+             CONTINUOUS_POL_TYP             CHAR(1) NOT NULL,                   
+             AGT_MGMT_SYS_TYPE              CHAR(2) NOT NULL,                   
+             COMMON_ACCOUNT_NO              DECIMAL(10, 0) NOT NULL,            
+             SRM_PROGRAM_CODE               CHAR(1) NOT NULL,                   
+             DSS_PURE_RATE_PCT              DECIMAL(5, 2) NOT NULL,             
+             DSS_PURE_RATE_PREM             DECIMAL(10, 2) NOT NULL,            
+             DSS_OLD_ANNUAL_PRM             DECIMAL(10, 2) NOT NULL,            
+             ONE_AND_DONE_TYPE              CHAR(2) NOT NULL,                   
+             DUNS_NUMBER                    DECIMAL(9, 0) NOT NULL,             
+             DSS_AVG_WKLY_WAGE              DECIMAL(10, 2) NOT NULL,            
+             DSS_AWW_IND_PCT                DECIMAL(5, 2) NOT NULL,             
+             DSS_AWW_IND_AVG                CHAR(2) NOT NULL,                   
+             LC_PRIOR_ORDER_DT              DATE NOT NULL,                      
+             OFAC_CODE                      CHAR(1) NOT NULL,                   
+             AVG_ANNUAL_LOSS                DECIMAL(10, 0) NOT NULL,            
+             AVG_ANN_LOSS_PREM              DECIMAL(10, 0) NOT NULL,            
+             SMALL_BUSINESS_CD              CHAR(1) NOT NULL,                   
+             FTZ_IND                        CHAR(1) NOT NULL,                   
+             FTZ_RISK_TYPE_CD               CHAR(1) NOT NULL,                   
+             CF_BOND_RNWL_DT                DATE NOT NULL,                      
+             LARGE_OVERRIDE_IND             CHAR(1) NOT NULL,                   
+             LARGE_ISSUE_REQ_BY             CHAR(1) NOT NULL,                   
+             BOP_AUTO_RENEW_CTR             CHAR(1) NOT NULL,                   
+             BUS_OP_TYPE_CD                 CHAR(1) NOT NULL,                   
+             PA_PURE_RATE_OPREM             DECIMAL(10, 2) NOT NULL,            
+             PA_PURE_RATE_PCT               DECIMAL(5, 2) NOT NULL,             
+             CUST_EXP_CD                    CHAR(2) NOT NULL,                   
+             CUST_EXP_DT                    DATE NOT NULL,                      
+             REGED_PROD_NAME                VARCHAR(100) NOT NULL,              
+             REGED_NPN                      VARCHAR(30) NOT NULL,               
+             REGED_PROD_ORD_DT              DATE NOT NULL,                      
+             DSS_PURE_RT_EX_PCT             DECIMAL(8, 2) NOT NULL,             
+             DSS_PURE_RT_EX_PRM             DECIMAL(10, 2) NOT NULL,            
+             DSS_OLD_ANN_EX_PRM             DECIMAL(10, 2) NOT NULL,            
+             NONBILLED_PREM_IND             CHAR(1) NOT NULL,                   
+             COMPANY_OVRD_IND               CHAR(1) NOT NULL,                   
+             PURE_RATE_RULE_IND             CHAR(1) NOT NULL                    
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_POLCORE1                       *        
+      ******************************************************************        
+       01  DCLCPM-POLCORE1.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 AUDIT-PERIOD         PIC X(1).                                    
+           10 CNTL-STATE-CODE      PIC X(2).                                    
+           10 MAILING-ST           PIC X(2).                                    
+           10 EXP-INSURANCE-DATE   PIC X(10).                                   
+           10 COMPANY-CODE         PIC X(2).                                    
+           10 LEGAL-ENTITY         PIC X(1).                                    
+           10 MULT-STATE-IND       PIC X(1).                                    
+           10 OLD-POL-NUM          PIC X(10).                                   
+           10 OLD-POL-TERM         PIC S9(4) USAGE COMP.                        
+           10 OLD-POL-EFF-DATE     PIC X(10).                                   
+           10 PKG-POLICY-IND       PIC X(3).                                    
+           10 PREV-POL-IND         PIC X(1).                                    
+           10 TABLE-EFF-DATE       PIC X(10).                                   
+           10 TERM-ID              PIC X(3).                                    
+           10 PKG-POLICY-CODE      PIC X(2).                                    
+           10 SIC-CD-PLUS          PIC X(6).                                    
+           10 UW-ACCT-NO           PIC X(7).                                    
+           10 PRODUCER-CODE        PIC X(12).                                   
+           10 AGCY-ACCT-CODE       PIC X(10).                                   
+           10 BRANCH-OFF           PIC X(2).                                    
+           10 RATING-TECH          PIC X(3).                                    
+           10 UNDERWRITER          PIC X(3).                                    
+           10 UW-TECH              PIC X(3).                                    
+           10 CASH-W-APP           PIC X(1).                                    
+           10 EFF-INSURANCE-DATE   PIC X(10).                                   
+           10 POLICY-TYPE          PIC X(11).                                   
+           10 MISC-POOL-CODE       PIC X(2).                                    
+           10 MISC-REINS-IND       PIC X(1).                                    
+           10 PREPAID-POLICY-IND   PIC X(1).                                    
+           10 OTH-LEGAL-ENT-DESC.                                               
+              49 OTH-LEGAL-ENT-DESC-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 OTH-LEGAL-ENT-DESC-TEXT                                        
+                 PIC X(50).                                                     
+           10 POLICY-ID-TEXT.                                                   
+              49 POLICY-ID-TEXT-LEN                                             
+                 PIC S9(4) USAGE COMP.                                          
+              49 POLICY-ID-TEXT-TEXT                                            
+                 PIC X(25).                                                     
+           10 INSURED-NAME.                                                     
+              49 INSURED-NAME-LEN                                               
+                 PIC S9(4) USAGE COMP.                                          
+              49 INSURED-NAME-TEXT                                              
+                 PIC X(30).                                                     
+           10 MISC-BUSINESS-TYPE.                                               
+              49 MISC-BUSINESS-TYPE-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 MISC-BUSINESS-TYPE-TEXT                                        
+                 PIC X(40).                                                     
+           10 MISC-POOL-DESC.                                                   
+              49 MISC-POOL-DESC-LEN                                             
+                 PIC S9(4) USAGE COMP.                                          
+              49 MISC-POOL-DESC-TEXT                                            
+                 PIC X(59).                                                     
+           10 POLW-BUSINESS-TYPE.                                               
+              49 POLW-BUSINESS-TYPE-LEN                                         
+                 PIC S9(4) USAGE COMP.                                          
+              49 POLW-BUSINESS-TYPE-TEXT                                        
+                 PIC X(25).                                                     
+           10 ORIGIN-BRANCH-OFF    PIC X(2).                                    
+           10 NUM-MULTI-YR-POL     PIC S9(4) USAGE COMP.                        
+           10 ACTUAL-POL-TERM      PIC S9(4) USAGE COMP.                        
+           10 MULTI-YR-POL-EFF-D   PIC X(10).                                   
+           10 MULTI-YR-POL-EXP-D   PIC X(10).                                   
+           10 SRM-INDICATOR        PIC X(1).                                    
+           10 ASSUMED-BUS-TABLE.                                                
+              49 ASSUMED-BUS-TABLE-LEN                                          
+                 PIC S9(4) USAGE COMP.                                          
+              49 ASSUMED-BUS-TABLE-TEXT                                         
+                 PIC X(25).                                                     
+           10 YEARS-IN-BUSINESS    PIC X(3).                                    
+           10 DEAL-NUMBER          PIC X(4).                                    
+           10 DEAL-DATE            PIC X(10).                                   
+           10 CLIENT-ID            PIC X(15).                                   
+           10 KY-EXEMP-CODE        PIC X(2).                                    
+           10 DEFER-PREM-IND       PIC X(1).                                    
+           10 QUOTE-SOURCE-ID      PIC X(2).                                    
+           10 QUOTE-DATE-EXP-AGT   PIC X(10).                                   
+           10 QUOTE-DATE-EXP-AMS   PIC X(10).                                   
+           10 AGENT-REGISTN-CODE   PIC X(2).                                    
+           10 ACCOUNT-NO           PIC S9(10)V USAGE COMP-3.                    
+           10 SERVICE-CNTR-CODE    PIC X(1).                                    
+           10 APPLIED-BR-IND       PIC X(1).                                    
+           10 EMP-LEASE-CODE       PIC X(1).                                    
+           10 TRSM-EXCL-IND        PIC X(1).                                    
+           10 TRSM-PCT-OVERRIDE    PIC S9(3)V9(2) USAGE COMP-3.                 
+           10 AUTO-RENEWAL-CTR     PIC X(1).                                    
+           10 ORIGINAL-EFF-DATE    PIC X(10).                                   
+           10 CONTINUOUS-POL-IND   PIC X(1).                                    
+           10 CONTINUOUS-POL-TYP   PIC X(1).                                    
+           10 AGT-MGMT-SYS-TYPE    PIC X(2).                                    
+           10 COMMON-ACCOUNT-NO    PIC S9(10)V USAGE COMP-3.                    
+           10 SRM-PROGRAM-CODE     PIC X(1).                                    
+           10 DSS-PURE-RATE-PCT    PIC S9(3)V9(2) USAGE COMP-3.                 
+           10 DSS-PURE-RATE-PREM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 DSS-OLD-ANNUAL-PRM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 ONE-AND-DONE-TYPE    PIC X(2).                                    
+           10 DUNS-NUMBER          PIC S9(9)V USAGE COMP-3.                     
+           10 DSS-AVG-WKLY-WAGE    PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 DSS-AWW-IND-PCT      PIC S9(3)V9(2) USAGE COMP-3.                 
+           10 DSS-AWW-IND-AVG      PIC X(2).                                    
+           10 LC-PRIOR-ORDER-DT    PIC X(10).                                   
+           10 OFAC-CODE            PIC X(1).                                    
+           10 AVG-ANNUAL-LOSS      PIC S9(10)V USAGE COMP-3.                    
+           10 AVG-ANN-LOSS-PREM    PIC S9(10)V USAGE COMP-3.                    
+           10 SMALL-BUSINESS-CD    PIC X(1).                                    
+           10 FTZ-IND              PIC X(1).                                    
+           10 FTZ-RISK-TYPE-CD     PIC X(1).                                    
+           10 CF-BOND-RNWL-DT      PIC X(10).                                   
+           10 LARGE-OVERRIDE-IND   PIC X(1).                                    
+           10 LARGE-ISSUE-REQ-BY   PIC X(1).                                    
+           10 BOP-AUTO-RENEW-CTR   PIC X(1).                                    
+           10 BUS-OP-TYPE-CD       PIC X(1).                                    
+           10 PA-PURE-RATE-OPREM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 PA-PURE-RATE-PCT     PIC S9(3)V9(2) USAGE COMP-3.                 
+           10 CUST-EXP-CD          PIC X(2).                                    
+           10 CUST-EXP-DT          PIC X(10).                                   
+           10 REGED-PROD-NAME.                                                  
+              49 REGED-PROD-NAME-LEN                                            
+                 PIC S9(4) USAGE COMP.                                          
+              49 REGED-PROD-NAME-TEXT                                           
+                 PIC X(100).                                                    
+           10 REGED-NPN.                                                        
+              49 REGED-NPN-LEN     PIC S9(4) USAGE COMP.                        
+              49 REGED-NPN-TEXT    PIC X(30).                                   
+           10 REGED-PROD-ORD-DT    PIC X(10).                                   
+           10 DSS-PURE-RT-EX-PCT   PIC S9(6)V9(2) USAGE COMP-3.                 
+           10 DSS-PURE-RT-EX-PRM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 DSS-OLD-ANN-EX-PRM   PIC S9(8)V9(2) USAGE COMP-3.                 
+           10 NONBILLED-PREM-IND   PIC X(1).                                    
+           10 COMPANY-OVRD-IND     PIC X(1).                                    
+           10 PURE-RATE-RULE-IND   PIC X(1).                                    
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 103     *        
+      ******************************************************************        

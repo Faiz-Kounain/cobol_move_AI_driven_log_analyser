@@ -1,0 +1,780 @@
+000100 ID DIVISION.                                                     00000100
+000200 PROGRAM-ID. WCOMP073.                                            00000200
+000300*YEAR 2000  CONVERSION 06/1997                                    00000300
+000400*              PROGRAM CONVERTED BY                               00000400
+000500*              COBOL CONVERSION AID PO 5785-ABJ                   00000500
+000600*              CONVERSION DATE 05/28/97 01:29:45.                 00000600
+000700                                                                  00000700
+000800*REMARKS.                                                         00000800
+000900****************************************************************  00000900
+001000*    CATALOG NAME  -    WCOMP073.                                 00001000
+001100*    PROGRAM NAME  -    LOSS VERIFICATION.                        00001100
+001200*    OS CONVERSION -    06/83.                                    00001200
+001300*    LOSS VERIFICATION.                                           00001300
+001400****************************************************************  00001400
+001500*    05/18/78 - B.KISAC - SOURCE CODE DOCUMENTED.                 00001500
+001600*    08/21/78 - E.MANAK - CHUBB CHANGES.                          00001600
+001700*    05/16/79 - E.MANAK - ORIGINAL SPM.                           00001700
+001800*    WO 6681 - PROD 01/03/83 - PSU 01/17/83 - S. FRANEK           00001800
+001900*       RECOMPILE FOR NEW K10 COPYBOOK (K10-DIVD-PLAN)            00001900
+002000*14139 - AMEND THRESHOLD OF UNREPORTED LOSSES IN NJ.    A. PEROSI 00002000
+002100*11894 - NY STATE. STANDARDIZE COPYBOOKS.               A. PEROSI 00002100
+002200*16328 - AUTOMATE PENNSYLVANIA MUNICIPALITIES.          M. HAMMELL00002200
+002300*20644 - ALLOW FOR ILLINIOS.                            M.P.MISHRA00002300
+002400*21993 - ALLOW FOR IOWA.                                K. ASHA   00002400
+002500*21994 - ALLOW FOR INDIANA.                             M.P.MISHRA00002500
+002600*22011 - ALLOW FOR WISCONSIN.                           K. ASHA   00002600
+002700*REVISED 06/07/1997  BY 7S  SANJAY.K  -  Y2K CONVERSION.          00002700
+002800*S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96      RAO       00002800
+002900*S20302 - SUBTRACT SUBROGATION FROM PAID INDEMNITY/MED. Y. KANEPS 00002900
+003000*S23434 - RECOMPILE FOR COPYBOOKS - PREM/LOSS REC - 350.Y. KANEPS 00003000
+003100*23375 - ALLOW FOR RHODE ISLAND.                        M.SRINIVAS00003100
+003200*S22956 - ADD MICHIGAN TO UNIT STAT CYCLE          SATYAM OFFSHORE00003200
+003300*S22313 - RECOMPILE FOR COPYBOOK-WCUSREDF-8 POS CLAIM #.  Y.KANEPS00003300
+003400*S24924 - LIST ILLINOIS INDIVIDUAL CLAIMS - IF OVER $1000.Y.KANEPS00003400
+003500*S24924 - RECOMPILE FOR COPYBOOKS - MULTI-STATE IND.      Y.KANEPS00003500
+003600*S26886 - ALLOW FOR FLORIDA.                              Y.KANEPS00003600
+003700*S27700 - FIX NJ CLASS ERRORS ON LOSSES                 T.JOHNSON 00003700
+003800************************************                              00003800
+003900* DATE    RTS     VER   BY   DESCRIPTION                          00003900
+004000*          #       #                                              00004000
+004100* 04/05  617580   13    TJ   UNGROUP MEDICAL ONLY CLAIMS          00004100
+004200* 04/05  624470   13    TJ   REJECT LOSS CLASS 9740               00004200
+004300* 05/05  634660   14    TJ   REJECT LOSS INJURY CODE 01 & 02      00004300
+004400*                            GIVE LOSS CLASS 9740 ITS OWN MESSAGE 00004400
+004500* 08/05  565380   15    TJ   REJECT LOSS INJURY PART 99           00004500
+004600* 08/05  565380   16    TJ   REJECT LOSS INJURY PART 99 - NOT NJ  00004600
+004700* 01/06  PRODFIX  17    TJ   UNIT STAT LOSS COV CODE 2 UNREPORTED 00004700
+004800* 04/06  ######   18    TJ   ADD TERRORISM CODE 9741              00004800
+004900*        722700         TJ   STOP PA/DEL REJECT LOSS OVER 100,000 00004900
+005000*                            WITH A 9 INJURY CODE                 00005000
+005100* 10/07  565380   19    TJ   REJECT LOSS INJURY PART 99 - ADD NJ  00005100
+005200*                            REJECT LOSS INJURY PART 09 - ALL ST  00005200
+005300* 12/07  913920   20    TJ   REJECT NJ WITH INJURY CODE 9         00005300
+005400* 12/08  819627   21    SR   MA EXPANSION AUTOMATION SMF WCOMP    00005400
+005500* 10/09  1054571  92    VJ   CLAIMANT&EMPLOYER ATTORNEYFEE REQON F00005500
+005600* 05/11  1143150  92    DP   WCUSREDF COPY BOOK CHANGE FOR NY     00005600
+005700* 08/11  1274720  24    DP   WCUS0010 COPY BOOK CHANGE FOR WI     00005700
+005800* 07/12  1361821  25    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL  00005800
+005900*                            COPYBOOK CHANGES ONLY                00005900
+006000* 09/12  1377750  26    RT   STOP REJECT CLOSED DEATH,PERM TOTALS 00006000
+006100* 01/19  1977960  27    AQ   OUT OF BALANCE UNIT STAT - IT        00006100
+006110* 06/22  2291940  28    FS   VT GEO EXPANSION-UNITSTAT            00006200
+006110* 07/22  2301330  29    NS   ID GEO EXPANSION-UNITSTAT            00006300
+006110* 12/23  2398030  30    NS   WV & ME GEO EXPANSION-UNITSTAT       00006400
+00051 * 12/23  2344222  31    NS   RECOMPILE FOR COPYBOOK WCUSREDF.     00006410
+006110* 08/24  2463250  32    NS   OR & NV GEO EXPANSION-UNITSTAT       00006420
+00051 * 10/24  2474170  33    NS   RECOMPILE FOR COPYBOOK WCUSREDF.     00006430
+006110* 08/25  2579590  34    NS   KS GEO EXPANSION-UNITSTAT            00006440
+006200****************************************************************  00006500
+006300                                                                  00006600
+006400 ENVIRONMENT DIVISION.                                            00006700
+006500                                                                  00006800
+006600 CONFIGURATION SECTION.                                           00006900
+006700                                                                  00007000
+006800*SOURCE-COMPUTER. IBM-370-3084 WITH DEBUGGING MODE.               00007100
+006900 SOURCE-COMPUTER. IBM-370-3084.                                   00007200
+007000 OBJECT-COMPUTER. IBM-370-3084.                                   00007300
+007100                                                                  00007400
+007200 DATA DIVISION.                                                   00007500
+007300                                                             EJECT00007600
+007400******************************************************************00007700
+007500 WORKING-STORAGE SECTION.                                         00007800
+007600******************************************************************00007900
+007700                                                                  00008000
+007800 01  FILLER                      PIC  X(36)  VALUE                00008100
+007900     'WCOMP073 WORKING STORAGE STARTS HERE'.                      00008200
+008000                                                                  00008300
+008100 77  HOLD-STATE     VALUE SPACES                       PIC XX.    00008400
+008200 77  WS-MONEY       COMP-3                            PIC S9(7).  00008500
+008300 77  WS-ZEROS       VALUE ZEROS                        PIC 99.    00008600
+008400 77  LAST-CAT-NO                                       PIC XX.    00008700
+008500 77  WS-DUE-DATE-IN-MONTHS                             PIC 9(4).  00008800
+008600 77  WS-EFF-YR                                         PIC 99.    00008900
+008700 77  WS-EFF-MO                                         PIC 99.    00009000
+008800 77  TOTAL-RPTD                                        PIC S9(8). 00009100
+008900 01  REJECT-INDICATORS.                                           00009200
+009000     05  REJECT-IND-1               PIC X           VALUE SPACES. 00009300
+009100     05  REJECT-IND-2               PIC X           VALUE SPACES. 00009400
+009200     05  REJECT-IND-3               PIC X           VALUE SPACES. 00009500
+009300     05  REJECT-IND-4               PIC X           VALUE SPACES. 00009600
+009400     05  REJECT-IND-5               PIC X           VALUE SPACES. 00009700
+009500     05  REJECT-IND-6               PIC X           VALUE SPACES. 00009800
+009600* RTS 913920 *********** BEGIN                                    00009900
+009700     05  REJECT-IND-7               PIC X           VALUE SPACES. 00010000
+009800* RTS 913920 *********** END                                      00010100
+009900                                                                  00010200
+010000* TRJ     START                                                   00010300
+010100                                                                  00010400
+010200 01  LOSS-CLASS-FOUND-SW            PIC X           VALUE SPACE.  00010500
+010300     88  LOSS-CLASS-FOUND                           VALUE 'Y'.    00010600
+010400                                                                  00010700
+010500* TRJ     END                                                     00010800
+010600                                                                  00010900
+010700* STATE LOSS DATA                                                 00011000
+010800 01  STATE-LOSS-DATA.                                             00011100
+010900     02  STATE-TOT-NO-CLAIMS                          PIC S9(4).  00011200
+011000     02  STATE-INDEM-TOT                              PIC S9(8).  00011300
+011100     02  STATE-MED-TOT                                PIC S9(8).  00011400
+011200****  W.O  S-20302 BEGIN.                                         00011500
+011300     02  STATE-INDEM-PAID-TOT                         PIC S9(8).  00011600
+011400     02  STATE-MED-PAID-TOT                           PIC S9(8).  00011700
+011500     02  STATE-EMP-ATTY-TOT                           PIC 9(9).   00011800
+011600     02  STATE-FILLER            VALUE SPACES         PIC X.      00011900
+011700     02  STATE-ALAE-PAID-TOT                          PIC 9(9).   00012000
+011800     02  STATE-ALAE-INCURRED-TOT                      PIC 9(9).   00012100
+011900****  W.O  S-20302 END.                                           00012200
+012000*RTS-1054571-B                                                    00012300
+012100 77  STATE-CLMT-ATTY-FEE-TOT                          PIC 9(8).   00012400
+012200*RTS-1054571-E                                                    00012500
+012300* DUE DATE                                                        00012600
+012400 01  WS-DUE-DATE-CENTURY.                                         00012700
+012500     02  WS-DUE-CENT                                  PIC XX.     00012800
+012600     02  WS-DUE-DATE.                                             00012900
+012700         03  WS-DUE-YR                                PIC 99.     00013000
+012800         03  WS-DUE-MO                                PIC 99.     00013100
+012900                                                                  00013200
+013000* CLASS CODE TABLE                                                00013300
+013100 01  PREMIUM-CLASS-CODES.                                         00013400
+013200     02 PREM-CLASS OCCURS 30 INDEXED BY                           00013500
+013300        PREM-CLASS-SUB                               PIC XXXX.    00013600
+013400                                                                  00013700
+013500                                                             EJECT00013800
+013600******************************************************************00013900
+013700 LINKAGE SECTION.                                                 00014000
+013800******************************************************************00014100
+013900                                                                  00014200
+014000 01  LINKAGE-RETURN-CODE  PIC S9(04).                             00014300
+014100                                                                  00014400
+014200 01  POLICY-SWITCHES. COPY WCUS0120 REPLACING                     00014500
+014300                               ==01  POLICY-SWITCHES.== BY ====.  00014600
+014400                                                                  00014700
+014500 01  POLICY-STATE-TABLE. COPY WCUS0130 REPLACING                  00014800
+014600                            ==01  POLICY-STATE-TABLE.== BY ====.  00014900
+014700                                                                  00015000
+014800* STATE CLAIMS                                                    00015100
+014900 01  CATR-RECD. COPY WCUSCATR REPLACING                           00015200
+015000                                     ==01  CATR-RECD.== BY ====.  00015300
+015100                                                                  00015400
+015200*RTS-1274720-B                                                    00015500
+015300 01  K10-RECORD. COPY WCUS0010 REPLACING                          00015600
+015400                                    ==01  K10-RECORD.== BY ====.  00015700
+015500*RTS-1274720-E                                                    00015800
+015600                                                                  00015900
+015700 01  K20-RECORD. COPY WCUS0020 REPLACING                          00016000
+015800                                    ==01  K20-RECORD.== BY ====.  00016100
+015900                                                                  00016200
+016000 01  K40-RECORD. COPY WCUS0040 REPLACING                          00016300
+016100                                    ==01  K40-RECORD.== BY ====.  00016400
+016200                                                                  00016500
+016300*RTS-1143150-B                                                    00016600
+016400 01  LINK-RECORD. COPY WCUSREDF REPLACING                         00016700
+016500*01  LINK-RECORD. COPY WCUSD1DF REPLACING                         00016800
+016600*RTS-1143150-E                                                    00016900
+016700                                   ==01  LINK-RECORD.== BY ====.  00017000
+016800                                                            EJECT 00017100
+016900******************************************************************00017200
+017000 PROCEDURE DIVISION.                                              00017300
+017100******************************************************************00017400
+017200                                                                  00017500
+017300*********                                                         00017600
+017400* ENTRY 'W610C003'                                                00017700
+017500*********                                                         00017800
+017600                                                                  00017900
+017700     ENTRY 'W610C003' USING LINKAGE-RETURN-CODE                   00018000
+017800                            POLICY-SWITCHES                       00018100
+017900                            POLICY-STATE-TABLE                    00018200
+018000                            CATR-RECD                             00018300
+018100                            K10-RECORD                            00018400
+018200                            K20-RECORD                            00018500
+018300                            K40-RECORD                            00018600
+018400                            LINK-RECORD.                          00018700
+018500                                                                  00018800
+018600*********                                                         00018900
+018700* GO TO PROCESSING BASED ON CARD KIND                             00019000
+018800*********                                                         00019100
+018900     IF L-CARD-KIND = 60 GO TO 0010-KIND-60.                      00019200
+019000     IF L-CARD-KIND = 80 GO TO 0030-KIND-80.                      00019300
+019100     IF L-CARD-KIND = 40 MOVE SPACE TO PREMIUM-CLASS-CODES        00019400
+019200       SET STATE-SUB TO L-STATE-N                                 00019500
+019300       MOVE L-STATE-N TO HOLD-STATE                               00019600
+019400       MOVE ZEROS TO STATE-TOT-NO-CLAIMS STATE-INDEM-TOT          00019700
+019500           STATE-MED-TOT                                          00019800
+019600**** W.O  S-20302 BEGIN.                                          00019900
+019700       MOVE ZEROS TO STATE-INDEM-PAID-TOT                         00020000
+019800                     STATE-MED-PAID-TOT                           00020100
+019900                     STATE-EMP-ATTY-TOT                           00020200
+020000                     STATE-ALAE-PAID-TOT                          00020300
+020100                     STATE-ALAE-INCURRED-TOT                      00020400
+020200*RTS-1054571-B                                                    00020500
+020300                     STATE-CLMT-ATTY-FEE-TOT                      00020600
+020400*RTS-1054571-E                                                    00020700
+020500       MOVE SPACES TO STATE-FILLER                                00020800
+020600**** W.O  S-20302 END.                                            00020900
+020700         GOBACK.                                                  00021000
+020800     IF L-CARD-KIND = 90 MOVE STATE-LOSS-DATA TO                  00021100
+020900         L90-TOTAL-LOSS-DATA                                      00021200
+021000*RTS-1054571-B                                                    00021300
+021100         MOVE STATE-CLMT-ATTY-FEE-TOT TO L90-CLMT-ATTY-FEE-TOTAL  00021400
+021200*RTS-1054571-E                                                    00021500
+021300         GO TO 0110-RETURN-CONTROL.                               00021600
+021400                                                             EJECT00021700
+021500****************************************************************  00021800
+021600* K60 RECORD PROCESSING                                           00021900
+021700**********                                                        00022000
+021800 0010-KIND-60.                                                    00022100
+021900*********                                                         00022200
+022000* BYPASS REC IF NO EXPOSURE OR SPECIAL CLASS CODES                00022300
+022100******                                                            00022400
+022200                                                                  00022500
+022300     IF L60-EXPOSURE EQUAL TO '9999999999' OR ZEROS               00022600
+022400       GO TO 0110-RETURN-CONTROL.                                 00022700
+022500                                                                  00022800
+022600     IF L60-CLASS-CODE EQUAL TO                                   00022900
+022700         '0990' OR '0020' OR '0077' OR '0076' OR                  00023000
+022800         '0032' OR '0090' OR '0095' OR '0063' OR                  00023100
+022900         '0931' OR '0998' OR '0068' OR '0121' OR                  00023200
+023000         '0122' OR '6199' OR '0155'                               00023300
+023100         GO TO 0110-RETURN-CONTROL.                               00023400
+023200                                                                  00023500
+023300*********                                                         00023600
+023400* LOAD CLASS CODE INTO PREMIUM CLASS TABLE                        00023700
+023500*********                                                         00023800
+023600     SET PREM-CLASS-SUB TO WS-ZEROS.                              00023900
+023700                                                                  00024000
+023800 0020-ADD-TO-SUB.                                                 00024100
+023900     SET PREM-CLASS-SUB UP BY 1.                                  00024200
+024000     IF PREM-CLASS (PREM-CLASS-SUB) EQUAL TO                      00024300
+024100         L60-CLASS-CODE                                           00024400
+024200         GO TO 0110-RETURN-CONTROL.                               00024500
+024300     IF PREM-CLASS (PREM-CLASS-SUB)                               00024600
+024400         EQUAL TO SPACES                                          00024700
+024500         MOVE L60-CLASS-CODE TO                                   00024800
+024600           PREM-CLASS (PREM-CLASS-SUB)                            00024900
+024700         GO TO 0110-RETURN-CONTROL.                               00025000
+024800     GO TO 0020-ADD-TO-SUB.                                       00025100
+024900                                                           EJECT  00025200
+025000****************************************************************  00025300
+025100* K80 RECORD PROCESSING                                           00025400
+025200**********                                                        00025500
+025300 0030-KIND-80.                                                    00025600
+025400                                                                  00025700
+025500     MOVE SPACES      TO  LOSS-CLASS-FOUND-SW.                    00025800
+025600     IF L-STATE-N EQUAL 29                                        00025900
+025700        IF L80-INDEMNITY-RPTD-N GREATER THAN 9999                 00026000
+025800           IF L80-INJURY-CODE EQUAL 2 OR                          00026100
+025900              L80-INJURY-CODE EQUAL 3 OR                          00026200
+026000              L80-INJURY-CODE EQUAL 4 OR                          00026300
+026100              L80-INJURY-CODE EQUAL 5                             00026400
+026200             MOVE 'Y' TO REJECT-IND-1                             00026500
+026300                                                                  00026600
+026400*RTS-1377750-BEG                                                  00026700
+026500           IF L80-CLAIM-STATUS NOT EQUAL '1'                      00026800
+026600*RTS-1377750-END                                                  00026900
+026700             IF  L80-INJURY-CODE = ('1' OR '2')                   00027000
+026800                MOVE 'Y' TO REJECT-IND-5                          00027100
+026900             END-IF                                               00027200
+027000*RTS-1377750-BEG                                                  00027300
+027100           END-IF                                                 00027400
+027200*RTS-1377750-END                                                  00027500
+027300             IF  L80-CLASS-CODE = ('9740' OR '9741')              00027600
+027400                MOVE 'Y' TO REJECT-IND-4                          00027700
+027500             END-IF                                               00027800
+027600             IF  L80-INJURY-PART = (99 OR 09)                     00027900
+027700*               DISPLAY 'BODY PART 99 A'                          00028000
+027800                MOVE 'Y' TO REJECT-IND-6                          00028100
+027900             END-IF                                               00028200
+028000                                                                  00028300
+028100             PERFORM 0040-LOSSES-CLASS-CHK                        00028400
+028200               VARYING PREM-CLASS-SUB                             00028500
+028300                 FROM 1 BY 1                                      00028600
+028400                   UNTIL PREM-CLASS-SUB GREATER THAN 30           00028700
+028500             GO TO 0050-LOSS-REPORT                               00028800
+028600           END-IF                                                 00028900
+028700        END-IF                                                    00029000
+028800     END-IF.                                                      00029100
+028900                                                                  00029200
+029000     IF L-STATE-N EQUAL 29                                        00029300
+029100        IF L80-LOSS-COVER-CODE NOT EQUAL                          00029400
+029200                         ('10' AND '11' AND '12' AND '14' AND     00029500
+029300                          '15' AND '17' AND '18' AND '61' AND     00029600
+029400                          '62' AND '64' AND '65' AND '67' AND     00029700
+029500                          '68')                                   00029800
+029600           MOVE 'Y' TO REJECT-IND-1                               00029900
+029700                                                                  00030000
+029800*RTS-1377750-BEG                                                  00030100
+029900         IF L80-CLAIM-STATUS  NOT EQUAL '1'                       00030200
+030000*RTS-1377750-END                                                  00030300
+030100           IF  L80-INJURY-CODE = ('1' OR '2')                     00030400
+030200               MOVE 'Y' TO REJECT-IND-5                           00030500
+030300           END-IF                                                 00030600
+030400*RTS-1377750-BEG                                                  00030700
+030500         END-IF                                                   00030800
+030600*RTS-1377750-END                                                  00030900
+030700* RTS 913920 *********** BEGIN                                    00031000
+030800           IF  L80-INJURY-CODE = '9'                              00031100
+030900               MOVE 'Y' TO REJECT-IND-7                           00031200
+031000           END-IF                                                 00031300
+031100* RTS 913920 *********** END                                      00031400
+031200           IF  L80-CLASS-CODE = ('9740' OR '9741')                00031500
+031300               MOVE 'Y' TO REJECT-IND-4                           00031600
+031400           END-IF                                                 00031700
+031500           IF  L80-INJURY-PART = (99 OR 09)                       00031800
+031600*              DISPLAY 'BODY PART 99 A'                           00031900
+031700               MOVE 'Y' TO REJECT-IND-6                           00032000
+031800           END-IF                                                 00032100
+031900                                                                  00032200
+032000           PERFORM 0040-LOSSES-CLASS-CHK                          00032300
+032100               VARYING PREM-CLASS-SUB                             00032400
+032200                 FROM 1 BY 1                                      00032500
+032300                   UNTIL PREM-CLASS-SUB GREATER THAN 30           00032600
+032400           GO TO 0050-LOSS-REPORT                                 00032700
+032500     END-IF.                                                      00032800
+032600                                                                  00032900
+032700     IF L-STATE-N EQUAL 29                                        00033000
+032800        IF L80-INDEMNITY-RPTD-N  GREATER THAN 0                   00033100
+032900           IF L80-INJURY-CODE EQUAL 1                             00033200
+033000             MOVE 'Y' TO REJECT-IND-1                             00033300
+033100                                                                  00033400
+033200*RTS-1377750-BEG                                                  00033500
+033300           IF L80-CLAIM-STATUS  NOT EQUAL  '1'                    00033600
+033400*RTS-1377750-END                                                  00033700
+033500             IF  L80-INJURY-CODE = ('1' OR '2')                   00033800
+033600                MOVE 'Y' TO REJECT-IND-5                          00033900
+033700             END-IF                                               00034000
+033800*RTS-1377750-BEG                                                  00034100
+033900           END-IF                                                 00034200
+034000*RTS-1377750-END                                                  00034300
+034100             IF  L80-CLASS-CODE = ('9740' OR '9741')              00034400
+034200                MOVE 'Y' TO REJECT-IND-4                          00034500
+034300             END-IF                                               00034600
+034400             IF  L80-INJURY-PART = (99 OR 09)                     00034700
+034500*               DISPLAY 'BODY PART 99 B'                          00034800
+034600                MOVE 'Y' TO REJECT-IND-6                          00034900
+034700             END-IF                                               00035000
+034800                                                                  00035100
+034900             PERFORM 0040-LOSSES-CLASS-CHK                        00035200
+035000               VARYING PREM-CLASS-SUB                             00035300
+035100                 FROM 1 BY 1                                      00035400
+035200                   UNTIL PREM-CLASS-SUB GREATER THAN 30           00035500
+035300             GO TO 0050-LOSS-REPORT                               00035600
+035400           END-IF                                                 00035700
+035500        END-IF                                                    00035800
+035600     END-IF.                                                      00035900
+035700                                                                  00036000
+035800     IF L-STATE-N EQUAL 37 OR 07                                  00036100
+035900        IF L80-INDEMNITY-RPTD-N  GREATER THAN 99999 OR            00036200
+036000           L80-MEDICAL-RPTD-N  GREATER THAN 99999                 00036300
+036100           IF L80-INJURY-CODE EQUAL 1 OR                          00036400
+036200              L80-INJURY-CODE EQUAL 2                             00036500
+036300*             L80-INJURY-CODE EQUAL 9                             00036600
+036400              MOVE 'Y' TO REJECT-IND-1                            00036700
+036500                                                                  00036800
+036600*RTS-1377750-BEG                                                  00036900
+036700           IF L80-CLAIM-STATUS  NOT EQUAL  '1'                    00037000
+036800*RTS-1377750-END                                                  00037100
+036900             IF  L80-INJURY-CODE = ('1' OR '2')                   00037200
+037000                MOVE 'Y' TO REJECT-IND-5                          00037300
+037100             END-IF                                               00037400
+037200*RTS-1377750-BEG                                                  00037500
+037300           END-IF                                                 00037600
+037400*RTS-1377750-END                                                  00037700
+037500             IF  L80-CLASS-CODE = ('9740' OR '9741')              00037800
+037600                MOVE 'Y' TO REJECT-IND-4                          00037900
+037700             END-IF                                               00038000
+037800             IF  L80-INJURY-PART = (99 OR 09)                     00038100
+037900D               DISPLAY 'BODY PART 99 C'                          00038200
+038000                MOVE 'Y' TO REJECT-IND-6                          00038300
+038100             END-IF                                               00038400
+038200                                                                  00038500
+038300             PERFORM 0040-LOSSES-CLASS-CHK                        00038600
+038400               VARYING PREM-CLASS-SUB                             00038700
+038500                 FROM 1 BY 1                                      00038800
+038600                   UNTIL PREM-CLASS-SUB GREATER THAN 30           00038900
+038700              GO TO 0050-LOSS-REPORT                              00039000
+038800           END-IF                                                 00039100
+038900        END-IF                                                    00039200
+039000     END-IF.                                                      00039300
+039100                                                                  00039400
+039200     IF L-STATE-N EQUAL 08 OR 10 OR 19 OR 32 OR 39 OR 45          00039500
+039300                           OR 12 OR 13 OR 14 OR 48 OR 38 OR 21    00039600
+039400*RTS-819627-B                                                     00039700
+039500*                          OR 09                                  00039800
+039600*RTS-1977960-BEG                                                  00039900
+039700*                          OR 09 OR 20                            00040000
+039710*RTS-2291940-BEG                                                  00040100
+039800*                          OR 09 OR 20 OR 02                      00040200
+039710*RTS-2301330-BEG                                                  00040300
+039800*                          OR 09 OR 20 OR 02 OR 44                00040400
+039801                           OR 09 OR 20 OR 02 OR 44 OR 11          00040500
+039810*RTS-2301330-END                                                  00040600
+039710*RTS-2398030-BEG                                                  00040700
+039801                           OR 47 OR 18                            00040800
+039810*RTS-2398030-END                                                  00040900
+039710*RTS-2463250-BEG                                                  00040910
+039801                           OR 36 OR 27                            00040920
+039810*RTS-2463250-END                                                  00040930
+039710*RTS-2579590-BEG                                                  00040940
+039801                           OR 15                                  00040941
+039710*RTS-2579590-END                                                  00040950
+039810*RTS-2291940-END                                                  00041000
+039900*RTS-1977960-END                                                  00041100
+040000*RTS-819627-E                                                     00041200
+040100        IF L80-INDEMNITY-RPTD-N  GREATER THAN ZEROES OR           00041300
+040200           L80-MEDICAL-RPTD-N  GREATER THAN ZEROES                00041400
+040300           IF L80-INJURY-CODE EQUAL 1 OR                          00041500
+040400              L80-INJURY-CODE EQUAL 2                             00041600
+040500              MOVE 'Y' TO REJECT-IND-1                            00041700
+040600                                                                  00041800
+040700*RTS-1377750-BEG                                                  00041900
+040800           IF L80-CLAIM-STATUS  NOT EQUAL  '1'                    00042000
+040900*RTS-1377750-END                                                  00042100
+041000             IF  L80-INJURY-CODE = ('1' OR '2')                   00042200
+041100                MOVE 'Y' TO REJECT-IND-5                          00042300
+041200             END-IF                                               00042400
+041300*RTS-1377750-BEG                                                  00042500
+041400           END-IF                                                 00042600
+041500*RTS-1377750-END                                                  00042700
+041600             IF  L80-CLASS-CODE = ('9740' OR '9741')              00042800
+041700                MOVE 'Y' TO REJECT-IND-4                          00042900
+041800             END-IF                                               00043000
+041900             IF  L80-INJURY-PART = (99 OR 09)                     00043100
+042000D               DISPLAY 'BODY PART 99 D'                          00043200
+042100                MOVE 'Y' TO REJECT-IND-6                          00043300
+042200             END-IF                                               00043400
+042300                                                                  00043500
+042400             PERFORM 0040-LOSSES-CLASS-CHK                        00043600
+042500               VARYING PREM-CLASS-SUB                             00043700
+042600                 FROM 1 BY 1                                      00043800
+042700                   UNTIL PREM-CLASS-SUB GREATER THAN 30           00043900
+042800              GO TO 0050-LOSS-REPORT                              00044000
+042900           END-IF                                                 00044100
+043000        END-IF                                                    00044200
+043100     END-IF.                                                      00044300
+043200                                                                  00044400
+043300*RTS-1377750-BEG                                                  00044500
+043400     IF  (L80-CLAIM-STATUS  EQUAL  '1'  AND                       00044600
+043500         L80-INJURY-CODE = ('1' OR '2'))                          00044700
+043600         PERFORM 0040-LOSSES-CLASS-CHK                            00044800
+043700            VARYING PREM-CLASS-SUB                                00044900
+043800               FROM 1 BY 1                                        00045000
+043900                  UNTIL PREM-CLASS-SUB GREATER THAN 30            00045100
+044000         GO TO 0050-LOSS-REPORT                                   00045200
+044100     ELSE                                                         00045300
+044200*RTS-1377750-END                                                  00045400
+044300     IF  L80-INJURY-CODE = ('1' OR '2')                           00045500
+044400         MOVE 'Y' TO REJECT-IND-5                                 00045600
+044500         PERFORM 0040-LOSSES-CLASS-CHK                            00045700
+044600            VARYING PREM-CLASS-SUB                                00045800
+044700               FROM 1 BY 1                                        00045900
+044800                  UNTIL PREM-CLASS-SUB GREATER THAN 30            00046000
+044900         GO TO 0050-LOSS-REPORT                                   00046100
+045000     END-IF.                                                      00046200
+045100                                                                  00046300
+045200* RTS 913920 *********** BEGIN                                    00046400
+045300     IF  L-STATE-N EQUAL 29  AND                                  00046500
+045400         L80-INJURY-CODE = '9'                                    00046600
+045500         MOVE 'Y' TO REJECT-IND-7                                 00046700
+045600         PERFORM 0040-LOSSES-CLASS-CHK                            00046800
+045700            VARYING PREM-CLASS-SUB                                00046900
+045800               FROM 1 BY 1                                        00047000
+045900                  UNTIL PREM-CLASS-SUB GREATER THAN 30            00047100
+046000         GO TO 0050-LOSS-REPORT                                   00047200
+046100     END-IF.                                                      00047300
+046200* RTS 913920 *********** END                                      00047400
+046300                                                                  00047500
+046400     IF  L80-CLASS-CODE = ('9740' OR '9741')                      00047600
+046500         MOVE 'Y' TO REJECT-IND-4                                 00047700
+046600         PERFORM 0040-LOSSES-CLASS-CHK                            00047800
+046700            VARYING PREM-CLASS-SUB                                00047900
+046800               FROM 1 BY 1                                        00048000
+046900                  UNTIL PREM-CLASS-SUB GREATER THAN 30            00048100
+047000         GO TO 0050-LOSS-REPORT                                   00048200
+047100     END-IF.                                                      00048300
+047200                                                                  00048400
+047300*    IF  L-STATE-N NOT EQUAL 29                                   00048500
+047400     IF  L80-INJURY-PART = (99 OR 09)                             00048600
+047500D        DISPLAY 'BODY PART 99 E'                                 00048700
+047600         MOVE 'Y' TO REJECT-IND-6                                 00048800
+047700         PERFORM 0040-LOSSES-CLASS-CHK                            00048900
+047800            VARYING PREM-CLASS-SUB                                00049000
+047900               FROM 1 BY 1                                        00049100
+048000                  UNTIL PREM-CLASS-SUB GREATER THAN 30            00049200
+048100         GO TO 0050-LOSS-REPORT                                   00049300
+048200     END-IF.                                                      00049400
+048300*    END-IF.                                                      00049500
+048400                                                                  00049600
+048500     IF K10-CANCEL-DATE EQUAL K10-EFF-DATE                        00049700
+048600        MOVE 'Y' TO REJECT-IND-3                                  00049800
+048700        GO TO 0050-LOSS-REPORT.                                   00049900
+048800                                                                  00050000
+048900                                                                  00050100
+049000     IF L-STATE NOT = K40-STATE OR                                00050200
+049100       K40-GOVERNING-CLASS = HIGH-VALUE OR                        00050300
+049200       PREM-CLASS (+1) = SPACE                                    00050400
+049300         MOVE 'Y' TO REJECT-IND-2                                 00050500
+049400         GO TO 0050-LOSS-REPORT.                                  00050600
+049500*********                                                         00050700
+049600* CLASS CODE NOT IN PREMIUM CLASS TABLE - GO TO LOSS REPORT       00050800
+049700*********                                                         00050900
+049800                                                                  00051000
+049900*    SET PREM-CLASS-SUB TO WS-ZEROS.                              00051100
+050000     PERFORM 0040-LOSSES-CLASS-CHK                                00051200
+050100         VARYING PREM-CLASS-SUB                                   00051300
+050200             FROM 1 BY 1                                          00051400
+050300                 UNTIL PREM-CLASS-SUB GREATER THAN 30.            00051500
+050400                                                                  00051600
+050500     IF  LOSS-CLASS-FOUND                                         00051700
+050600         GO TO 0060-BLANK-TRANSM-CHK                              00051800
+050700     ELSE                                                         00051900
+050800         GO TO 0050-LOSS-REPORT.                                  00052000
+050900                                                                  00052100
+051000                                                                  00052200
+051100 0040-LOSSES-CLASS-CHK.                                           00052300
+051200                                                                  00052400
+051300     IF  PREM-CLASS (PREM-CLASS-SUB)                              00052500
+051400         EQUAL TO L80-CLASS-CODE                                  00052600
+051500         MOVE 'Y'    TO LOSS-CLASS-FOUND-SW                       00052700
+051600         SET  PREM-CLASS-SUB  TO  30                              00052800
+051700     ELSE                                                         00052900
+051800     IF  PREM-CLASS-SUB GREATER THAN 30  OR                       00053000
+051900         PREM-CLASS (PREM-CLASS-SUB) = SPACE                      00053100
+052000         MOVE 'Y' TO REJECT-IND-2                                 00053200
+052100         SET  PREM-CLASS-SUB  TO  30.                             00053300
+052200                                                                  00053400
+052300**********                                                        00053500
+052400* LOSS REPORT                                                     00053600
+052500*********                                                         00053700
+052600 0050-LOSS-REPORT.                                                00053800
+052700* CALL WCOMP078 - LOSS REPORT PRINT LINE 1                        00053900
+052800                                                                  00054000
+052900     CALL  'W610S001'  USING  LINKAGE-RETURN-CODE                 00054100
+053000                              K10-RECORD                          00054200
+053100                              K40-RECORD                          00054300
+053200                              LINK-RECORD                         00054400
+053300                              POLICY-SWITCHES                     00054500
+053400                              REJECT-INDICATORS.                  00054600
+053500                                                                  00054700
+053600     IF LINKAGE-RETURN-CODE  NOT EQUAL  ZEROES                    00054800
+053700         GO TO 0110-RETURN-CONTROL.                               00054900
+053800                                                                  00055000
+053900                                                                  00055100
+054000*TRJ  ***  START                                                  00055200
+054100                                                                  00055300
+054200     IF (REJECT-IND-1 NOT EQUAL SPACES) AND                       00055400
+054300        (REJECT-IND-2 NOT EQUAL SPACES)                           00055500
+054400        MOVE 'VW' TO L80-ACCIDENT-CENT                            00055600
+054500     ELSE                                                         00055700
+054600     IF (REJECT-IND-4 NOT EQUAL SPACES) AND                       00055800
+054700        (REJECT-IND-1 NOT EQUAL SPACES)                           00055900
+054800        MOVE 'YV' TO L80-ACCIDENT-CENT                            00056000
+054900     ELSE                                                         00056100
+055000     IF (REJECT-IND-5 NOT EQUAL SPACES) AND                       00056200
+055100        (REJECT-IND-1 NOT EQUAL SPACES)                           00056300
+055200        MOVE 'ZV' TO L80-ACCIDENT-CENT                            00056400
+055300* RTS 913920 *********** BEGIN                                    00056500
+055400     ELSE                                                         00056600
+055500     IF (REJECT-IND-7 NOT EQUAL SPACES) AND                       00056700
+055600        (REJECT-IND-1 NOT EQUAL SPACES)                           00056800
+055700        MOVE 'BV' TO L80-ACCIDENT-CENT                            00056900
+055800* RTS 913920 *********** END                                      00057000
+055900     ELSE                                                         00057100
+056000     IF (REJECT-IND-6 NOT EQUAL SPACES) AND                       00057200
+056100        (REJECT-IND-1 NOT EQUAL SPACES)                           00057300
+056200D       DISPLAY 'BODY PART 99 F'                                  00057400
+056300        MOVE 'AV' TO L80-ACCIDENT-CENT                            00057500
+056400     ELSE                                                         00057600
+056500*TRJ  ***  END                                                    00057700
+056600        IF (REJECT-IND-1 NOT EQUAL SPACES)                        00057800
+056700           IF L80-ACCIDENT-CENT= 'BB'                             00057900
+056800               MOVE 'BV' TO L80-ACCIDENT-CENT                     00058000
+056900           ELSE                                                   00058100
+057000               MOVE 'VV' TO L80-ACCIDENT-CENT                     00058200
+057100        ELSE                                                      00058300
+057200           IF (REJECT-IND-2 NOT EQUAL SPACES)                     00058400
+057300              MOVE 'WW' TO L80-ACCIDENT-CENT                      00058500
+057400           ELSE                                                   00058600
+057500              IF (REJECT-IND-3 NOT EQUAL SPACES)                  00058700
+057600                 MOVE 'XX' TO L80-ACCIDENT-CENT                   00058800
+057700              ELSE                                                00058900
+057800                 IF (REJECT-IND-4 NOT EQUAL SPACES)               00059000
+057900                    MOVE 'YY' TO L80-ACCIDENT-CENT                00059100
+058000                 ELSE                                             00059200
+058100                    IF (REJECT-IND-5 NOT EQUAL SPACES)            00059300
+058200                       MOVE 'ZZ' TO L80-ACCIDENT-CENT             00059400
+058300                    ELSE                                          00059500
+058400                       IF (REJECT-IND-6 NOT EQUAL SPACES)         00059600
+058500D                         DISPLAY 'BODY PART 99 G'                00059700
+058600                          MOVE 'AA' TO L80-ACCIDENT-CENT          00059800
+058700* RTS 913920 *********** BEGIN                                    00059900
+058800                       ELSE                                       00060000
+058900                       IF (REJECT-IND-7 NOT EQUAL SPACES)         00060100
+059000D                         DISPLAY 'NJ WITH INJURY CODE 9'         00060200
+059100                          MOVE 'BB' TO L80-ACCIDENT-CENT.         00060300
+059200* RTS 913920 *********** END                                      00060400
+059300                                                                  00060500
+059400        MOVE SPACES TO REJECT-IND-1.                              00060600
+059500        MOVE SPACES TO REJECT-IND-2.                              00060700
+059600        MOVE SPACES TO REJECT-IND-3.                              00060800
+059700        MOVE SPACES TO REJECT-IND-4.                              00060900
+059800        MOVE SPACES TO REJECT-IND-5.                              00061000
+059900        MOVE SPACES TO REJECT-IND-6.                              00061100
+060000* RTS 913920 *********** BEGIN                                    00061200
+060100        MOVE SPACES TO REJECT-IND-7.                              00061300
+060200* RTS 913920 *********** END                                      00061400
+060300                                                                  00061500
+060400**********                                                        00061600
+060500* CHECK FOR BLANK TRANSMITTAL                                     00061700
+060600**********                                                        00061800
+060700 0060-BLANK-TRANSM-CHK.                                           00061900
+060800     SET STATE-SUB TO L-STATE-N.                                  00062000
+060900                                                                  00062100
+061000* CHUBB CHANGE - 08/21/78 - E. MANAK                              00062200
+061100     IF STATE-SUB = (4 OR 55) AND                                 00062300
+061200         L80-LOSS-COVER-CODE = (90 OR 91) AND                     00062400
+061300         POLICY-SWITCHES NOT = SPACE                              00062500
+061400         MOVE SPACE TO STATE-TYPE-TRANSMITTAL (STATE-SUB).        00062600
+061500     IF STATE-TYPE-TRANSMITTAL (STATE-SUB) EQUAL TO SPACES        00062700
+061600         GO TO 0090-FIRST-RPT-CK.                                 00062800
+061700     IF L80-INDEMNITY-SUBROG-N NOT EQUAL TO ZEROS OR              00062900
+061800        L80-MEDICAL-SUBROG-N NOT EQUAL TO ZEROS                   00063000
+061900         GO TO 0080-LOSSES-INDV-RPT.                              00063100
+062000     IF L80-INJURY-CODE EQUAL TO '1' OR '2'                       00063200
+062100         GO TO 0080-LOSSES-INDV-RPT.                              00063300
+062200     IF STATE-SUB EQUAL TO (7 OR 29 OR 37 OR 42) AND              00063400
+062300        L80-INJURY-CODE EQUAL TO '3'                              00063500
+062400         GO TO 0080-LOSSES-INDV-RPT.                              00063600
+062500     IF STATE-SUB EQUAL TO 4 OR 7 OR 20 OR 29 OR 37 OR 42 OR 55   00063700
+062600         GO TO 0070-LOSSES-INDV-CHK.                              00063800
+062700     IF L80-INDEMNITY-RPTD-N GREATER THAN 14999                   00063900
+062800         GO TO 0080-LOSSES-INDV-RPT.                              00064000
+062900     GO TO 0090-FIRST-RPT-CK.                                     00064100
+063000                                                                  00064200
+063100**********                                                        00064300
+063200* CHECK LOSSES                                                    00064400
+063300**********                                                        00064500
+063400 0070-LOSSES-INDV-CHK.                                            00064600
+063500     IF STATE-SUB EQUAL TO (4 OR 55) AND                          00064700
+063600        L80-INDEMNITY-RPTD-N GREATER THAN 24999                   00064800
+063700         GO TO 0080-LOSSES-INDV-RPT.                              00064900
+063800     IF STATE-SUB EQUAL TO 20 AND                                 00065000
+063900        L80-INDEMNITY-RPTD-N GREATER THAN 29999                   00065100
+064000         GO TO 0080-LOSSES-INDV-RPT.                              00065200
+064100     IF STATE-SUB EQUAL TO 29 AND                                 00065300
+064200        L80-INDEMNITY-RPTD-N GREATER THAN 2999                    00065400
+064300         GO TO 0080-LOSSES-INDV-RPT.                              00065500
+064400* CHUBB CHANGE - 08/21/78 - E. MANAK                              00065600
+064500     IF STATE-SUB NOT EQUAL (04 AND 20 AND 29 AND 55) AND         00065700
+064600       (L80-INDEMNITY-RPTD-N GREATER THAN 9999 OR                 00065800
+064700        L80-MEDICAL-RPTD-N GREATER THAN 9999)                     00065900
+064800         GO TO 0080-LOSSES-INDV-RPT.                              00066000
+064900     GO TO 0090-FIRST-RPT-CK.                                     00066100
+065000                                                                  00066200
+065100**********                                                        00066300
+065200* LOSSES REPORT                                                   00066400
+065300**********                                                        00066500
+065400 0080-LOSSES-INDV-RPT.                                            00066600
+065500*DH  WCOMP085 WOULD NOT ASSIGN A SERIAL NO WITHOUT A              00066700
+065600*DH  TRANSMITTAL NO                                               00066800
+065700*DH  IF POLICY-SWITCHES NOT = SPACE                               00066900
+065800*DH    MOVE SPACE TO STATE-TYPE-TRANSMITTAL (STATE-SUB).          00067000
+065900* CALL WCOMP078 - GENERATE STOCK PAPER REPORTS                    00067100
+066000     CALL 'W610S002' USING K10-RECORD                             00067200
+066100                           K40-RECORD                             00067300
+066200                           LINK-RECORD                            00067400
+066300                           POLICY-SWITCHES.                       00067500
+066400                                                                  00067600
+066500**********                                                        00067700
+066600* FIRST REPORT CHECK                                              00067800
+066700**********                                                        00067900
+066800 0090-FIRST-RPT-CK.                                               00068000
+066900                                                                  00068100
+067000     IF  K10-FIRST-RPT-INDICATOR  EQUAL  SPACE                    00068200
+067100     AND FIRST-REPORT-SW  EQUAL  SPACE                            00068300
+067200         MOVE  'NG'  TO  L-CARD-KIND                              00068400
+067300         GO TO  0110-RETURN-CONTROL.                              00068500
+067400                                                                  00068600
+067500*TJ* IF  L80-CLAIM-STATUS  EQUAL  '1'                             00068700
+067600*TJ* AND L80-INDEMNITY-RPTD-N  EQUAL  ZEROS                       00068800
+067700*TJ* AND L80-MEDICAL-RPTD-N  EQUAL  ZEROS                         00068900
+067800                                                                  00069000
+067900     MOVE  'Y'  TO  L80-INDV-CLAIM-SW.                            00069100
+068000                                                                  00069200
+068100*TJ*     GO TO  0110-RETURN-CONTROL.                              00069300
+068200                                                                  00069400
+068300* CALL WCOMP077 - BUILD GROUP LOSS AND CATR TABLE                 00069500
+068400*TJ* CALL  'W610L001'  USING  CATR-RECD                           00069600
+068500*TJ*                          K10-RECORD                          00069700
+068600*TJ*                          LINK-RECORD.                        00069800
+068700                                                                  00069900
+068800**********                                                        00070000
+068900* LOSS TOTALS                                                     00070100
+069000**********                                                        00070200
+069100                                                                  00070300
+069200 0100-TOTAL-LOSSES.                                               00070400
+069300                                                                  00070500
+069400     ADD 1 TO STATE-TOT-NO-CLAIMS.                                00070600
+069500     ADD L80-INDEMNITY-RPTD-N TO STATE-INDEM-TOT.                 00070700
+069600     ADD L80-MEDICAL-RPTD-N TO STATE-MED-TOT.                     00070800
+069700**** W.O  S-20302 BEGIN.                                          00070900
+069800     ADD L80-INDEMNITY-PAID-N TO STATE-INDEM-PAID-TOT.            00071000
+069900     IF L80-INDEMNITY-SUBROG-N GREATER THAN ZEROES                00071100
+070000       SUBTRACT L80-INDEMNITY-SUBROG-N FROM STATE-INDEM-PAID-TOT. 00071200
+070100     ADD L80-MEDICAL-PAID-N   TO STATE-MED-PAID-TOT.              00071300
+070200     IF L80-MEDICAL-SUBROG-N GREATER THAN ZEROES                  00071400
+070300       SUBTRACT L80-MEDICAL-SUBROG-N FROM STATE-MED-PAID-TOT.     00071500
+070400     ADD L80-ATTY-FEES        TO STATE-EMP-ATTY-TOT.              00071600
+070500*RTS-1054571-B                                                    00071700
+070600     ADD L80-CLMT-ATTY-FEES   TO STATE-CLMT-ATTY-FEE-TOT.         00071800
+070700*RTS-1054571-E                                                    00071900
+070800     ADD L80-ALAE-PAID        TO STATE-ALAE-PAID-TOT.             00072000
+070900     ADD L80-ALAE-INCURRED    TO STATE-ALAE-INCURRED-TOT.         00072100
+071000**** W.O  S-20302 END.                                            00072200
+071100                                                                  00072300
+071200     IF  L-CARD-KIND  EQUAL  '80'                                 00072400
+071300         IF  L80-INJURY-CODE  EQUAL  '6'                          00072500
+071400             IF ((L80-MEDICAL-RPTD-N > 500  AND                   00072600
+071500                  L-STATE EQUAL '29')                             00072700
+071600                OR                                                00072800
+071700***S22924****                                                     00072900
+071800                  (L80-MEDICAL-RPTD-N > 1000  AND                 00073000
+071900                   L-STATE EQUAL '12')                            00073100
+072000                OR                                                00073200
+072100                  (L80-MEDICAL-RPTD-N > 2000  AND                 00073300
+072200***S22956****                                                     00073400
+072300***                L-STATE NOT EQUAL '29'))                       00073500
+072400***S22924****                                                     00073600
+072500***                L-STATE NOT EQUAL '29' AND '21'))              00073700
+072600                   L-STATE NOT EQUAL '29' AND '21' AND '12'))     00073800
+072700                 MOVE  'Y'  TO  L80-INDV-CLAIM-SW                 00073900
+072800             ELSE                                                 00074000
+072900             IF  L80-CLAIM-STATUS  EQUAL  '0'                     00074100
+073000                 MOVE  'Y'  TO  L80-INDV-CLAIM-SW                 00074200
+073100             ELSE                                                 00074300
+073200             IF  L-SUB-ENTRY  NOT EQUAL  SPACES                   00074400
+073300                 MOVE  'Y'  TO  L80-INDV-CLAIM-SW                 00074500
+073400             ELSE                                                 00074600
+073500                 NEXT SENTENCE                                    00074700
+073600         ELSE                                                     00074800
+073700             MOVE  'Y'      TO  L80-INDV-CLAIM-SW.                00074900
+073800     IF L80-CLAIM-STATUS = 0 GO TO 0110-RETURN-CONTROL.           00075000
+073900     IF L80-INJURY-CODE NOT = 5 AND 6 OR                          00075100
+074000       L80-INJURY-CODE = 5 AND L-STATE NOT = 04 AND 55            00075200
+074100         GO TO 0110-RETURN-CONTROL.                               00075300
+074200     IF L80-LOSS-COVER-CODE NOT = SPACE OR                        00075400
+074300       L80-INDEMNITY-SUBROG GREATER ZERO OR                       00075500
+074400       L80-MEDICAL-SUBROG GREATER ZERO                            00075600
+074500         GO TO 0110-RETURN-CONTROL.                               00075700
+074600     COMPUTE TOTAL-RPTD = L80-INDEMNITY-RPTD-N +                  00075800
+074700       L80-MEDICAL-RPTD-N.                                        00075900
+074800     IF L-STATE NOT = 07 AND 37 AND TOTAL-RPTD GREATER 749 OR     00076000
+074900       L-STATE = 29 AND TOTAL-RPTD GREATER 329                    00076100
+075000         GO TO 0110-RETURN-CONTROL.                               00076200
+075100     MOVE SPACE TO L80-INDV-CLAIM-SW.                             00076300
+075200                                                                  00076400
+075300**********                                                        00076500
+075400* RETURN TO CALLING PROGRAM                                       00076600
+075500**********                                                        00076700
+075600 0110-RETURN-CONTROL.                                             00076800
+075700                                                                  00076900
+075800     GOBACK.                                                      00077000

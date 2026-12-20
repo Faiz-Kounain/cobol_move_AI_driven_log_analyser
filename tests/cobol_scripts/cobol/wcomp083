@@ -1,0 +1,914 @@
+00001  ID DIVISION.                                                     04/14/08
+00002  PROGRAM-ID. WCOMP083.                                            WCOMP083
+00003 *DATE-COMPILED.                                                   07 LV146
+00004 *REMARKS.                                                         WCOMP083
+00005 ****************************************************************  WCOMP083
+00006 *    CATALOG NAME  -  WCOMP083.                                      CL*97
+00007 *    PROGRAM NAME  -  UNIT STAT COMBINE 1ST REPORTS TAPES,           CL*99
+00008 *                     CORRECTIONS TAPES AND SUBSEQUENT LOSS TAPES    CL*99
+00009 *    PROCESSING    -  THIS MODULE COMBINES THE 1ST REPORT TAPES      CL*97
+00010 *                     WITH THE CORRECTION TAPES AND THE TAPES FOR    CL*99
+00011 *                     SUBSEQUENT LOSSES.                             CL*99
+00012 *                                                                    CL*99
+00013 ****************************************************************  WCOMP083
+00014 * DATE    RTS     VER   BY   DESCRIPTION                             CL*93
+00015 *          #       #                                                 CL*93
+00016 * 05/05  572410   01    TJ   AUTOMATE THE CORRECTION REPORTING       CL*97
+00017 * 12/05  PROD FIX 03    TJ   ADD PARM FOR STATE AND TOTALS           CL112
+00018 * 02/06  663940   04    TJ   ADD NEW ICR REPORTS                     CL113
+00019 * 01/07  823850   05    TJ   CNG NEW JERSEY ICR REPORT SELECT        CL123
+00020 * 04/07  853410   06    TJ   ADD COPY OF TRANSFER FILE REPORT        CL144
+00021 * 04/08  819627   07    TJ   ADD MASS.(INCREASE NAME FIELD SIZE)     CL146
+00022 *        819627         TJ   ADD UPDATE TYPE FOR ICR REQUIREMENT     CL146
+00023 ****************************************************************     CL*93
+00024  ENVIRONMENT DIVISION.                                            WCOMP083
+00025  CONFIGURATION SECTION.                                           WCOMP083
+00026  SOURCE-COMPUTER. IBM-370-3084.                                   WCOMP083
+00027  OBJECT-COMPUTER. IBM-370-3084.                                   WCOMP083
+00028                                                                      CL*97
+00029  INPUT-OUTPUT SECTION.                                            WCOMP083
+00030  FILE-CONTROL.                                                    WCOMP083
+00031                                                                   WCOMP083
+00032      SELECT BUREAU-1ST        ASSIGN TO FIRSTRPT.                    CL*98
+00033      SELECT BUREAU-CORR       ASSIGN TO CORRINPT.                    CL*98
+00034      SELECT BUREAU-LOSS       ASSIGN TO LOSSINPT.                    CL106
+00035      SELECT BUREAU-OUT        ASSIGN TO BUREAOUT.                    CL*98
+00036      SELECT ICR-PRINT-FILE    ASSIGN TO ICRPRINT.                    CL118
+00037      SELECT COPY-PRT-FILE     ASSIGN TO CPPRTFLE.                    CL125
+00038                                                                      CL**4
+00039  DATA DIVISION.                                                   WCOMP083
+00040  FILE SECTION.                                                    WCOMP083
+00041                                                                   WCOMP083
+00042 **********                                                        WCOMP083
+00043 * BUREAU 1ST REPORTS FILE - INPUT -  DISK - 250 CHARACTERS           CL*98
+00044 **********                                                        WCOMP083
+00045  FD  BUREAU-1ST                                                      CL*98
+00046      BLOCK CONTAINS 0 RECORDS.                                       CL*98
+00047                                                                      CL*98
+00048  01  BUREAU-1ST-RECORD.                                              CL*98
+00049      05  BUREAU-1ST-LINK-DATA.                                       CL120
+00050          10  FILLER                                  PIC X(040).     CL120
+00051          10  BUREAU-1ST-REC-TYPE                     PIC X(001).     CL120
+00052      05  BUREAU-1ST-REC-CNT                          PIC 9(008).     CL*99
+00053      05  BUREAU-1ST-UNIT-CNT                         PIC 9(007).     CL*99
+00054      05  FILLER                                      PIC X(194).     CL*99
+00055                                                                   WCOMP083
+00056 **********                                                           CL*98
+00057 * BUREAU CORRECTIONS FILE - INPUT -  DISK - 250 CHARACTERS           CL*98
+00058 **********                                                           CL*98
+00059  FD  BUREAU-CORR                                                     CL*98
+00060      BLOCK CONTAINS 0 RECORDS.                                       CL*98
+00061                                                                      CL*98
+00062  01  BUREAU-CORR-RECORD.                                             CL*98
+00063      05  BUREAU-CORR-LINK-DATA                       PIC X(041).     CL*98
+00064      05  BUREAU-CORR-REC-CNT                         PIC 9(008).     CL*99
+00065      05  BUREAU-CORR-UNIT-CNT                        PIC 9(007).     CL*99
+00066      05  FILLER                                      PIC X(194).     CL*99
+00067                                                                      CL*98
+00068 **********                                                           CL*98
+00069 * BUREAU SUBSEQUENT LOSS FILE - INPUT -  DISK - 250 CHARACTERS       CL*98
+00070 **********                                                           CL*98
+00071  FD  BUREAU-LOSS                                                     CL106
+00072      BLOCK CONTAINS 0 RECORDS.                                       CL106
+00073                                                                      CL106
+00074  01  BUREAU-LOSS-RECORD.                                             CL106
+00075      05  BUREAU-LOSS-LINK-DATA.                                      CL120
+00076          10  FILLER                                  PIC X(040).     CL120
+00077          10  BUREAU-LOSS-REC-TYPE                    PIC X(001).     CL120
+00078      05  BUREAU-LOSS-REC-CNT                         PIC 9(008).     CL106
+00079      05  BUREAU-LOSS-UNIT-CNT                        PIC 9(007).     CL106
+00080      05  FILLER                                      PIC X(194).     CL106
+00081                                                                      CL*98
+00082 **********                                                           CL*98
+00083 * BUREAU SUBSEQUENT LOSS FILE - INPUT -  DISK - 250 CHARACTERS       CL*98
+00084 **********                                                           CL*98
+00085  FD  BUREAU-OUT                                                      CL*98
+00086      BLOCK CONTAINS 0 RECORDS.                                       CL*98
+00087                                                                      CL*98
+00088  01  BUREAU-OUT-RECORD                               PIC X(250).     CL*98
+00089                                                                      CL114
+00090 **********                                                           CL114
+00091 * ICR REQUIRED REPORT         - OUTPUT -  132 CHARACTERS             CL114
+00092 **********                                                           CL114
+00093  FD  ICR-PRINT-FILE.                                                 CL114
+00094                                                                      CL114
+00095  01  ICR-PRINT-REC        PIC X(132).                                CL117
+00096                                                                      CL**6
+00097 **8*******                                                           CL124
+00098 * COPY OF RECORDS SENT TO BUREAU          132 CHARACTERS             CL124
+00099 **********                                                           CL124
+00100  FD  COPY-PRT-FILE.                                                  CL142
+00101 *    BLOCK CONTAINS 0 RECORDS.                                       CL142
+00102                                                                      CL124
+00103  01  COPY-PRT-RECORD.                                                CL125
+00104 *    05  COPY-PRT-CC                 PIC X(01).                      CL141
+00105      05  COPY-PRT-LINE               PIC X(132).                     CL125
+00106                                                              EJECTWCOMP083
+00107 ******************************************************************WCOMP083
+00108  WORKING-STORAGE SECTION.                                         WCOMP083
+00109 ******************************************************************WCOMP083
+00110                                                                   WCOMP083
+00111  01  WK-WORK-FIELDS.                                                 CL*99
+00112      05  WK-ALL-NINES                     PIC  X(041) VALUE          CL101
+00113                '99999999999999999999999999999999999999999'.          CL*99
+00114      05  WK-READ-1ST                      PIC S9(010) VALUE ZERO.    CL101
+00115      05  WK-READ-CORR                     PIC S9(010) VALUE ZERO.    CL101
+00116      05  WK-READ-LOSS                     PIC S9(010) VALUE ZERO.    CL101
+00117      05  WK-WRITTEN                       PIC S9(010) VALUE ZERO.    CL101
+00118                                                                      CL101
+00119                                                                      CL101
+00120  01  WK-ACCUM-FIELDS.                                                CL108
+00121      05  WK-ACCUM-1ST                     PIC S9(010) VALUE ZERO.    CL108
+00122      05  WK-ACCUM-CORR                    PIC S9(010) VALUE ZERO.    CL108
+00123      05  WK-ACCUM-LOSS                    PIC S9(010) VALUE ZERO.    CL108
+00124      05  WK-ACCUM-ALL                     PIC S9(010) VALUE ZERO.    CL108
+00125      05  WK-ACCUM-DISPLAY                 PIC ZZZZZZZZZ9.            CL110
+00126                                                                      CL*99
+00127  01  WK-SWITCHES.                                                    CL103
+00128      05  END-OF-FILE-SW                   PIC X(001) VALUE SPACE.    CL*99
+00129          88  END-OF-FILE                             VALUE 'Y'.      CL*99
+00130                                                                      CL*99
+00131  01  WK-9999-RECORD.                                                 CL*99
+00132      05  WK-9999-LINK-DATA                PIC X(041) VALUE SPACES.   CL*99
+00133      05  WK-9999-REC-CNT                  PIC 9(008) VALUE ZEROS.    CL*99
+00134      05  WK-9999-UNIT-CNT                 PIC 9(007) VALUE ZEROS.    CL*99
+00135      05  FILLER                           PIC X(209) VALUE SPACES.   CL*99
+00136                                                                      CL114
+00137                                                              EJECT   CL114
+00138 ******************************************************************   CL114
+00139 *        BUREA RECORD                                                CL115
+00140 ******************************************************************   CL114
+00141  01  BUREAU-WK-RECD.                                                 CL115
+00142      05  BUREAU-LINK-DATA.                                           CL115
+00143          10  BLK-CARRIER-NO                          PIC X(5).       CL115
+00144          10  BLK-POLICY-NO.                                          CL134
+00145              15  BLK-POLNO.                                          CL133
+00146                  20  BLK-POLNO-2POS            PIC X(3).             CL133
+00147                  20  BLK-POLNO-8POS            PIC X(7).             CL133
+00148              15  FILLER REDEFINES BLK-POLNO.                         CL133
+00149                  20  FILLER OCCURS 10 TIMES                          CL133
+00150                             INDEXED BY POLNO-INDX.                   CL133
+00151                      25 POLNO-BYTE             PIC X.                CL133
+00152              15  BLK-POLNO-OVERFLOW            PIC X(8).             CL133
+00153          10  FILLER REDEFINES BLK-POLICY-NO.                         CL134
+00154              15  FILLER                        PIC X(3).             CL134
+00155              15  BLK-POLNO-OLD-WAY             PIC X(8).             CL134
+00156              15  FILLER                        PIC X(7).             CL134
+00157          10  BLK-CO6-POLNO  REDEFINES  BLK-POLICY-NO.                CL134
+00158              15  BLK-CO6-POL-PREFIX            PIC X(3).             CL134
+00159              15  BLK-CO6-POL-NO                PIC X(8).             CL134
+00160              15  FILLER                        PIC X(7).             CL134
+00161          10  BLK-CO8-POLNO  REDEFINES  BLK-POLICY-NO.                CL134
+00162              15  BLK-CO8-POL-PREFIX            PIC X(4).             CL134
+00163              15  BLK-CO8-POL-NO                PIC X(8).             CL134
+00164              15  FILLER                        PIC X(6).             CL134
+00165          10  BLK-CO3-CO5-POLNO  REDEFINES  BLK-POLICY-NO.            CL134
+00166              15  BLK-CO3-CO5-POL-PREFIX        PIC X(3).             CL134
+00167              15  BLK-CO3-CO5-POL-NO            PIC X(8).             CL134
+00168              15  FILLER                        PIC X(7).             CL134
+00169          10  BLK-SERIAL-CARD-NO.                                     CL115
+00170              15  BLK-ZERO-FILL                       PIC X(2).       CL115
+00171              15  BLK-SERIAL-NO                       PIC X(5).       CL115
+00172          10  BLK-STATE-NO                            PIC X(2).       CL115
+00173          10  BLK-STATE-NO-N  REDEFINES  BLK-STATE-NO PIC 9(2).       CL115
+00174          10  BLK-POLICY-EFF-DATE.                                    CL135
+00175              15  BLK-EFF-DATE.                                       CL133
+00176                  20  BLK-EFF-YY                      PIC X(2).       CL133
+00177                  20  BLK-EFF-MM                      PIC X(2).       CL133
+00178                  20  BLK-EFF-DD                      PIC X(2).       CL133
+00179              15  BLK-EFF-DATE-N                                      CL136
+00180                              REDEFINES  BLK-EFF-DATE PIC 9(6).       CL136
+00181          10  BLK-RPT-NO                              PIC X.          CL115
+00182          10  BLK-CORR-IND                            PIC X.          CL115
+00183                                                                      CL115
+00184      05  BUREAU-RECD1.                                               CL115
+00185          10  BR1-REC-TYPE                            PIC X.          CL115
+00186          10  BR1-POLICY-CONDITIONS.                                  CL115
+00187              15  BR1-EXCESS-COV90                    PIC X.          CL115
+00188              15  BR1-INTERSTATE-RATED91              PIC X.          CL115
+00189              15  BR1-ASSIGNED-RISK92                 PIC X.          CL115
+00190              15  BR1-CANCELED-POLICY93               PIC X.          CL115
+00191              15  BR1-ESTIMATED-AUDIT94               PIC X.          CL115
+00192              15  BR1-DISEASE-B95                     PIC X.          CL115
+00193              15  BR1-EXCLUDING-DISEASE96             PIC X.          CL115
+00194              15  BR1-CLERICAL-ERROR97                PIC X.          CL115
+00195              15  BR1-RETRO-RATED98                   PIC X.          CL115
+00196              15  BR1-NO-EXCESS-PAYROLL99             PIC X.          CL115
+00197              15  BR1-EXCESS-2BYTES                   PIC 9(2).       CL115
+00198          10  FILLER                                  PIC X(1).       CL115
+00199          10  BR1-EXP-DATE.                                           CL115
+00200              15  BR1-EXP-YY                          PIC X(2).       CL115
+00201              15  BR1-EXP-MM                          PIC X(2).       CL115
+00202              15  BR1-EXP-DD                          PIC X(2).       CL115
+00203          10  BR1-EXP-DATE-N  REDEFINES  BR1-EXP-DATE PIC 9(6).       CL115
+00204          10  BR1-RISK-ID-NO                          PIC X(9).       CL115
+00205          10  FILLER                                  PIC X(01).      CL115
+00206          10  BR1-PENDING-FILE-NO                     PIC 9(10).      CL115
+00207          10  BR1-TERM                                PIC X.          CL115
+00208          10  BR1-EMPLOYEE-LEASING-CODE               PIC X.          CL115
+00209          10  BR1-POL-IDENT-CODE                      PIC 9(02).      CL115
+00210          10  FILLER                                  PIC 9(02).      CL115
+00211          10  FILLER                                  PIC X(18).      CL115
+00212          10  BR1-REPLACE-RPT-IND                     PIC X(01).      CL115
+00213          10  FILLER                                  PIC X(16).      CL115
+00214          10  BR1-CORR-TYPE                           PIC X.          CL115
+00215          10  BR1-END-EFF-DATE.                                       CL115
+00216              15  BR1-END-EFF-YY                      PIC X(2).       CL115
+00217              15  BR1-END-EFF-MM                      PIC X(2).       CL115
+00218              15  BR1-END-EFF-DD                      PIC X(2).       CL115
+00219          10  BR1-END-EFF-DATE-N REDEFINES BR1-END-EFF-DATE           CL115
+00220                                                      PIC 9(6).       CL115
+00221          10  BR1-FED-EMP-ID-NO                       PIC 9(9).       CL115
+00222          10  FILLER                                  PIC X(8).       CL115
+00223          10  BR1-POLICY-CONDITION-TYPE.                              CL115
+00224              15  BR1-3YEAR-FIX-RATE                  PIC X.          CL115
+00225              15  BR1-MULTI-STATE                     PIC X.          CL115
+00226              15  BR1-INTERSTATE-RATED                PIC X.          CL115
+00227              15  BR1-ESTIMATE-EXP-IND                PIC X.          CL115
+00228              15  BR1-RETRO-RATED                     PIC X.          CL115
+00229              15  BR1-MID-TERM-CANCEL                 PIC X.          CL115
+00230              15  BR1-MANAGED-CARE-ORG-CODE           PIC X.          CL115
+00231          10  FILLER                                  PIC X(4).       CL115
+00232          10  BR1-POLICY-TYPE-ID-CODE.                                CL115
+00233              15  BR1-COVERAGE-TYPE                   PIC 9(2).       CL115
+00234              15  BR1-PLAN-IND-TYPE                   PIC 9(2).       CL115
+00235              15  BR1-NON-STD-TYPE                    PIC 9(2).       CL115
+00236          10  FILLER                                  PIC X(2).       CL115
+00237          10  BR1-DEDUCT-CODE.                                        CL115
+00238              15 BR1-DEDUCT-LOSS-CODE                 PIC 9(2).       CL115
+00239              15 BR1-DEDUCT-PER-CODE                  PIC 9(2).       CL115
+00240          10  BR1-DEDUCT-PERCENT                      PIC 9(2).       CL115
+00241          10  BR1-DEDUCT-PER-CLAIM                    PIC 9(9).       CL115
+00242          10  BR1-DEDUCT-AGGREGATE                    PIC 9(9).       CL115
+00243          10  BR1-PREV-RPT-NO                         PIC 9(2).       CL115
+00244          10  FILLER                                  PIC X.          CL115
+00245          10  BR1-PREV-CORR-IND                       PIC X.          CL115
+00246          10  BR1-PREV-CARRIER-NO                     PIC 9(5).       CL115
+00247          10  BR1-PREV-POLICY-NUMBER.                                 CL115
+00248              15  BR1-PREV-POLNO                      PIC X(10).      CL115
+00249              15  FILLER                              PIC X(8).       CL115
+00250          10  BR1-PREV-EFF-DATE.                                      CL115
+00251              15  BR1-PREV-EFF-YY                     PIC X(2).       CL115
+00252              15  BR1-PREV-EFF-MM                     PIC X(2).       CL115
+00253              15  BR1-PREV-EFF-DD                     PIC X(2).       CL115
+00254          10  BR1-PREV-EFF-DATE-N REDEFINES BR1-PREV-EFF-DATE         CL115
+00255                                                      PIC 9(6).       CL115
+00256          10  BR1-PREV-STATE-NO                       PIC X(2).       CL115
+00257          10  BR1-PREV-STATE-NO-N REDEFINES BR1-PREV-STATE-NO         CL115
+00258                                                      PIC 9(2).       CL115
+00259          10  BR1-PREV-BUREAU-NO                      PIC X(7).       CL115
+00260          10  FILLER                                  PIC X(19).      CL115
+00261          10  BR1-ASWG-UNIT-SUB-IND                   PIC X.          CL115
+00262                                                                      CL115
+00263 ***  BUREAU INSURED NAME RECORD  --------------------------------*   CL115
+00264      05  BUREAU-RECD2 REDEFINES BUREAU-RECD1.                        CL115
+00265          10  BR2-REC-TYPE                            PIC X.          CL115
+00266          10  BR2-INSD-NAME.                                          CL115
+00267              15  BR2-INSD-NAME1-1POS                 PIC X.          CL115
+00268              15  BR2-INSD-NAME-REST.                                 CL115
+00269                  20  BR2-INSD-NAME1-47POS            PIC X(47).      CL115
+00270                  20  BR2-INSD-NAME2                  PIC X(31).      CL115
+00271          10  BR2-INSD-NAME-TABLE  REDEFINES  BR2-INSD-NAME.          CL115
+00272              15  BR2-INSD-NM-TBL  OCCURS  79 TIMES   PIC X.          CL115
+00273          10  FILLER                                  PIC X(130).     CL115
+00274                                                                      CL115
+00275 **  BUREAU LOSS RECORD  ----------------------------------------*    CL115
+00276      05  BUREAU-RECD5 REDEFINES BUREAU-RECD1.                        CL115
+00277          10  BR5-REC-TYPE                            PIC X.          CL115
+00278          10  BR5-REC-DATA.                                           CL115
+00279              15  FILLER                              PIC X.          CL115
+00280              15  BR5-CLASS-CODE                      PIC X(4).       CL115
+00281              15  FILLER                              PIC X.          CL115
+00282              15  BR5-PREV-REPORTED-IND               PIC X.          CL115
+00283              15  BR5-LOSS-COV-CODE                   PIC X(2).       CL115
+00284              15  BR5-NUMBER-CLAIMS                   PIC X(4).       CL115
+00285              15  BR5-ACCIDENT-DATE.                                  CL115
+00286                  20  BR5-ACC-YY                      PIC X(2).       CL115
+00287                  20  BR5-ACC-MM                      PIC X(2).       CL115
+00288                  20  BR5-ACC-DD                      PIC X(2).       CL115
+00289              15  BR5-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.   CL115
+00290              15  BR5-CLAIM-STATUS                    PIC X.          CL115
+00291              15  FILLER                              PIC X(5).       CL115
+00292              15  BR5-INJURY-CODE                     PIC 9(02).      CL115
+00293              15  BR5-CAT-NUMBER                      PIC X(2).       CL115
+00294              15  BR5-INDEMNITY                       PIC 9(9).       CL115
+00295              15  BR5-MEDICAL                         PIC 9(9).       CL115
+00296              15  BR5-SOC-SECURITY-NO                 PIC 9(9).       CL115
+00297              15  FILLER                              PIC X(11).      CL115
+00298              15  BR5-UPDATE-TYPE                     PIC X.          CL115
+00299              15  FILLER                              PIC X.          CL115
+00300              15  BR5-LOSS-COND-CODE.                                 CL115
+00301                  20  BR5-ACT-LOSS-CODE               PIC 9(2).       CL115
+00302                  20  BR5-TYPE-LOSS-CODE              PIC 9(2).       CL115
+00303                  20  BR5-RECOVERY-LOSS-CODE          PIC 9(2).       CL115
+00304                  20  BR5-COVERAGE-LOSS-CODE          PIC 9(2).       CL115
+00305                  20  BR5-SETTLEMENT-LOSS-CODE        PIC 9(2).       CL115
+00306              15  FILLER                              PIC X(7).       CL115
+00307              15  BR5-JURISDICTION-STATE              PIC 9(2).       CL115
+00308              15  BR5-MANAGED-CARE-ORG-TYPE           PIC 9(2).       CL115
+00309              15  BR5-INJURY-DESC-CODE.                               CL115
+00310                  20  BR5-INJURY-PART                 PIC 9(2).       CL115
+00311                  20  BR5-INJURY-NATURE               PIC 9(2).       CL115
+00312                  20  BR5-INJURY-CAUSE                PIC 9(2).       CL115
+00313              15  BR5-OCCUPATION                      PIC X(18).      CL115
+00314              15  BR5-VOCATION-REHAB-IND              PIC X.          CL115
+00315              15  BR5-LUMP-SUM-IND                    PIC X.          CL115
+00316              15  BR5-FRAUD                           PIC X(2).       CL115
+00317              15  FILLER                              PIC X(2).       CL115
+00318              15  BR5-INDEMNITY-PAID                  PIC 9(9).       CL115
+00319              15  BR5-MEDICAL-PAID                    PIC 9(9).       CL115
+00320              15  BR5-CLAIM-ATTY-FEE                  PIC 9(9).       CL115
+00321              15  BR5-EMP-ATTY-FEE                    PIC 9(9).       CL115
+00322              15  BR5-DEDUCT-REIMBURSE                PIC 9(9).       CL115
+00323              15  FILLER                              PIC X(11).      CL115
+00324              15  BR5-ALAE-PAID                       PIC 9(9).       CL115
+00325              15  BR5-ALAE-INCURRED                   PIC 9(9).       CL115
+00326              15  FILLER                              PIC X(3).       CL115
+00327                                                                      CL115
+00328                                                              EJECT   CL124
+00329 **8***************************************************************   CL124
+00330 *        COPY OF RECORDS TO BUREAU                                   CL124
+00331 ******************************************************************   CL124
+00332  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.         CL126
+00333  01  LCP-CURRENT-DATE-68.                                            CL126
+00334      05  LCP-MONTH                 PIC X(2).                         CL126
+00335      05  FILLER                    PIC X VALUE '/'.                  CL126
+00336      05  LCP-DAY1                  PIC X(2).                         CL126
+00337      05  FILLER                    PIC X VALUE '/'.                  CL126
+00338      05  LCP-YEAR                  PIC X(2).                         CL126
+00339  01  LCP-DATE-NEW-74.                                                CL126
+00340      05  LCP-YEAR                  PIC X(2).                         CL126
+00341      05  LCP-MONTH                 PIC X(2).                         CL126
+00342      05  LCP-DAY1                  PIC X(2).                         CL126
+00343  01  LCP-ASA                       PIC X.                            CL132
+00344  01  COPY-PRTFILE-SW           PIC X(02) VALUE 'CL'.                 CL125
+00345      88  COPY-PRT-FILE-OPEN              VALUE 'OP'.                 CL125
+00346      88  COPY-PRT-FILE-CLOSED            VALUE 'CL'.                 CL125
+00347                                                                      CL125
+00348  01  COUNTERS-COPY.                                                  CL125
+00349      05  COPY-LINE-CTR           PIC S99 COMP-3 VALUE +60.           CL125
+00350      05  COPY-PAGE-CTR           PIC 999 COMP-3 VALUE 0.             CL125
+00351                                                                      CL115
+00352  01  COPY-HOLD-POLICY-NO         PIC X(18).                          CL128
+00353  01  COPY-HOLD-LIST-POLNO        PIC X(10) VALUE SPACES.             CL128
+00354                                                                      CL125
+00355  01  BUREAU-REPORT-PRINT-LINES.                                      CL125
+00356      05  BUREAU-RPT-HEADER1.                                         CL125
+00357          10  FILLER                  PIC X(16)                       CL125
+00358              VALUE 'RUN DATE........'.                               CL125
+00359          10  BUREAU-DATE-OUT         PIC X(08).                      CL125
+00360          10  FILLER                  PIC X(21) VALUE SPACES.         CL125
+00361          10  FILLER                  PIC X(41)                       CL125
+00362              VALUE 'WORKERS COMPENSATION UNIT STAT DEPARTMENT'.      CL125
+00363          10  FILLER                  PIC X(25) VALUE SPACES.         CL125
+00364          10  FILLER                  PIC X(20)                       CL125
+00365              VALUE 'REPORT=RWCPM07007001'.                           CL125
+00366          10  FILLER                  PIC X(01) VALUE SPACES.         CL125
+00367      05  BUREAU-RPT-HEADER2.                                         CL125
+00368          10  FILLER                  PIC X(16)                       CL125
+00369              VALUE 'VALUATION DATE..'.                               CL125
+00370          10  BUREAU-VAL-MM           PIC 99.                         CL125
+00371          10  FILLER                  PIC X   VALUE '/'.              CL125
+00372          10  BUREAU-VAL-YY           PIC 99.                         CL125
+00373          10  FILLER                  PIC X(22) VALUE SPACES.         CL125
+00374          10  FILLER                  PIC X(34)                       CL125
+00375              VALUE 'LISTING OF POLICY RECORDS SENT TO '.             CL125
+00376          10  BUREAU-OUT-CP           PIC X(13).                      CL145
+00377          10  FILLER                  PIC X(32) VALUE SPACES.         CL145
+00378          10  FILLER                  PIC X(07)                       CL125
+00379              VALUE 'PAGE   '.                                        CL125
+00380          10  PAGE-OUT                PIC X(03).                      CL125
+00381      05  BUREAU-RPT-HEADER3.                                         CL125
+00382          10  FILLER                  PIC X(30) VALUE SPACES.         CL125
+00383          10  FILLER                  PIC X(15)                       CL125
+00384              VALUE 'POLICY NUMBER: '.                                CL125
+00385          10  POLICY-NO-OUT           PIC X(12).                      CL125
+00386          10  FILLER                  PIC X(23) VALUE SPACES.         CL125
+00387          10  FILLER                  PIC X(10)                       CL125
+00388              VALUE 'EFF DATE: '.                                     CL125
+00389          10  EFF-DATE-OUT            PIC X(06).                      CL125
+00390          10  FILLER                  PIC X(14) VALUE SPACES.         CL125
+00391          10  EXP-DATE-OUT            PIC X(06).                      CL125
+00392          10  FILLER                  PIC X(16).                      CL125
+00393      05  BUREAU-DETAIL-1.                                            CL125
+00394          10  FILLER                  PIC X(102) VALUE SPACES.        CL125
+00395          10  FILLER                  PIC X(21)                       CL125
+00396              VALUE '1         1         1'.                          CL125
+00397      05  BUREAU-DETAIL-2.                                            CL125
+00398          10  FILLER                  PIC X(12) VALUE SPACES.         CL125
+00399          10  FILLER                  PIC X(30)                       CL125
+00400              VALUE '1         2         3         '.                 CL125
+00401          10  FILLER                  PIC X(30)                       CL125
+00402              VALUE '4         5         6         '.                 CL125
+00403          10  FILLER                  PIC X(30)                       CL125
+00404              VALUE '7         8         9         '.                 CL125
+00405          10  FILLER                  PIC X(21)                       CL125
+00406              VALUE '0         1         2'.                          CL125
+00407      05  BUREAU-DETAIL-3.                                            CL125
+00408          10  FILLER                  PIC X(03) VALUE SPACES.         CL125
+00409          10  FILLER                  PIC X(30)                       CL125
+00410              VALUE '1...5....0....5....0....5....0'.                 CL125
+00411          10  FILLER                  PIC X(30)                       CL125
+00412              VALUE '....5....0....5....0....5....0'.                 CL125
+00413          10  FILLER                  PIC X(30)                       CL125
+00414              VALUE '....5....0....5....0....5....0'.                 CL125
+00415          10  FILLER                  PIC X(30)                       CL125
+00416              VALUE '....5....0....5....0....5....0'.                 CL125
+00417          10  FILLER                  PIC X(05)                       CL125
+00418              VALUE '....5'.                                          CL125
+00419      05  BUREAU-DETAIL-5.                                            CL125
+00420          10  FILLER                  PIC X(03) VALUE SPACES.         CL125
+00421          10  BUREAU-PRINT-LINE       PIC X(125).                     CL125
+00422          10  FILLER                  PIC X(04) VALUE SPACES.         CL125
+00423                                                                      CL125
+00424      05  BUREAU-LISTING-RECORD.                                      CL125
+00425          10  BUREAU-1ST-125-LINE     PIC X(125).                     CL125
+00426          10  BUREAU-2ND-125-LINE     PIC X(125).                     CL125
+00427                                                                      CL133
+00428  01  ASSORTED-POLICY-NUMBER-STUFF.                                   CL133
+00429      05  CHECK-POLICY-NUMBER.                                        CL133
+00430          10  FILLER                PIC XX.                           CL133
+00431          10  CK-POLNO-LAST8        PIC X(8).                         CL133
+00432              88  OLD-POLNO-NEEDS-WCP-PREFIX                          CL133
+00433                                  VALUE '00100000' THRU '00999999'.   CL133
+00434              88  OLD-POLNO-NEEDS-SWCP-PREFIX                         CL133
+00435                                  VALUE '00010000' THRU '00099999'.   CL133
+00436      05  HOLD-BLK-POLNO            PIC X(10)  VALUE SPACES.          CL133
+00437      05  HOLD-REC1-POLNO           PIC X(18)  VALUE SPACES.          CL133
+00438      05  POLICY-NUMBER-TABLE.                                        CL133
+00439          10  POLICY-NUM-A.                                           CL133
+00440              15  POLICY-NO-A  OCCURS  7 TIMES  PIC X.                CL133
+00441          10  POLICY-NUM-B.                                           CL133
+00442              15  POLICY-NO-B  OCCURS  7 TIMES  PIC X.                CL133
+00443                                                                      CL133
+00444  01  SUBSCRIPTS.                                                     CL133
+00445      05  POLNO-SUB                 PIC 99    VALUE ZEROS.            CL133
+00446                                                                      CL132
+00447                                                              EJECT   CL115
+00448 ******************************************************************   CL115
+00449 *        ICR'S REQUIRED REPORT                                       CL115
+00450 ******************************************************************   CL115
+00451                                                                   WCOMP083
+00452  01  ICR-PRINT-MISCELLANEOUS.                                        CL114
+00453      05  SPACE-CTRL                        PIC 99    VALUE ZERO.     CL117
+00454      05  ICR-EDIT-YEAR.                                              CL121
+00455          10 ICR-EDIT-YEAR-1-2              PIC XX    VALUE SPACES.   CL121
+00456          10 ICR-EDIT-YEAR-3-4              PIC XX    VALUE SPACES.   CL121
+00457      05  ICR-LINES                         PIC 99    VALUE 99.       CL121
+00458      05  ICR-PG                            PIC 999   VALUE ZERO.     CL114
+00459          88  ANY-ICR-PAGE                  VALUE 1 THRU 999.         CL114
+00460      05  ICR-PRINT-IS-OPEN-SW              PIC X     VALUE 'N'.      CL114
+00461          88  ICR-PRINT-IS-OPEN                       VALUE 'Y'.      CL114
+00462          88  ICR-PRINT-IS-NOT-OPEN                   VALUE 'N'.      CL114
+00463      05  ICR-EFFECTIVE-DATE.                                         CL115
+00464          10 ICR-EFF-DATE-MM                PIC XX    VALUE SPACES.   CL115
+00465          10 FILLER                         PIC  X    VALUE '/'.      CL115
+00466          10 ICR-EFF-DATE-DD                PIC XX    VALUE SPACES.   CL115
+00467          10 FILLER                         PIC  X    VALUE '/'.      CL115
+00468          10 ICR-EFF-DATE-YY                PIC XX    VALUE SPACES.   CL115
+00469      05  ICR-EXPIRATION-DATE.                                        CL115
+00470          10 ICR-EXP-DATE-MM                PIC XX    VALUE SPACES.   CL115
+00471          10 FILLER                         PIC  X    VALUE '/'.      CL115
+00472          10 ICR-EXP-DATE-DD                PIC XX    VALUE SPACES.   CL115
+00473          10 FILLER                         PIC  X    VALUE '/'.      CL115
+00474          10 ICR-EXP-DATE-YY                PIC XX    VALUE SPACES.   CL115
+00475      05  ICR-STATE-NO                      PIC XX    VALUE SPACES.   CL117
+00476      05  ICR-NAME                          PIC X(48) VALUE SPACES.   CL117
+00477                                                                      CL114
+00478  01  PRT-ICR-HDG-REC1.                                               CL117
+00479      05  FILLER                      PIC X(47)   VALUE SPACES.       CL117
+00480      05  FILLER                      PIC X(39)                       CL117
+00481          VALUE '    SELECTIVE INSURANCE GROUP, INC.    '.            CL117
+00482      05  FILLER                      PIC X(08)   VALUE SPACES.       CL117
+00483      05  FILLER                      PIC X(30)   VALUE SPACES.       CL117
+00484      05  FILLER                      PIC X(05)   VALUE 'PAGE '.      CL117
+00485      05  PRT-PAGE                    PIC ZZ9     VALUE ZEROS.        CL117
+00486                                                                      CL117
+00487  01  PRT-ICR-HDG-REC2.                                               CL117
+00488      05  FILLER                      PIC X(51)   VALUE SPACES.       CL117
+00489      05  FILLER                      PIC X(31)                       CL117
+00490          VALUE 'WORKERS COMPENSATION DEPARTMENT'.                    CL117
+00491      05  FILLER                      PIC X(50)   VALUE SPACES.       CL117
+00492                                                                      CL117
+00493                                                                      CL117
+00494  01  PRT-ICR-HDG-REC3.                                               CL117
+00495      05  FILLER                      PIC X(48)   VALUE SPACES.       CL117
+00496      05  PRT-ISR-HDG-ST              PIC X(10)   VALUE SPACES.       CL118
+00497      05  FILLER                      PIC X(26)   VALUE               CL118
+00498          ' POLICIES REQUIRING AN ICR'.                               CL118
+00499      05  FILLER                      PIC X(48)   VALUE SPACES.       CL117
+00500                                                                      CL117
+00501  01  PRT-ICR-HDG-REC4.                                               CL117
+00502      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00503      05  FILLER                            PIC X(53) VALUE           CL117
+00504          'POLICY NUM     EFF DATE     EXP DATE     ST     CLAIM'.    CL117
+00505      05  FILLER                            PIC X(53) VALUE           CL117
+00506          ' NUMBER     NAME                                     '.    CL117
+00507      05  FILLER                            PIC X(18) VALUE SPACES.   CL117
+00508                                                                      CL117
+00509  01  PRT-ICR-HDG-REC5.                                               CL117
+00510      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00511      05  FILLER                            PIC X(53) VALUE           CL117
+00512          '__________     ________     ________     __     _____'.    CL117
+00513      05  FILLER                            PIC X(53) VALUE           CL117
+00514          '_______     ____                                     '.    CL117
+00515      05  FILLER                            PIC X(18) VALUE SPACES.   CL117
+00516                                                                      CL117
+00517  01  PRT-ICR-DETAIL-REC.                                             CL118
+00518      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00519      05  PRT-POLICY-NUMBER                 PIC X(10) VALUE SPACES.   CL117
+00520      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00521      05  PRT-EFFECTIVE-DATE                PIC X(08) VALUE SPACES.   CL117
+00522      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00523      05  PRT-EXPIRATION-DATE               PIC X(08) VALUE SPACES.   CL117
+00524      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00525      05  PRT-STATE                         PIC X(02) VALUE SPACES.   CL117
+00526      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00527      05  PRT-CLAIM-NUMBER                  PIC X(12) VALUE SPACES.   CL117
+00528      05  FILLER                            PIC X(05) VALUE SPACES.   CL117
+00529      05  PRT-NAME                          PIC X(48) VALUE SPACES.   CL117
+00530                                                                      CL117
+00531                                                              EJECTWCOMP083
+00532 ******************************************************************   CL108
+00533  LINKAGE SECTION.                                                    CL108
+00534 ******************************************************************   CL108
+00535                                                                      CL108
+00536  01  PARM-AREA.                                                      CL108
+00537      05 FILLER                             PIC XX.                   CL108
+00538      05 RUN-STATE                          PIC X(13).                CL145
+00539                                                                      CL114
+00540                                                             EJECT    CL108
+00541 ******************************************************************WCOMP083
+00542  PROCEDURE DIVISION   USING PARM-AREA.                               CL108
+00543 ******************************************************************WCOMP083
+00544                                                                   WCOMP083
+00545                                                                   WCOMP083
+00546   0000-MAINLINE.                                                     CL*99
+00547                                                                      CL*99
+00548      DISPLAY '*************************************************'. WCOMP083
+00549      DISPLAY '***                                           ***'. WCOMP083
+00550      DISPLAY '***              W C O M P 0 8 3              ***'.    CL*99
+00551      DISPLAY '***                                           ***'. WCOMP083
+00552      DISPLAY '*************************************************'. WCOMP083
+00553      DISPLAY ' '.                                                 WCOMP083
+00554                                                                   WCOMP083
+00555      OPEN  INPUT  BUREAU-1ST                                         CL*99
+00556                   BUREAU-CORR                                        CL106
+00557                   BUREAU-LOSS.                                       CL106
+00558                                                                   WCOMP083
+00559      OPEN  OUTPUT BUREAU-OUT                                         CL118
+00560                   ICR-PRINT-FILE                                     CL124
+00561                   COPY-PRT-FILE.                                     CL125
+00562                                                                      CL*99
+00563      PERFORM  0100-READ-BUREAU-1ST                                   CL*99
+00564                 UNTIL END-OF-FILE.                                   CL*99
+00565                                                                      CL100
+00566      MOVE  SPACES                  TO  END-OF-FILE-SW.               CL100
+00567                                                                      CL*99
+00568      PERFORM  0200-READ-BUREAU-CORR                                  CL100
+00569                 UNTIL END-OF-FILE.                                   CL100
+00570                                                                      CL100
+00571      MOVE  SPACES                  TO  END-OF-FILE-SW.               CL106
+00572                                                                      CL106
+00573      PERFORM  0300-READ-BUREAU-LOSS                                  CL106
+00574                 UNTIL END-OF-FILE.                                   CL106
+00575                                                                      CL108
+00576      DISPLAY '*************************************'.                CL108
+00577      DISPLAY '*************************************'.                CL108
+00578      DISPLAY '                                     '.                CL108
+00579      DISPLAY '   RECORD TOTALS FOR ' RUN-STATE ' TRANSFER'.          CL111
+00580      MOVE  WK-ACCUM-1ST          TO  WK-ACCUM-DISPLAY.               CL108
+00581      DISPLAY '    FIRST REPORTS   = ' WK-ACCUM-DISPLAY.              CL108
+00582      MOVE  WK-ACCUM-CORR         TO  WK-ACCUM-DISPLAY.               CL108
+00583      DISPLAY '    CORRECTIONS     = ' WK-ACCUM-DISPLAY.              CL108
+00584      MOVE  WK-ACCUM-LOSS         TO  WK-ACCUM-DISPLAY.               CL108
+00585      DISPLAY '    LOSS SUBSEQUENT = ' WK-ACCUM-DISPLAY.              CL108
+00586      COMPUTE WK-ACCUM-ALL = WK-ACCUM-1ST +                           CL126
+00587                             WK-ACCUM-CORR +                          CL108
+00588                             WK-ACCUM-LOSS.                           CL108
+00589      MOVE  WK-ACCUM-ALL          TO  WK-ACCUM-DISPLAY.               CL108
+00590      DISPLAY '    TOTAL           = ' WK-ACCUM-DISPLAY.              CL108
+00591      DISPLAY '                                     '.                CL108
+00592      DISPLAY '*************************************'.                CL108
+00593      DISPLAY '*************************************'.                CL108
+00594                                                                      CL100
+00595      CLOSE BUREAU-1ST                                                CL*99
+00596            BUREAU-CORR                                               CL*99
+00597            BUREAU-LOSS                                               CL106
+00598            BUREAU-OUT                                                CL118
+00599            ICR-PRINT-FILE                                            CL124
+00600            COPY-PRT-FILE.                                            CL125
+00601                                                                      CL*99
+00602      STOP RUN.                                                       CL*99
+00603                                                                      CL100
+00604  0100-READ-BUREAU-1ST.                                               CL*99
+00605                                                                   WCOMP083
+00606      ADD 1 TO WK-READ-1ST.                                           CL*99
+00607                                                                   WCOMP083
+00608      READ BUREAU-1ST                                                 CL*99
+00609          AT END                                                      CL*99
+00610              MOVE  'Y'             TO  END-OF-FILE-SW.               CL*99
+00611                                                                   WCOMP083
+00612      IF  END-OF-FILE                                                 CL104
+00613          CONTINUE                                                    CL104
+00614      ELSE                                                            CL104
+00615      IF  BUREAU-1ST-LINK-DATA  EQUAL  WK-ALL-NINES                   CL*99
+00616          MOVE  BUREAU-1ST-RECORD   TO  WK-9999-RECORD                CL*99
+00617          MOVE  'Y'                 TO  END-OF-FILE-SW                CL*99
+00618      ELSE                                                            CL*99
+00619          MOVE  BUREAU-1ST-RECORD   TO  BUREAU-OUT-RECORD             CL115
+00620                                        BUREAU-WK-RECD                CL115
+00621                                                                      CL115
+00622          IF  BUREAU-1ST-REC-TYPE  EQUAL ('1' OR '2' OR '5')          CL115
+00623              PERFORM 1000-ICR-PROCESS                                CL115
+00624          END-IF                                                      CL115
+00625                                                                      CL115
+00626          MOVE  BUREAU-1ST-RECORD   TO  BUREAU-OUT-RECORD             CL101
+00627          ADD   +1                  TO  WK-ACCUM-1ST                  CL108
+00628          PERFORM  2000-WRITE-COPY-PRT-LINE                           CL127
+00629          PERFORM  0500-WRITE-OUTPUT                                  CL*99
+00630      END-IF                                                          CL104
+00631      END-IF.                                                         CL104
+00632                                                                      CL101
+00633  0200-READ-BUREAU-CORR.                                              CL101
+00634                                                                      CL101
+00635      ADD  1                        TO WK-READ-CORR.                  CL101
+00636                                                                      CL101
+00637      READ BUREAU-CORR                                                CL101
+00638          AT END                                                      CL101
+00639              MOVE  'Y'             TO  END-OF-FILE-SW.               CL101
+00640                                                                      CL101
+00641      IF  END-OF-FILE                                                 CL104
+00642          CONTINUE                                                    CL119
+00643      ELSE                                                            CL104
+00644      IF  BUREAU-CORR-LINK-DATA  EQUAL  WK-ALL-NINES                  CL101
+00645          ADD  BUREAU-CORR-REC-CNT  TO  WK-9999-REC-CNT               CL101
+00646          ADD  BUREAU-CORR-UNIT-CNT TO  WK-9999-UNIT-CNT              CL101
+00647 *        MOVE  WK-9999-RECORD      TO  BUREAU-OUT-RECORD             CL107
+00648 *        PERFORM  0500-WRITE-OUTPUT                                  CL107
+00649 *        MOVE  SPACES              TO  WK-9999-RECORD                CL107
+00650          MOVE  'Y'                 TO  END-OF-FILE-SW                CL101
+00651      ELSE                                                            CL101
+00652          MOVE  BUREAU-CORR-RECORD  TO  BUREAU-OUT-RECORD             CL101
+00653                                        BUREAU-WK-RECD                CL131
+00654                                                                      CL131
+00655          ADD   +1                  TO  WK-ACCUM-CORR                 CL108
+00656          PERFORM  2000-WRITE-COPY-PRT-LINE                           CL127
+00657          PERFORM  0500-WRITE-OUTPUT                                  CL101
+00658      END-IF                                                          CL104
+00659      END-IF.                                                         CL104
+00660                                                                      CL101
+00661  0300-READ-BUREAU-LOSS.                                              CL105
+00662                                                                      CL105
+00663      ADD  1                        TO  WK-READ-LOSS.                 CL105
+00664                                                                      CL105
+00665      READ BUREAU-LOSS                                                CL105
+00666          AT END                                                      CL105
+00667              MOVE  'Y'             TO  END-OF-FILE-SW.               CL105
+00668                                                                      CL105
+00669      IF  END-OF-FILE                                                 CL105
+00670          IF  WK-9999-RECORD  NOT EQUAL  SPACES                       CL105
+00671              MOVE  WK-9999-RECORD  TO  BUREAU-OUT-RECORD             CL105
+00672              PERFORM  0500-WRITE-OUTPUT                              CL105
+00673          END-IF                                                      CL105
+00674      ELSE                                                            CL105
+00675      IF  BUREAU-LOSS-LINK-DATA  EQUAL  WK-ALL-NINES                  CL105
+00676          ADD  BUREAU-LOSS-REC-CNT  TO  WK-9999-REC-CNT               CL105
+00677          ADD  BUREAU-LOSS-UNIT-CNT TO  WK-9999-UNIT-CNT              CL105
+00678          MOVE  WK-9999-RECORD      TO  BUREAU-OUT-RECORD             CL105
+00679          PERFORM  0500-WRITE-OUTPUT                                  CL105
+00680          MOVE  'Y'                 TO  END-OF-FILE-SW                CL105
+00681      ELSE                                                            CL105
+00682          MOVE  BUREAU-LOSS-RECORD  TO  BUREAU-OUT-RECORD             CL115
+00683                                        BUREAU-WK-RECD                CL115
+00684                                                                      CL131
+00685          IF  BUREAU-LOSS-REC-TYPE  EQUAL ('1' OR '2' OR '5')         CL115
+00686              PERFORM 1000-ICR-PROCESS                                CL115
+00687          END-IF                                                      CL115
+00688                                                                      CL115
+00689          ADD   +1                  TO  WK-ACCUM-LOSS                 CL108
+00690          PERFORM  2000-WRITE-COPY-PRT-LINE                           CL127
+00691          PERFORM  0500-WRITE-OUTPUT                                  CL105
+00692      END-IF                                                          CL105
+00693      END-IF.                                                         CL105
+00694                                                                      CL*99
+00695   0500-WRITE-OUTPUT.                                                 CL101
+00696                                                                      CL*99
+00697      ADD  1                        TO  WK-WRITTEN.                   CL101
+00698                                                                      CL*99
+00699      WRITE BUREAU-OUT-RECORD.                                        CL101
+00700                                                                   WCOMP083
+00701 ***************************************************************      CL114
+00702 *     ICR REQUIRED REPORT                                            CL114
+00703 ***************************************************************      CL114
+00704                                                                      CL115
+00705  1000-ICR-PROCESS.                                                   CL115
+00706                                                                      CL115
+00707      IF  BR1-REC-TYPE  EQUAL  '1'                                    CL115
+00708          IF  BLK-EFF-YY  GREATER THAN 50                             CL121
+00709              MOVE '20'             TO  ICR-EDIT-YEAR-1-2             CL121
+00710          END-IF                                                      CL121
+00711          MOVE  BLK-EFF-YY          TO  ICR-EFF-DATE-YY               CL115
+00712                                        ICR-EDIT-YEAR-3-4             CL121
+00713          MOVE  BLK-EFF-MM          TO  ICR-EFF-DATE-MM               CL115
+00714          MOVE  BLK-EFF-DD          TO  ICR-EFF-DATE-DD               CL115
+00715          MOVE  BR1-EXP-YY          TO  ICR-EXP-DATE-YY               CL117
+00716          MOVE  BR1-EXP-MM          TO  ICR-EXP-DATE-MM               CL117
+00717          MOVE  BR1-EXP-DD          TO  ICR-EXP-DATE-DD               CL117
+00718          MOVE  BLK-STATE-NO        TO  ICR-STATE-NO                  CL115
+00719      ELSE                                                            CL115
+00720      IF  BR1-REC-TYPE  EQUAL  '2'                                    CL115
+00721          MOVE  BR2-INSD-NAME       TO  ICR-NAME                      CL115
+00722      ELSE                                                            CL115
+00723      IF  BR1-REC-TYPE  EQUAL  '5'                                    CL115
+00724          PERFORM  1100-CHECK-FOR-ICR                                 CL115
+00725      END-IF                                                          CL115
+00726      END-IF                                                          CL115
+00727      END-IF.                                                         CL115
+00728                                                                      CL115
+00729  1100-CHECK-FOR-ICR.                                                 CL115
+00730                                                                      CL115
+00731      IF  ICR-STATE-NO  EQUAL  '29'                                   CL115
+00732 *** RTS ######                                                       CL122
+00733 *        IF  BR5-INDEMNITY   GREATER THAN  9999             OR       CL122
+00734 *            BR5-SETTLEMENT-LOSS-CODE  EQUAL  '06'          OR       CL122
+00735 *            (BR5-COVERAGE-LOSS-CODE  EQUAL  ('02' OR 03))  OR       CL122
+00736 *            (BR5-INJURY-CODE  EQUAL  ('01' OR '02'))                CL122
+00737          IF  BR5-UPDATE-TYPE = 'R'    AND                            CL146
+00738              ((BR5-COVERAGE-LOSS-CODE  EQUAL  ('02' OR 03))  OR      CL146
+00739               (BR5-INJURY-CODE  EQUAL  ('01' OR '02' OR '03')))      CL146
+00740              MOVE 'NEW JERSEY'   TO  PRT-ISR-HDG-ST                  CL118
+00741              PERFORM  1200-PRODUCE-ICR-REPORT                        CL116
+00742          ELSE                                                        CL115
+00743              CONTINUE                                                CL115
+00744          END-IF                                                      CL115
+00745      ELSE                                                            CL115
+00746      IF  ICR-STATE-NO  EQUAL  '07' OR '37'                           CL118
+00747          IF  ICR-EDIT-YEAR  GREATER THAN  '1995'    AND              CL121
+00748              BR5-UPDATE-TYPE = 'R'                  AND              CL146
+00749              (BR5-INJURY-CODE  EQUAL  ('01' OR '02'))                CL121
+00750              MOVE '    PA/DEL'   TO  PRT-ISR-HDG-ST                  CL118
+00751              PERFORM  1200-PRODUCE-ICR-REPORT                        CL116
+00752          ELSE                                                        CL115
+00753              CONTINUE                                                CL115
+00754          END-IF                                                      CL115
+00755      ELSE                                                            CL118
+00756      IF  ICR-STATE-NO  EQUAL  '31'                                   CL118
+00757          IF  ICR-EDIT-YEAR  GREATER THAN  '1998'    AND              CL121
+00758              BR5-UPDATE-TYPE = 'R'                  AND              CL146
+00759              (BR5-INJURY-CODE  EQUAL  ('01' OR '02'))                CL121
+00760              MOVE '  NEW YORK'   TO  PRT-ISR-HDG-ST                  CL118
+00761              PERFORM  1200-PRODUCE-ICR-REPORT                        CL118
+00762          ELSE                                                        CL118
+00763              CONTINUE                                                CL118
+00764          END-IF                                                      CL118
+00765      END-IF                                                          CL115
+00766      END-IF                                                          CL118
+00767      END-IF.                                                         CL115
+00768                                                                      CL114
+00769  1200-PRODUCE-ICR-REPORT.                                            CL116
+00770                                                                      CL114
+00771      MOVE 2                       TO SPACE-CTRL.                     CL114
+00772                                                                      CL114
+00773      IF (ICR-LINES + SPACE-CTRL) GREATER THAN 58                     CL118
+00774          PERFORM 1300-PRODUCE-ICR-HDGS.                              CL116
+00775                                                                      CL114
+00776      PERFORM 1400-PRODUCE-ICR-DETAIL.                                CL117
+00777                                                                      CL114
+00778  1300-PRODUCE-ICR-HDGS.                                              CL116
+00779                                                                      CL114
+00780      MOVE 1                      TO  ICR-LINES.                      CL117
+00781                                                                      CL114
+00782      ADD  1                      TO  ICR-PG.                         CL117
+00783      MOVE ICR-PG                 TO  PRT-PAGE.                       CL117
+00784                                                                      CL114
+00785      WRITE ICR-PRINT-REC FROM PRT-ICR-HDG-REC1                       CL117
+00786          AFTER ADVANCING PAGE.                                       CL114
+00787                                                                      CL114
+00788      MOVE PRT-ICR-HDG-REC2       TO  ICR-PRINT-REC.                  CL117
+00789      MOVE 1                      TO  SPACE-CTRL.                     CL114
+00790      PERFORM 1500-WRITE-ICR-REC.                                     CL116
+00791                                                                      CL116
+00792      MOVE PRT-ICR-HDG-REC3       TO  ICR-PRINT-REC.                  CL117
+00793      PERFORM 1500-WRITE-ICR-REC.                                     CL116
+00794                                                                      CL116
+00795      MOVE PRT-ICR-HDG-REC4       TO  ICR-PRINT-REC.                  CL117
+00796      MOVE 3                      TO  SPACE-CTRL.                     CL116
+00797      PERFORM 1500-WRITE-ICR-REC.                                     CL116
+00798                                                                      CL116
+00799      MOVE PRT-ICR-HDG-REC5       TO  ICR-PRINT-REC.                  CL117
+00800      MOVE 0                      TO  SPACE-CTRL.                     CL114
+00801      PERFORM 1500-WRITE-ICR-REC.                                     CL116
+00802                                                                      CL114
+00803      MOVE 2                      TO  SPACE-CTRL.                     CL114
+00804                                                                      CL114
+00805  1400-PRODUCE-ICR-DETAIL.                                            CL116
+00806                                                                      CL114
+00807      MOVE BLK-POLNO              TO  PRT-POLICY-NUMBER.              CL116
+00808      MOVE ICR-EFFECTIVE-DATE     TO  PRT-EFFECTIVE-DATE.             CL116
+00809      MOVE ICR-EXPIRATION-DATE    TO  PRT-EXPIRATION-DATE.            CL116
+00810      MOVE ICR-STATE-NO           TO  PRT-STATE.                      CL116
+00811      MOVE BR5-CLAIM-NUMBER       TO  PRT-CLAIM-NUMBER.               CL116
+00812      MOVE ICR-NAME               TO  PRT-NAME.                       CL116
+00813                                                                      CL114
+00814      MOVE PRT-ICR-DETAIL-REC     TO  ICR-PRINT-REC.                  CL117
+00815      PERFORM 1500-WRITE-ICR-REC.                                     CL116
+00816                                                                      CL116
+00817  1500-WRITE-ICR-REC.                                                 CL116
+00818                                                                      CL116
+00819      WRITE ICR-PRINT-REC                                             CL117
+00820          AFTER ADVANCING SPACE-CTRL.                                 CL116
+00821                                                                      CL116
+00822      ADD SPACE-CTRL      TO ICR-LINES.                               CL117
+00823                                                              EJECT   CL114
+00824                                                                      CL127
+00825 ***************************************************************      CL127
+00826 *     COPY OF BUREAU RECORDS REPORT                                  CL127
+00827 ***************************************************************      CL127
+00828                                                                      CL127
+00829  2000-WRITE-COPY-PRT-LINE.                                           CL127
+00830                                                                      CL124
+00831      IF COPY-LINE-CTR GREATER THAN 55                                CL125
+00832         PERFORM 2100-COPY-HEADINGS                                   CL137
+00833      END-IF.                                                         CL137
+00834                                                                      CL137
+00835 *    DISPLAY 'BLK-POLICY-NO = ' BLK-POLICY-NO.                       CL140
+00836 *    DISPLAY 'COPY-HOLD-POLICY-NO = ' COPY-HOLD-POLICY-NO.           CL140
+00837                                                                      CL137
+00838      IF BLK-POLICY-NO NOT EQUAL COPY-HOLD-POLICY-NO                  CL134
+00839         PERFORM 2200-COPY-BREAK-HEADINGS                             CL137
+00840      END-IF.                                                         CL137
+00841                                                                      CL137
+00842 *7*  MOVE ' ' TO COPY-PRT-CC.                                        CL141
+00843      MOVE BUREAU-WK-RECD TO BUREAU-LISTING-RECORD.                   CL125
+00844      MOVE BUREAU-1ST-125-LINE TO BUREAU-PRINT-LINE.                  CL124
+00845      MOVE BUREAU-DETAIL-5 TO COPY-PRT-LINE.                          CL125
+00846                                                                      CL141
+00847      WRITE COPY-PRT-RECORD AFTER ADVANCING 1.                        CL141
+00848                                                                      CL137
+00849      IF BR1-REC-TYPE EQUAL TO '2' OR '4'                             CL126
+00850         NEXT SENTENCE                                                CL124
+00851      ELSE                                                            CL124
+00852         MOVE BUREAU-2ND-125-LINE TO BUREAU-PRINT-LINE                CL124
+00853         MOVE BUREAU-DETAIL-5 TO COPY-PRT-LINE                        CL125
+00854                                                                      CL141
+00855         WRITE COPY-PRT-RECORD AFTER ADVANCING 1                      CL141
+00856                                                                      CL141
+00857         ADD +1 TO COPY-LINE-CTR                                      CL137
+00858      END-IF.                                                         CL137
+00859                                                                      CL137
+00860      ADD +1 TO COPY-LINE-CTR.                                        CL125
+00861                                                                      CL124
+00862                                                                      CL124
+00863  2100-COPY-HEADINGS.                                                 CL127
+00864 *7*  MOVE '1' TO COPY-PRT-CC.                                        CL141
+00865      ACCEPT  LCP-DATE-NEW-74 FROM DATE                               CL124
+00866      MOVE CORRESPONDING LCP-DATE-NEW-74 TO LCP-CURRENT-DATE-68       CL124
+00867      MOVE  LCP-CURRENT-DATE-68 TO BUREAU-DATE-OUT.                   CL126
+00868      MOVE BUREAU-RPT-HEADER1 TO COPY-PRT-LINE.                       CL125
+00869                                                                      CL141
+00870      WRITE COPY-PRT-RECORD AFTER ADVANCING PAGE.                     CL141
+00871                                                                      CL141
+00872 *7*  MOVE '0' TO COPY-PRT-CC.                                        CL141
+00873      MOVE RUN-STATE TO BUREAU-OUT-CP.                                CL129
+00874      MOVE BLK-EFF-MM TO BUREAU-VAL-MM.                               CL126
+00875      MOVE BLK-EFF-YY TO BUREAU-VAL-YY.                               CL126
+00876      ADD +1 TO COPY-PAGE-CTR.                                        CL125
+00877      MOVE COPY-PAGE-CTR TO PAGE-OUT.                                 CL126
+00878      MOVE BUREAU-RPT-HEADER2 TO COPY-PRT-LINE.                       CL125
+00879                                                                      CL141
+00880      WRITE COPY-PRT-RECORD AFTER ADVANCING 2.                        CL141
+00881                                                                      CL141
+00882 *7*  MOVE '0' TO COPY-PRT-CC.                                        CL141
+00883      MOVE BUREAU-DETAIL-1 TO COPY-PRT-LINE.                          CL125
+00884                                                                      CL141
+00885      WRITE COPY-PRT-RECORD AFTER ADVANCING 3.                        CL141
+00886                                                                      CL141
+00887 *7*  MOVE ' ' TO COPY-PRT-CC.                                        CL141
+00888      MOVE BUREAU-DETAIL-2 TO COPY-PRT-LINE.                          CL125
+00889                                                                      CL141
+00890      WRITE COPY-PRT-RECORD AFTER ADVANCING 1.                        CL141
+00891                                                                      CL141
+00892 *7*  MOVE ' ' TO COPY-PRT-CC.                                        CL141
+00893      MOVE BUREAU-DETAIL-3 TO COPY-PRT-LINE.                          CL125
+00894                                                                      CL141
+00895      WRITE COPY-PRT-RECORD AFTER ADVANCING 1.                        CL141
+00896                                                                      CL141
+00897      MOVE 8 TO COPY-LINE-CTR.                                        CL125
+00898                                                                      CL124
+00899  2200-COPY-BREAK-HEADINGS.                                           CL127
+00900      MOVE BLK-POLICY-NO TO COPY-HOLD-POLICY-NO.                      CL134
+00901      MOVE BLK-POLICY-NO TO POLICY-NO-OUT.                            CL139
+00902 *    MOVE COPY-HOLD-LIST-POLNO TO POLICY-NO-OUT.                     CL139
+00903      MOVE BLK-EFF-DATE TO EFF-DATE-OUT.                              CL125
+00904 *7*  MOVE '0' TO COPY-PRT-CC.                                        CL141
+00905      MOVE BUREAU-RPT-HEADER3 TO COPY-PRT-LINE.                       CL125
+00906                                                                      CL141
+00907      WRITE COPY-PRT-RECORD AFTER ADVANCING 2.                        CL141
+00908                                                                      CL141
+00909      MOVE SPACES TO COPY-PRT-LINE.                                   CL125
+00910 *7*  MOVE ' ' TO COPY-PRT-CC.                                        CL141
+00911                                                                      CL141
+00912      WRITE COPY-PRT-RECORD AFTER ADVANCING 1.                        CL141
+00913                                                                      CL141
+00914      ADD 3 TO COPY-LINE-CTR.                                         CL127

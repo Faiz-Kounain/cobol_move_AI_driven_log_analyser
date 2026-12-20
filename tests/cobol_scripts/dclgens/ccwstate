@@ -1,0 +1,27 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CCW_STATE)                                        *        
+      *        LIBRARY(TC1.DB2.SRCLIB(CCWSTATE))                       *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CCW_STATE TABLE                                     
+           ( STATE                          CHAR(2) NOT NULL,                   
+             STATE_NAME                     CHAR(20) NOT NULL,                  
+             ISO_STATE_CODE                 CHAR(2) NOT NULL,                   
+             STATE_SEQ_NO                   SMALLINT NOT NULL,                  
+             COMPANY_CODE                   CHAR(2) NOT NULL                    
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CCW_STATE                          *        
+      ******************************************************************        
+       01  DCLCCW-STATE.                                                        
+           10 STATE                PIC X(2).                                    
+           10 STATE-NAME           PIC X(20).                                   
+           10 ISO-STATE-CODE       PIC X(2).                                    
+           10 STATE-SEQ-NO         PIC S9(4) USAGE COMP.                        
+           10 COMPANY-CODE         PIC X(2).                                    
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 5       *        
+      ******************************************************************        

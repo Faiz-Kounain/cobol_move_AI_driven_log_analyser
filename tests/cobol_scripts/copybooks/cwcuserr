@@ -1,0 +1,18 @@
+000100****************************************************************          
+000110*  COPYBOOK - CWCUSERR                                         *          
+000110*     INFORMATION TO BE PASSED TO THE ERROR MODULE --          *          
+000120*          CLSWCU99                                            *          
+000200****************************************************************          
+000300                                                                          
+000400 01  ERROR-INFORMATION-US-RECORD  IS EXTERNAL.                            
+000500     05  EI-US-MSG-CODE.                                                  
+000600         10  EI-US-FILLER               PIC X(02).                        
+000700         10  EI-US-FILE-STATUS          PIC X(02).                        
+000700             88  NO-REJECT              VALUE SPACES.                     
+000800     05  EI-US-SEARCH-FIELD             PIC X(19).                        
+000900     05  EI-US-SQL-OPERATION  REDEFINES  EI-US-SEARCH-FIELD               
+001000                                        PIC X(19).                        
+001100     05  EI-US-DETAIL-FIELDS.                                             
+001500         10  EI-US-POL-NUM              PIC X(10).                        
+001500         10  EI-US-POL-TERM             PIC S9(04)  USAGE COMP-4.         
+001500         10  EI-US-TRANS-SER-NUM        PIC S9(04)  USAGE COMP-4.         

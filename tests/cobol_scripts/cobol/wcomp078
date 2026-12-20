@@ -1,0 +1,731 @@
+00001  ID DIVISION.                                                     07/26/12
+00002                                                                   WCOMP078
+00003  PROGRAM-ID. R95078OS.                                            12 LV046
+00004 *              YEAR 2000 CONVERSION 06/1997.                      WCOMP078
+00005 *              PROGRAM CONVERTED BY                               WCOMP078
+00006 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP078
+00007 *              CONVERSION DATE 05/28/97 01:35:36.                 WCOMP078
+00008                                                                   WCOMP078
+00009 *REMARKS.     *****  VERSION  04  *****.                          WCOMP078
+00010 ****************************************************************  WCOMP078
+00011 *    CATALOG NAME  -   WCOMP078.                                  WCOMP078
+00012 *    PROGRAM NAME  -   GENERATE ALL STOCK PAPER REPORTS.          WCOMP078
+00013 *    OS CONVERSION -   06/83.                                     WCOMP078
+00014 *    GENERATES ALL STOCK PAPER REPORTS.                           WCOMP078
+00015 ****************************************************************  WCOMP078
+00016 *    05/29/78 - DOCUMENT SOURCE CODING.                           WCOMP078
+00017 *    08/21/78 - E.MANAK - CHUBB CHANGES.                          WCOMP078
+00018 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP078
+00019 *    05/28/79 - E.MANAK - CHANGE FLAT CANC TO STOCK - SPM 8/22/79.WCOMP078
+00020 *    09/79 - E.MANAK - CANC. LIST CHANGES. SPM 9/26/79.           WCOMP078
+00021 *    WO 6686 - PROD 01/03/83 - PSU 01/17/83 - S. FRANEK           WCOMP078
+00022 *       STOCK REPORT - INCENTIVE DIVIDEND PLAN POLICIES.          WCOMP078
+00023 *S15756 - ADD BRANCH TO TX44 AND INCENTIVE REPORTS.    M. HAMMELL WCOMP078
+00024 *S19305 - INCENTIVE DIVIDEND POLICY ENHANCEMENTS.      M. HAMMELL WCOMP078
+00025 *S22485/22697 - ALLOW DIVIDEND PLANS OF A,B,E,F.       M. HAMMELL WCOMP078
+00026 *  REVISED 06/07/1997  -BY 78 VIJAY PRASAD -Y2K CONVERSION.       WCOMP078
+00027 *S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96      RAO          CL**6
+00028 *S23434 - MODIFY UNREPORTED CLAIMS REPORT.             Y. KANEPS     CL**7
+00029 *S22313 - EXPAND CLAIM NUMBER TO 8 POSITIONS.          Y. KANEPS     CL**8
+00030 *S24924 - ALLOW FOR MULTI-STATE POLICIES.              Y. KANEPS     CL**9
+00031 *S26832 - ADD RETRO IND TO INCENTIVE DIVIDEND REPORT.  Y. KANEPS     CL*12
+00032 ************************************                                 CL*13
+00033 * DATE    RTS     VER   BY   DESCRIPTION                             CL*13
+00034 *          #       #                                                 CL*13
+00035 * 06/08  986950   08    TJ   TWO DIGIT DIVIDEND CODES                CL*13
+00036 * 08/11  1274720  10    DP   WCUS0010 COPYBOOK CHANGE FOR WI         CL*14
+00037 * 05/12  1356040  11    SG   ESTIMATED AUDIT AND CANCEL REASON 13    CL*39
+00038 *                            NOT TO REPORT ON ESTIMATED AUDIT LIST   CL*39
+00039 * 07/12  1361821  12    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL     CL*45
+00040 *                            COPYBOOK CHANGES ONLY                   CL*45
+00051 * 12/23  2344222  13    NS   RECOMPILE FOR COPYBOOK WCUSREDF.             
+00051 * 10/24  2474170  14    NS   RECOMPILE FOR COPYBOOK WCUSREDF.             
+00041 ****************************************************************  WCOMP078
+00042                                                                   WCOMP078
+00043  ENVIRONMENT DIVISION.                                            WCOMP078
+00044                                                                   WCOMP078
+00045  CONFIGURATION SECTION.                                           WCOMP078
+00046                                                                   WCOMP078
+00047  SOURCE-COMPUTER. IBM-370-3031.                                   WCOMP078
+00048  OBJECT-COMPUTER. IBM-370-3031.                                   WCOMP078
+00049                                                                   WCOMP078
+00050  DATA DIVISION.                                                   WCOMP078
+00051 ******************** WORKING STORAGE **************************** WCOMP078
+00052                                                                   WCOMP078
+00053  WORKING-STORAGE SECTION.                                         WCOMP078
+00054  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      WCOMP078
+00055                                                                   WCOMP078
+00056  01  FILLER                      PIC  X(36)  VALUE                WCOMP078
+00057      'WCOMP078 WORKING STORAGE STARTS HERE'.                      WCOMP078
+00058                                                                   WCOMP078
+00059  77  WS-MONEY       COMP-3                            PIC S9(7).  WCOMP078
+00060  77  WS-ZEROS       VALUE ZEROS                        PIC 99.    WCOMP078
+00061  77  WS-DUE-DATE-IN-MONTHS                PIC 9(4)  VALUE ZEROS.  WCOMP078
+00062  77  TOTAL-RPTD                                        PIC S9(8). WCOMP078
+00063  77  HOLD-BRANCH            VALUE SPACES  PIC XX.                 WCOMP078
+00064                                                                   WCOMP078
+00065 *Y2K                                                              WCOMP078
+00066  77  Y2K-WS-DUE-DATE-IN-MONTHS            PIC 9(6)  VALUE ZEROS.  WCOMP078
+00067 *Y2K                                                              WCOMP078
+00068                                                                   WCOMP078
+00069 * AGENT WORK AREA                                                 WCOMP078
+00070  01  WS-AGENT.                                                    WCOMP078
+00071      02  FILLER                                        PIC XX.    WCOMP078
+00072      02  WS-AGENT-NO                                   PIC XX.    WCOMP078
+00073      02  FILLER                                        PIC X(8).  WCOMP078
+00074                                                                   WCOMP078
+00075 * CLAIM NUMBER HOLD AREA                                             CL**8
+00076  01  HOLD-CLAIM-NUMBER.                                              CL**8
+00077      02  HOLD-CLAIM-NO-POS1-3                          PIC XXX.      CL**8
+00078      02  HOLD-CLAIM-NO-POS4-6                          PIC XXX.      CL**8
+00079      02  HOLD-CLAIM-NO-POS7-8                          PIC XX.       CL**8
+00080                                                                      CL**8
+00081 * DUE DATE                                                        WCOMP078
+00082  01  FILLER.                                                      WCOMP078
+00083      02  WS-DUE-DATE.                                             WCOMP078
+00084          03  WS-DUE-YR                                  PIC 99.   WCOMP078
+00085          03  WS-DUE-MO                                  PIC 99.   WCOMP078
+00086      02  WS-DUE-DATE-N REDEFINES WS-DUE-DATE            PIC 9999. WCOMP078
+00087                                                                   WCOMP078
+00088 * CHUBB CHANGE - 8/23/78 - E.MANAK - DATES ADDED                  WCOMP078
+00089  01  FILLER.                                                      WCOMP078
+00090      02  EFF-DATE.                                                WCOMP078
+00091          03  EFF-YR                                     PIC 99.   WCOMP078
+00092          03  EFF-MO                                     PIC 99.   WCOMP078
+00093      02  EXP-DATE.                                                WCOMP078
+00094          03  EXP-YR                                     PIC 99.   WCOMP078
+00095          03  EXP-MO                                     PIC 99.   WCOMP078
+00096                                                                   WCOMP078
+00097 ******************************************************************WCOMP078
+00098 * NOTE: STOCK-PRINT-RECORD IS MADE UP HERE AND PASSED TO WCOMP071,WCOMP078
+00099 *       WHERE LINKAGE EXPECTS THE LRECL TO BE 148. THERE IT       WCOMP078
+00100 *       GETS WRITTEN TO A FILE WHOSE SELECT NAME IS PRNT-FILE     WCOMP078
+00101 *       AND WHOSE DDNAME IS PRNT610; THE DSNAME IS &&USPRNT.      WCOMP078
+00102 *       THE DSN LRECL IS 148. THIS FILE IS THEN READ AND SORTED   WCOMP078
+00103 *       BY WCOMP084, AND IT EXPECTS AN LRECL OF 148.              WCOMP078
+00104 *                                                                 WCOMP078
+00105 *       HOWEVER, THE RECORD LAYOUT FOR THIS FILE HERE IN WCOMP078 WCOMP078
+00106 *       IS LENGTH 170. THIS GETS REDEFINED TO 132, 132, AND 131   WCOMP078
+00107 *       WITHIN THE SAME LAYOUT. OBVIOUSLY SOMETHING IS GETTING    WCOMP078
+00108 *       TRUNCATED, BUT APPARENTLY IT HAS BEEN WORKING LIKE THIS.  WCOMP078
+00109 *                                                                 WCOMP078
+00110 *       THE MASTER FILE EXPANSION IS CAUSING THE KEY TO INCREASE  WCOMP078
+00111 *       BY 2 BYTE, AND ACCORDINGLY I AM EXPANDING THE RECORD      WCOMP078
+00112 *       SIZE FROM 148 TO 150.                                     WCOMP078
+00113 ******************************************************************WCOMP078
+00114 * PRINT RECORD                                                    WCOMP078
+00115  01  STOCK-PRINT-RECORD.                                          WCOMP078
+00116      02  STOCK-PRINT-KEY.                                         WCOMP078
+00117        03  STPR-TYPE                             PIC X.           WCOMP078
+00118        03  STPR-OFFICE                           PIC X.           WCOMP078
+00119        03  STPR-BRANCH                           PIC XX.          WCOMP078
+00120        03  STPR-RPT-DATE.                                         WCOMP078
+00121          04  STPR-EFF-YR                         PIC XX.          WCOMP078
+00122          04  STPR-EFF-MO                         PIC XX.          WCOMP078
+00123        03  STPR-POLICY                           PIC X(10).       WCOMP078
+00124      02  PRINT-LINE.                                                 CL**7
+00125        03  PRINT-ERROR6                          PIC X.              CL**7
+00126        03  PRINT-POLICY                          PIC X(10).          CL**7
+00127        03  FILLER                                PIC X.              CL**8
+00128        03  PRINT-MESSAGE.                                            CL**8
+00129          04  PRINT-MESSAGE-OR-CLM-NO.                                CL**8
+00130            05  PRINT-LOOKUP-IND                  PIC X.              CL**8
+00131            05  PRINT-CLAIM-NO.                                       CL**8
+00132                06  PRINT-CLAIM-NO-POS1           PIC X.              CL**8
+00133                06  PRINT-SETTLE-OFF              PIC XX.             CL**8
+00134                06  PRINT-OCCURANCE               PIC XXX.            CL**8
+00135                06  PRINT-CLAIMANT                PIC XX.             CL**8
+00136          04  FILLER                              PIC X.              CL**8
+00137          04  PRINT-STATE.                                            CL**7
+00138            05  PRINT-STATE-N                     PIC 99.             CL**7
+00139            05  FILLER                            PIC X.              CL**7
+00140          04  PRINT-ERROR2                        PIC X.              CL**7
+00141          04  PRINT-CLASS-CODE                    PIC X(4).           CL**7
+00142          04  FILLER                              PIC X.              CL**7
+00143          04  PRINT-INDEM-RES-TEMP-TOT            PIC Z,ZZZ,ZZZ.      CL**7
+00144          04  FILLER                              PIC X.              CL**7
+00145          04  PRINT-INDEM-RES-TEMP-PART           PIC Z,ZZZ,ZZZ.      CL**7
+00146          04  FILLER                              PIC X.              CL**7
+00147          04  PRINT-INDEM-RES-PERM-TOT            PIC Z,ZZZ,ZZZ.      CL**7
+00148          04  FILLER                              PIC X.              CL**7
+00149          04  PRINT-INDEM-RES-PERM-PART           PIC Z,ZZZ,ZZZ.      CL**7
+00150          04  FILLER                              PIC XXX.            CL**7
+00151          04  PRINT-INDEM-PAID-TEMP-TOT           PIC Z,ZZZ,ZZZ.      CL**7
+00152          04  FILLER                              PIC X.              CL**7
+00153          04  PRINT-INDEM-PAID-TEMP-PART          PIC Z,ZZZ,ZZZ.      CL**7
+00154          04  FILLER                              PIC X.              CL**7
+00155          04  PRINT-INDEM-PAID-PERM-TOT           PIC Z,ZZZ,ZZZ.      CL**7
+00156          04  FILLER                              PIC X.              CL**7
+00157          04  PRINT-INDEM-PAID-PERM-PART          PIC Z,ZZZ,ZZZ.      CL**7
+00158          04  FILLER                              PIC X.              CL**7
+00159          04  PRINT-MED-RES                       PIC Z,ZZZ,ZZZ.      CL**7
+00160          04  FILLER                              PIC X.              CL**7
+00161          04  PRINT-MED-PAID                      PIC Z,ZZZ,ZZZ.      CL**7
+00162      02  PRINT-LINE2 REDEFINES PRINT-LINE.                        WCOMP078
+00163        03  FILLER                                PIC X.           WCOMP078
+00164        03  PRINT2-DUE-DATE                       PIC X(4).        WCOMP078
+00165        03  FILLER                                PIC X.           WCOMP078
+00166        03  PRINT2-POLICY                         PIC X(10).       WCOMP078
+00167        03  FILLER                                PIC X(1).        WCOMP078
+00168        03  PRINT2-MESSAGE-OR-CLM-NO.                              WCOMP078
+00169          04  PRINT2-SETTLE-OFF                   PIC XXX.            CL**8
+00170          04  PRINT2-DASH1                        PIC X.           WCOMP078
+00171          04  PRINT2-OCCURANCE                    PIC XXX.         WCOMP078
+00172          04  PRINT2-DASH2                        PIC X.           WCOMP078
+00173          04  PRINT2-CLAIMANT                     PIC XX.          WCOMP078
+00174          04  FILLER                              PIC XX.             CL**8
+00175        03  PRINT2-STATE                          PIC XXXX.        WCOMP078
+00176        03  FILLER                                PIC XXX.         WCOMP078
+00177        03  PRINT2-CLASS-CODE                     PIC XXXX.        WCOMP078
+00178        03  FILLER                                PIC X(3).        WCOMP078
+00179        03  PRINT2-INDEM-RES                      PIC ZZZ,ZZZ,ZZZ. WCOMP078
+00180        03  FILLER                                PIC X.           WCOMP078
+00181        03  PRINT2-INDEM-PAID                     PIC ZZZ,ZZZ,ZZZ. WCOMP078
+00182        03  FILLER                                PIC X.           WCOMP078
+00183        03  PRINT2-MED-RES                        PIC ZZZ,ZZZ,ZZZ. WCOMP078
+00184        03  FILLER                                PIC X.           WCOMP078
+00185        03  PRINT2-MED-PAID                       PIC ZZZ,ZZZ,ZZZ. WCOMP078
+00186        03  FILLER                                PIC X(3).        WCOMP078
+00187        03  PRINT2-TYPE-INJ                       PIC X.           WCOMP078
+00188        03  FILLER                                PIC X(5).        WCOMP078
+00189        03  PRINT2-STATUS                         PIC X.           WCOMP078
+00190        03  FILLER                                PIC X(5).        WCOMP078
+00191        03  PRINT2-SUBROG                         PIC X.           WCOMP078
+00192        03  FILLER                                PIC X(8).        WCOMP078
+00193        03  PRINT2-ACC-MO                         PIC XX.          WCOMP078
+00194        03  PRINT2-DASH3                          PIC X.           WCOMP078
+00195        03  PRINT2-ACC-DAY                        PIC XX.          WCOMP078
+00196        03  PRINT2-DASH4                          PIC X.           WCOMP078
+00197        03  PRINT2-ACC-YR                         PIC XX.          WCOMP078
+00198        03  FILLER                                PIC XX.          WCOMP078
+00199        03  PRINT2-OFFICE                         PIC X.           WCOMP078
+00200        03  FILLER                                PIC X(4).        WCOMP078
+00201        03  PRINT2-BRANCH                         PIC XX.          WCOMP078
+00202      02  PRINT-LINE3 REDEFINES PRINT-LINE.                        WCOMP078
+00203        03  FILLER                                PIC X(10).       WCOMP078
+00204        03  PRINT3-RPT-DATE                       PIC X(4).        WCOMP078
+00205        03  FILLER                                PIC X.           WCOMP078
+00206        03  PRINT3-POLICY                         PIC X(10).       WCOMP078
+00207        03  FILLER                                PIC X.           WCOMP078
+00208        03  PRINT3-NAME.                                           WCOMP078
+00209            04 PRINT3-NAME-1ST                    PIC X.           WCOMP078
+00210            04 PRINT3-NAME-REST                   PIC X(39).       WCOMP078
+00211        03  FILLER                                PIC X(18).          CL*10
+00212        03  PRINT3-EFF-MO                         PIC XX.          WCOMP078
+00213        03  PRINT3-DASH1                          PIC X.           WCOMP078
+00214        03  PRINT3-EFF-DY                         PIC XX.          WCOMP078
+00215        03  PRINT3-DASH2                          PIC X.           WCOMP078
+00216        03  PRINT3-EFF-YR                         PIC XX.          WCOMP078
+00217        03  FILLER                                PIC XX.          WCOMP078
+00218        03  PRINT3-EXP-MO                         PIC XX.          WCOMP078
+00219        03  PRINT3-DASH3                          PIC X.           WCOMP078
+00220        03  PRINT3-EXP-DY                         PIC XX.          WCOMP078
+00221        03  PRINT3-DASH4                          PIC X.           WCOMP078
+00222        03  PRINT3-EXP-YR                         PIC XX.          WCOMP078
+00223        03  FILLER                                PIC X(2).        WCOMP078
+00224        03  PRINT3-AGENT.                                          WCOMP078
+00225            04 PRINT3-BRANCH                      PIC X(2).        WCOMP078
+00226            04 PRINT3-BRANCH-DASH1                PIC X.           WCOMP078
+00227            04 PRINT3-AGENT-PRE                   PIC X(2).        WCOMP078
+00228            04 PRINT3-AGENT-DASH1                 PIC X.           WCOMP078
+00229            04 PRINT3-AGENT-MAIN                  PIC X(5).        WCOMP078
+00230            04 PRINT3-AGENT-DASH2                 PIC X.           WCOMP078
+00231            04 PRINT3-AGENT-SUB                   PIC X(5).        WCOMP078
+00232        03  FILLER                                PIC X(6).           CL*10
+00233 * CHUBB CHANGE - 8/23/78 - E.MANAK                                WCOMP078
+00234      02  PRINT-LINE4 REDEFINES PRINT-LINE.                        WCOMP078
+00235        03  FILLER                                PIC X.           WCOMP078
+00236        03  PRINT4-DUE-DATE                       PIC X(4).        WCOMP078
+00237        03  FILLER                                PIC X.           WCOMP078
+00238        03  PRINT4-POLICY                         PIC X(10).       WCOMP078
+00239        03  PRINT4-MESSAGE.                                        WCOMP078
+00240            04  FILLER                            PIC X(13).       WCOMP078
+00241            04  PRINT4-STATE-N                    PIC 99.          WCOMP078
+00242            04  FILLER                            PIC X(87).       WCOMP078
+00243      02  PRINT-LINE5 REDEFINES PRINT-LINE.                           CL*10
+00244        03  FILLER                                PIC X(10).          CL*10
+00245        03  PRINT5-POLICY                         PIC X(10).          CL*10
+00246        03  FILLER                                PIC X(01).          CL*10
+00247        03  PRINT5-NAME.                                              CL*10
+00248            04 PRINT5-NAME-1ST                    PIC X(01).          CL*10
+00249            04 PRINT5-NAME-REST                   PIC X(39).          CL*10
+00250        03  FILLER                                PIC X(02).          CL*10
+00251        03  PRINT5-DBIL-IND                       PIC X(01).          CL*10
+00252        03  FILLER                                PIC X(04).          CL*10
+00253        03  PRINT5-CANCEL-IND                     PIC X(02).          CL*10
+00254        03  PRINT5-CANC-REASON                    PIC X(01).          CL*10
+00255        03  FILLER                                PIC X(04).          CL*13
+00256        03  PRINT5-INCENTIVE                      PIC X(02).          CL*13
+00257        03  FILLER                                PIC X(04).          CL*13
+00258        03  PRINT5-EFF-MO                         PIC X(02).          CL*10
+00259        03  PRINT5-DASH1                          PIC X(01).          CL*10
+00260        03  PRINT5-EFF-DY                         PIC X(02).          CL*10
+00261        03  PRINT5-DASH2                          PIC X(01).          CL*10
+00262        03  PRINT5-EFF-YR                         PIC X(02).          CL*10
+00263        03  FILLER                                PIC X(03).          CL*10
+00264        03  PRINT5-EXP-MO                         PIC X(02).          CL*10
+00265        03  PRINT5-DASH3                          PIC X(01).          CL*10
+00266        03  PRINT5-EXP-DY                         PIC X(02).          CL*10
+00267        03  PRINT5-DASH4                          PIC X(01).          CL*10
+00268        03  PRINT5-EXP-YR                         PIC X(02).          CL*10
+00269        03  FILLER                                PIC X(02).          CL*10
+00270        03  PRINT5-AGENT.                                             CL*10
+00271            04 PRINT5-BRANCH                      PIC X(02).          CL*10
+00272            04 PRINT5-BRANCH-DASH1                PIC X(01).          CL*10
+00273            04 PRINT5-AGENT-PRE                   PIC X(02).          CL*10
+00274            04 PRINT5-AGENT-DASH1                 PIC X(01).          CL*10
+00275            04 PRINT5-AGENT-MAIN                  PIC X(05).          CL*10
+00276            04 PRINT5-AGENT-DASH2                 PIC X(01).          CL*10
+00277            04 PRINT5-AGENT-SUB                   PIC X(05).          CL*10
+00278        03  FILLER                                PIC X(03).          CL*10
+00279        03  PRINT5-STATE                          PIC X(02).          CL*10
+00280        03  FILLER                                PIC X(05).          CL*10
+00281        03  PRINT5-RETRO-IND                      PIC X(01).          CL*10
+00282        03  FILLER                                PIC X(02).          CL*10
+00283          EJECT                                                    WCOMP078
+00284                                                                   WCOMP078
+00285 ******************** LINKAGE SECTION **************************** WCOMP078
+00286                                                                   WCOMP078
+00287  COPY Y2KFLDS.                                                    WCOMP078
+00288                                                                   WCOMP078
+00289  LINKAGE SECTION.                                                 WCOMP078
+00290                                                                   WCOMP078
+00291  01  LINKAGE-RETURN-CODE     PIC S9(04).                          WCOMP078
+00292                                                                   WCOMP078
+00293 * STATE TABLE                                                     WCOMP078
+00294  01  FILLER                 PIC X(8)  VALUE 'WCUS0130'.           WCOMP078
+00295  01  POLICY-STATE-TABLE. COPY WCUS0130 REPLACING                  WCOMP078
+00296                             ==01  POLICY-STATE-TABLE.== BY ====.  WCOMP078
+00297                                                                   WCOMP078
+00298 * K10 RECORD                                                      WCOMP078
+00299 *RTS-1274720-B                                                       CL*39
+00300  01  FILLER                 PIC X(8)  VALUE 'WCUS0010'.              CL*19
+00301  01  K10-RECORD. COPY WCUS0010 REPLACING                             CL*45
+00302                                     ==01  K10-RECORD.== BY ====.     CL*19
+00303 *RTS-1274720-E                                                       CL*16
+00304                                                                      CL*16
+00305 * K40 RECORD                                                      WCOMP078
+00306  01  FILER                 PIC X(8)  VALUE 'WCUS0040'.               CL**5
+00307  01  K40-RECORD. COPY WCUS0040 REPLACING                             CL*45
+00308                                     ==01  K40-RECORD.== BY ====.     CL**5
+00309                                                                   WCOMP078
+00310 * LINK RECORD                                                     WCOMP078
+00311  01  FILLER                 PIC X(8)  VALUE 'WCUSREDF'.              CL**5
+00312  01  LINK-RECORD. COPY WCUSREDF REPLACING                            CL*45
+00313                                    ==01  LINK-RECORD.== BY ====.     CL**5
+00314                                                                   WCOMP078
+00315 * SWITCHES                                                        WCOMP078
+00316  01  POLICY-SWITCHES. COPY WCUS0120 REPLACING                     WCOMP078
+00317                                ==01  POLICY-SWITCHES.== BY ====.  WCOMP078
+00318          EJECT                                                    WCOMP078
+00319                                                                   WCOMP078
+00320                                                                   WCOMP078
+00321  01  REJECT-INDS.                                                 WCOMP078
+00322      05  REJECT-IND-1        PIC X(01).                           WCOMP078
+00323      05  REJECT-IND-2        PIC X(01).                           WCOMP078
+00324      05  REJECT-IND-3        PIC X(01).                           WCOMP078
+00325                                                                      CL**9
+00326  01  WS-DIVD-PLAN            PIC X(02).                              CL*13
+00327                                                          EJECT       CL**9
+00328 ****************************************************************  WCOMP078
+00329  PROCEDURE DIVISION.                                              WCOMP078
+00330 ****************************************************************  WCOMP078
+00331                                                                   WCOMP078
+00332 **********                                                        WCOMP078
+00333 * ENTRY 'W610S001' - LOSS REPORT PRINT LINE 1                     WCOMP078
+00334 **********                                                        WCOMP078
+00335                                                                   WCOMP078
+00336 *DH  ENTRY 'W610S001' USING K10-RECORD K40-RECORD                 WCOMP078
+00337 *DH                         LINK-RECORD POLICY-SWITCHES.          WCOMP078
+00338                                                                   WCOMP078
+00339      ENTRY 'W610S001' USING LINKAGE-RETURN-CODE                   WCOMP078
+00340                             K10-RECORD                            WCOMP078
+00341                             K40-RECORD                            WCOMP078
+00342                             LINK-RECORD                           WCOMP078
+00343                             POLICY-SWITCHES                       WCOMP078
+00344                             REJECT-INDS.                          WCOMP078
+00345 *********                                                         WCOMP078
+00346 * SETUP REPORT LINE                                               WCOMP078
+00347 *********                                                         WCOMP078
+00348                                                                   WCOMP078
+00349      MOVE SPACES TO STOCK-PRINT-RECORD.                           WCOMP078
+00350                                                                   WCOMP078
+00351      IF LOSS-CORRECTION-SW NOT = 'C'                              WCOMP078
+00352          PERFORM 0020-DUE-DATE THRU 0025-SUB-DUE-DATE.               CL**7
+00353                                                                   WCOMP078
+00354      MOVE L-POLICY-NO TO PRINT-POLICY.                            WCOMP078
+00355                                                                   WCOMP078
+00356      MOVE L80-NEW-CLAIM-NO   TO PRINT-CLAIM-NO.                      CL**8
+00357      IF PRINT-CLAIM-NO-POS1 EQUAL '0'                                CL**8
+00358          MOVE SPACE TO PRINT-CLAIM-NO-POS1.                          CL**8
+00359      IF L-STATE EQUAL TO 55                                       WCOMP078
+00360          MOVE '04' TO PRINT-STATE ELSE                            WCOMP078
+00361          MOVE L-STATE TO PRINT-STATE.                             WCOMP078
+00362      MOVE L80-CLASS-CODE     TO PRINT-CLASS-CODE.                 WCOMP078
+00363      IF L80-INDEMNITY-SUBROG-N GREATER THAN ZERO OR                  CL**7
+00364         L80-REHAB-RSRV-N       GREATER THAN ZERO OR                  CL**7
+00365         L80-FUNERL-RSRV-N      GREATER THAN ZERO OR                  CL**7
+00366         L80-EMPL-RSRV-N        GREATER THAN ZERO OR                  CL**7
+00367         L80-REHAB-PAID-N       GREATER THAN ZERO OR                  CL**7
+00368         L80-FUNERL-PAID-N      GREATER THAN ZERO OR                  CL**7
+00369         L80-EMPL-PAID-N        GREATER THAN ZERO                     CL**7
+00370          MOVE '*' TO PRINT-LOOKUP-IND.                               CL**7
+00371      MOVE L80-TEMP-TOTAL-RSRV-N   TO                                 CL**7
+00372          PRINT-INDEM-RES-TEMP-TOT.                                   CL**7
+00373      MOVE L80-TEMP-PARTL-RSRV-N   TO                                 CL**7
+00374          PRINT-INDEM-RES-TEMP-PART.                                  CL**7
+00375      MOVE L80-PERM-TOTAL-RSRV-N   TO                                 CL**7
+00376          PRINT-INDEM-RES-PERM-TOT.                                   CL**7
+00377      MOVE L80-PERM-PARTL-RSRV-N   TO                                 CL**7
+00378          PRINT-INDEM-RES-PERM-PART.                                  CL**7
+00379      MOVE L80-TEMP-TOTAL-PAID-N   TO                                 CL**7
+00380          PRINT-INDEM-PAID-TEMP-TOT.                                  CL**7
+00381      MOVE L80-TEMP-PARTL-PAID-N   TO                                 CL**7
+00382          PRINT-INDEM-PAID-TEMP-PART.                                 CL**7
+00383      MOVE L80-PERM-TOTAL-PAID-N   TO                                 CL**7
+00384          PRINT-INDEM-PAID-PERM-TOT.                                  CL**7
+00385      MOVE L80-PERM-PARTL-PAID-N   TO                                 CL**7
+00386          PRINT-INDEM-PAID-PERM-PART.                                 CL**7
+00387      MOVE L80-MEDICAL-RESERVE-N TO                                WCOMP078
+00388          PRINT-MED-RES.                                           WCOMP078
+00389      COMPUTE WS-MONEY EQUAL                                       WCOMP078
+00390          L80-MEDICAL-PAID-N -                                     WCOMP078
+00391           L80-MEDICAL-SUBROG-N.                                   WCOMP078
+00392      MOVE WS-MONEY TO PRINT-MED-PAID.                             WCOMP078
+00393                                                                   WCOMP078
+00394      IF REJECT-IND-2 NOT EQUAL SPACES                             WCOMP078
+00395         MOVE '*'          TO PRINT-ERROR2                         WCOMP078
+00396      ELSE                                                         WCOMP078
+00397         MOVE SPACES       TO PRINT-ERROR2.                        WCOMP078
+00398                                                                   WCOMP078
+00399      IF REJECT-IND-3 NOT EQUAL SPACES                             WCOMP078
+00400         MOVE '*'          TO PRINT-ERROR6                         WCOMP078
+00401      ELSE                                                         WCOMP078
+00402         MOVE SPACES       TO PRINT-ERROR6.                        WCOMP078
+00403                                                                   WCOMP078
+00404 *    MOVE '*'           TO PRINT-ERROR3.                          WCOMP078
+00405 ***** W.O 20302 BEGIN.                                               CL**3
+00406 *    IF K10-C-RETRO-RATED EQUAL TO SPACES                            CL**3
+00407 *    IF L80-RETRO-CODE EQUAL TO SPACES                               CL**3
+00408 *        MOVE SPACES TO PRINT-ERROR3.                                CL**3
+00409 *    IF K10-C-RETRO-RATED NOT EQUAL TO SPACES                        CL**3
+00410 *    IF L80-RETRO-CODE NOT EQUAL TO SPACES                           CL**3
+00411 *        MOVE SPACES TO PRINT-ERROR3.                                CL**3
+00412 ***** W.O 20302 END.                                                 CL**3
+00413      MOVE 'C' TO STPR-TYPE.                                       WCOMP078
+00414      MOVE K10-PROCESS-OFF TO STPR-OFFICE.                         WCOMP078
+00415      MOVE WS-DUE-YR TO STPR-EFF-YR.                               WCOMP078
+00416      MOVE WS-DUE-MO TO STPR-EFF-MO.                               WCOMP078
+00417      MOVE K10-POLICY-NO TO STPR-POLICY.                           WCOMP078
+00418 *********                                                         WCOMP078
+00419 * CALL WCOMP071 -I/O MODULE- WRITE PRT LINE TO STOCK PRINT FILE   WCOMP078
+00420 *********                                                         WCOMP078
+00421      CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                   WCOMP078
+00422                             STOCK-PRINT-RECORD.                   WCOMP078
+00423      GOBACK.                                                      WCOMP078
+00424                                                                   WCOMP078
+00425 ****************************************************************  WCOMP078
+00426 * ENTRY 'W610S002' -INDIVIDUAL LOSS REPORT - PRINT LINE 2         WCOMP078
+00427 **********                                                        WCOMP078
+00428                                                                   WCOMP078
+00429                                                                   WCOMP078
+00430      ENTRY 'W610S002' USING K10-RECORD                            WCOMP078
+00431                             K40-RECORD                            WCOMP078
+00432                             LINK-RECORD                           WCOMP078
+00433                             POLICY-SWITCHES.                      WCOMP078
+00434 *********                                                         WCOMP078
+00435 * SETUP REPORT LINE                                               WCOMP078
+00436 *********                                                         WCOMP078
+00437      MOVE SPACES TO STOCK-PRINT-RECORD.                           WCOMP078
+00438      MOVE K10-PROCESS-OFF TO PRINT2-OFFICE.                       WCOMP078
+00439      MOVE K10-PROD-BRANCH TO PRINT2-BRANCH.                       WCOMP078
+00440      IF LOSS-CORRECTION-SW NOT = 'C'                              WCOMP078
+00441          PERFORM 0020-DUE-DATE THRU 0025-SUB-DUE-DATE             WCOMP078
+00442          MOVE WS-DUE-DATE TO PRINT2-DUE-DATE                      WCOMP078
+00443      ELSE                                                         WCOMP078
+00444          MOVE 'L.C.' TO PRINT2-DUE-DATE.                          WCOMP078
+00445      MOVE L-POLICY-NO TO PRINT2-POLICY.                           WCOMP078
+00446      MOVE L80-NEW-CLAIM-NO   TO HOLD-CLAIM-NUMBER.                   CL**8
+00447      MOVE HOLD-CLAIM-NO-POS1-3 TO PRINT2-SETTLE-OFF.                 CL**8
+00448      MOVE HOLD-CLAIM-NO-POS4-6 TO PRINT2-OCCURANCE.                  CL**8
+00449      MOVE HOLD-CLAIM-NO-POS7-8 TO PRINT2-CLAIMANT.                   CL**8
+00450      IF L-STATE EQUAL TO 55                                       WCOMP078
+00451          MOVE '04' TO PRINT2-STATE ELSE                           WCOMP078
+00452          MOVE L-STATE TO PRINT2-STATE.                            WCOMP078
+00453      MOVE L80-CLASS-CODE     TO PRINT2-CLASS-CODE.                WCOMP078
+00454      MOVE L80-INDEMNITY-RESERVE-N TO                              WCOMP078
+00455          PRINT2-INDEM-RES.                                        WCOMP078
+00456      COMPUTE WS-MONEY EQUAL                                       WCOMP078
+00457          L80-INDEMNITY-PAID-N -                                   WCOMP078
+00458           L80-INDEMNITY-SUBROG-N.                                 WCOMP078
+00459      MOVE WS-MONEY TO PRINT2-INDEM-PAID.                          WCOMP078
+00460      MOVE L80-MEDICAL-RESERVE-N TO                                WCOMP078
+00461          PRINT2-MED-RES.                                          WCOMP078
+00462      COMPUTE WS-MONEY EQUAL                                       WCOMP078
+00463          L80-MEDICAL-PAID-N -                                     WCOMP078
+00464           L80-MEDICAL-SUBROG-N.                                   WCOMP078
+00465      MOVE WS-MONEY TO PRINT2-MED-PAID.                            WCOMP078
+00466      MOVE L80-INJURY-CODE     TO PRINT2-TYPE-INJ.                 WCOMP078
+00467      MOVE L80-CLAIM-STATUS TO PRINT2-STATUS.                      WCOMP078
+00468      MOVE ' ' TO PRINT2-DASH1.                                    WCOMP078
+00469      MOVE '-' TO PRINT2-DASH2.                                    WCOMP078
+00470      MOVE '-' TO PRINT2-DASH3.                                    WCOMP078
+00471      MOVE '-' TO PRINT2-DASH4.                                    WCOMP078
+00472      MOVE L80-ACCIDENT-YR TO PRINT2-ACC-YR.                       WCOMP078
+00473      MOVE L80-ACCIDENT-MO TO PRINT2-ACC-MO.                       WCOMP078
+00474      MOVE L80-ACCIDENT-DAY TO PRINT2-ACC-DAY.                     WCOMP078
+00475      IF L80-INDEMNITY-SUBROG-N NOT EQUAL TO ZEROS                 WCOMP078
+00476          MOVE 'Y' TO PRINT2-SUBROG.                               WCOMP078
+00477      IF L80-MEDICAL-SUBROG-N NOT EQUAL TO ZEROS                   WCOMP078
+00478          MOVE 'Y' TO PRINT2-SUBROG.                               WCOMP078
+00479      MOVE 'D' TO STPR-TYPE.                                       WCOMP078
+00480      MOVE WS-DUE-YR TO STPR-EFF-YR.                               WCOMP078
+00481      MOVE WS-DUE-MO TO STPR-EFF-MO.                               WCOMP078
+00482      MOVE K10-POLICY-NO TO STPR-POLICY.                           WCOMP078
+00483 *********                                                         WCOMP078
+00484 * CALL WCOMP071 -I/O MODULE- WRITE PRINT LINE TO STOCK PRINT FILE WCOMP078
+00485 *********                                                         WCOMP078
+00486      CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                   WCOMP078
+00487                             STOCK-PRINT-RECORD.                   WCOMP078
+00488      GOBACK.                                                      WCOMP078
+00489                                                                   WCOMP078
+00490 ****************************************************************  WCOMP078
+00491 * ENTRY 'W610S003' - VERIFY LOSS                                  WCOMP078
+00492 **********                                                        WCOMP078
+00493                                                                   WCOMP078
+00494      ENTRY 'W610S003' USING LINKAGE-RETURN-CODE                   WCOMP078
+00495                             K10-RECORD                            WCOMP078
+00496                             POLICY-STATE-TABLE.                   WCOMP078
+00497                                                                   WCOMP078
+00498 *********                                                         WCOMP078
+00499 * SETUP PRINT LINE                                                WCOMP078
+00500 *********                                                         WCOMP078
+00501      SET STATE-SUB TO 1.                                          WCOMP078
+00502      MOVE SPACE TO STOCK-PRINT-RECORD.                            WCOMP078
+00503      MOVE 'A' TO STPR-TYPE.                                       WCOMP078
+00504      MOVE K10-POLICY-NO TO STPR-POLICY PRINT4-POLICY.             WCOMP078
+00505      MOVE K10-RPT-DATE TO STPR-RPT-DATE PRINT4-DUE-DATE.          WCOMP078
+00506 *********                                                         WCOMP078
+00507 *LOSS CORRECTION -CALL 71 -I/O MODULE- WRITE PRT LN TO STK PRT FLEWCOMP078
+00508 *********                                                         WCOMP078
+00509      IF K10-REPORT-NO = 'LC'                                      WCOMP078
+00510        MOVE 'POLICY NUMBER/DATE NOT FOUND'                        WCOMP078
+00511          TO PRINT4-MESSAGE                                        WCOMP078
+00512        CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                 WCOMP078
+00513                               STOCK-PRINT-RECORD                  WCOMP078
+00514        GOBACK.                                                    WCOMP078
+00515                                                                   WCOMP078
+00516 **********                                                        WCOMP078
+00517 * SEARCH STATE TABLE                                              WCOMP078
+00518 **********                                                        WCOMP078
+00519  0010-FIND-MISSING-LOSS-CORR.                                     WCOMP078
+00520      SEARCH STATE-TBL AT END GOBACK                               WCOMP078
+00521        WHEN STATE-CORR (STATE-SUB) = 'X' NEXT SENTENCE.           WCOMP078
+00522      SET PRINT4-STATE-N TO STATE-SUB.                             WCOMP078
+00523                                                                   WCOMP078
+00524 *********                                                         WCOMP078
+00525 * CALL WCOMP071 -I/O MODULE- WRITE PRINT LINE TO STOCK PRINT FILE WCOMP078
+00526 *********                                                         WCOMP078
+00527      CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                   WCOMP078
+00528                             STOCK-PRINT-RECORD.                   WCOMP078
+00529      IF LINKAGE-RETURN-CODE NOT EQUAL ZEROES                      WCOMP078
+00530         GOBACK.                                                   WCOMP078
+00531      SET STATE-SUB UP BY 1.                                       WCOMP078
+00532      GO TO 0010-FIND-MISSING-LOSS-CORR.                           WCOMP078
+00533                                                                   WCOMP078
+00534 ****************************************************************  WCOMP078
+00535 * ENTRY 'W610S004' - PRINT DATES - PRINT LINE 2 - DUE, EFF, EXP   WCOMP078
+00536 *********                                                         WCOMP078
+00537                                                                   WCOMP078
+00538      ENTRY 'W610S004' USING LINKAGE-RETURN-CODE                   WCOMP078
+00539                             K10-RECORD LINK-RECORD.               WCOMP078
+00540                                                                   WCOMP078
+00541 *********                                                         WCOMP078
+00542 * SETUP PRINT LINE                                                WCOMP078
+00543 *********                                                         WCOMP078
+00544      MOVE SPACE TO STOCK-PRINT-RECORD.                            WCOMP078
+00545 *    MOVE K10-PROD-BRANCH TO STPR-BRANCH.                         WCOMP078
+00546      MOVE K10-AGENT TO WS-AGENT.                                  WCOMP078
+00547      MOVE WS-AGENT-NO TO STPR-BRANCH.                             WCOMP078
+00548 * CHANGE FLAT CANC TO STOCK REPORT - 6/28/79 - E.MANAK            WCOMP078
+00549      IF K10-CANCEL-TYPE = '3'                                     WCOMP078
+00550          MOVE 'G' TO STPR-TYPE STPR-OFFICE ELSE                   WCOMP078
+00551 *RTS-1356040-BEG                                                     CL*22
+00552      IF K10-CANC-REASON = 'D'                                        CL*22
+00553          MOVE 'Z' TO STPR-TYPE STPR-OFFICE                           CL*22
+00554      ELSE                                                            CL*22
+00555 *RTS-1356040-END                                                     CL*22
+00556          MOVE 'E' TO STPR-TYPE STPR-OFFICE.                       WCOMP078
+00557      PERFORM 0020-DUE-DATE.                                       WCOMP078
+00558      MOVE WS-DUE-DATE TO STPR-RPT-DATE PRINT3-RPT-DATE.           WCOMP078
+00559      MOVE K10-POLICY-NO TO STPR-POLICY PRINT3-POLICY.             WCOMP078
+00560      MOVE '-' TO PRINT3-DASH1 PRINT3-DASH2 PRINT3-DASH3           WCOMP078
+00561        PRINT3-DASH4  PRINT3-AGENT-DASH1  PRINT3-AGENT-DASH2.      WCOMP078
+00562      MOVE K10-EFF-YR TO PRINT3-EFF-YR.                            WCOMP078
+00563      MOVE K10-EFF-MO TO PRINT3-EFF-MO.                            WCOMP078
+00564      MOVE K10-EFF-DAY TO PRINT3-EFF-DY.                           WCOMP078
+00565      MOVE K10-EXP-YR TO PRINT3-EXP-YR.                            WCOMP078
+00566      MOVE K10-EXP-MO TO PRINT3-EXP-MO.                            WCOMP078
+00567      MOVE K10-EXP-DAY TO PRINT3-EXP-DY.                           WCOMP078
+00568 *    MOVE K10-PROD-BRANCH TO PRINT3-BRANCH.                       WCOMP078
+00569      MOVE K10-AGENT-PRE  TO PRINT3-AGENT-PRE.                     WCOMP078
+00570      MOVE K10-AGENT-MAIN TO PRINT3-AGENT-MAIN.                    WCOMP078
+00571      MOVE K10-AGENT-SUB  TO PRINT3-AGENT-SUB.                     WCOMP078
+00572                                                                   WCOMP078
+00573      PERFORM 0050-PREPARE-TO-CALL-WCOMP071.                       WCOMP078
+00574                                                                   WCOMP078
+00575      GOBACK.                                                      WCOMP078
+00576                                                                   WCOMP078
+00577 ****************************************************************  WCOMP078
+00578 * ENTRY 'W610S005' - STOCK REPORT - INCENTIVE DIVIDEND PLAN       WCOMP078
+00579 *********                                                         WCOMP078
+00580                                                                   WCOMP078
+00581      ENTRY 'W610S005' USING LINKAGE-RETURN-CODE                   WCOMP078
+00582                             K10-RECORD LINK-RECORD                   CL**9
+00583                             WS-DIVD-PLAN.                            CL**9
+00584                                                                   WCOMP078
+00585 *********                                                         WCOMP078
+00586 * SETUP PRINT LINE                                                WCOMP078
+00587 *********                                                         WCOMP078
+00588      MOVE SPACE TO STOCK-PRINT-RECORD.                            WCOMP078
+00589      MOVE K10-AGENT TO WS-AGENT.                                  WCOMP078
+00590      MOVE K10-PROD-BRANCH TO STPR-BRANCH.                         WCOMP078
+00591      MOVE 'I' TO STPR-TYPE STPR-OFFICE.                           WCOMP078
+00592      MOVE K10-POLICY-NO TO STPR-POLICY PRINT5-POLICY.                CL*10
+00593      MOVE '-' TO PRINT5-DASH1 PRINT5-DASH2 PRINT5-DASH3              CL*10
+00594        PRINT5-DASH4  PRINT5-AGENT-DASH1  PRINT5-AGENT-DASH2          CL*10
+00595        PRINT5-BRANCH-DASH1.                                          CL*10
+00596      MOVE K10-DBIL-IND  TO  PRINT5-DBIL-IND.                         CL*10
+00597      MOVE WS-DIVD-PLAN  TO  PRINT5-INCENTIVE.                        CL*10
+00598      IF K10-CANCEL-DATE EQUAL SPACES                              WCOMP078
+00599         NEXT SENTENCE                                             WCOMP078
+00600      ELSE                                                         WCOMP078
+00601         MOVE  'Y/'           TO PRINT5-CANCEL-IND                    CL*10
+00602         MOVE K10-CANC-REASON TO PRINT5-CANC-REASON.                  CL*10
+00603      MOVE K10-EFF-YR TO PRINT5-EFF-YR.                               CL*10
+00604      MOVE K10-EFF-MO TO PRINT5-EFF-MO.                               CL*10
+00605      MOVE K10-EFF-DAY TO PRINT5-EFF-DY.                              CL*10
+00606      MOVE K10-EXP-YR TO PRINT5-EXP-YR.                               CL*10
+00607      MOVE K10-EXP-MO TO PRINT5-EXP-MO.                               CL*10
+00608      MOVE K10-EXP-DAY TO PRINT5-EXP-DY.                              CL*10
+00609      MOVE K10-PROD-BRANCH  TO  PRINT5-BRANCH.                        CL*10
+00610      MOVE K10-AGENT-PRE  TO PRINT5-AGENT-PRE.                        CL*10
+00611      MOVE K10-AGENT-MAIN TO PRINT5-AGENT-MAIN.                       CL*10
+00612      MOVE K10-AGENT-SUB  TO PRINT5-AGENT-SUB.                        CL*10
+00613      MOVE L-STATE        TO PRINT5-STATE.                            CL*10
+00614      MOVE K10-C-RETRO-RATED  TO  PRINT5-RETRO-IND.                   CL*11
+00615                                                                   WCOMP078
+00616      PERFORM 0070-PREPARE-TO-CALL-WCOMP071.                          CL*10
+00617                                                                   WCOMP078
+00618      GOBACK.                                                      WCOMP078
+00619                                                                   WCOMP078
+00620 *****************************************************PERFORMED**  WCOMP078
+00621 * COMPUTE DUE DATE                                                WCOMP078
+00622 **********                                                        WCOMP078
+00623  0020-DUE-DATE.                                                   WCOMP078
+00624 *Y2K BEGIN.                                                       WCOMP078
+00625      INITIALIZE Y2K-FIELDS.                                       WCOMP078
+00626      MOVE K10-EFF-YR-N TO DATE-1N-RETURN-YY.                      WCOMP078
+00627      IF DATE-1N-RETURN-YY  <  49                                  WCOMP078
+00628         MOVE 20 TO DATE-1N-RETURN-CC                              WCOMP078
+00629      ELSE                                                         WCOMP078
+00630         MOVE 19 TO DATE-1N-RETURN-CC.                             WCOMP078
+00631                                                                   WCOMP078
+00632 *Y2K COMPUTE WS-DUE-DATE-IN-MONTHS EQUAL                          WCOMP078
+00633 *Y2K     K10-EFF-YR-N * 12 + K10-EFF-MO-N + 19.                   WCOMP078
+00634      COMPUTE Y2K-WS-DUE-DATE-IN-MONTHS EQUAL                      WCOMP078
+00635          DATE-1N-RETURN-CCYY * 12 + K10-EFF-MO-N + 19.            WCOMP078
+00636      MOVE Y2K-WS-DUE-DATE-IN-MONTHS TO Y2K-DIVIDE-FIELD.          WCOMP078
+00637                                                                   WCOMP078
+00638 *Y2K DIVIDE 12 INTO WS-DUE-DATE-IN-MONTHS                         WCOMP078
+00639 *Y2K     GIVING WS-DUE-YR                                         WCOMP078
+00640 *Y2K     REMAINDER WS-DUE-MO.                                     WCOMP078
+00641      DIVIDE 12 INTO Y2K-DIVIDE-FIELD                              WCOMP078
+00642          GIVING Y2K-JUNK                                          WCOMP078
+00643          REMAINDER Y2K-REMAIN.                                    WCOMP078
+00644      MOVE Y2K-REMAIN TO WS-DUE-MO.                                WCOMP078
+00645      MOVE Y2K-JUNK TO DATE-2N-RETURN-CCYY.                        WCOMP078
+00646      MOVE DATE-2N-RETURN-YY TO WS-DUE-YR.                         WCOMP078
+00647                                                                   WCOMP078
+00648      IF WS-DUE-MO EQUAL TO ZEROS                                  WCOMP078
+00649          MOVE 12 TO WS-DUE-MO                                     WCOMP078
+00650 *Y2K     SUBTRACT 1 FROM WS-DUE-YR.                               WCOMP078
+00651          SUBTRACT 1 FROM DATE-2N-RETURN-CCYY                      WCOMP078
+00652          MOVE DATE-2N-RETURN-YY TO WS-DUE-YR.                     WCOMP078
+00653 *Y2K END.                                                         WCOMP078
+00654      IF K10-FIXED-RATE-IND EQUAL TO '3'                           WCOMP078
+00655          COMPUTE WS-DUE-YR EQUAL                                  WCOMP078
+00656          WS-DUE-YR + 2.                                           WCOMP078
+00657                                                                   WCOMP078
+00658  0025-SUB-DUE-DATE.                                               WCOMP078
+00659      IF LOSS-CORRECTION-SW NOT = ' '                              WCOMP078
+00660        PERFORM 0030-SUBSEQUENT-DATE THRU 0040-DATE-END.           WCOMP078
+00661                                                                   WCOMP078
+00662 *****************************************************PERFORMED**  WCOMP078
+00663 * CALC SUBSEQUENT DATES                                           WCOMP078
+00664 **********                                                        WCOMP078
+00665  0030-SUBSEQUENT-DATE.                                            WCOMP078
+00666      IF LOSS-CORRECTION-SW = '2' ADD 100 TO WS-DUE-DATE-N         WCOMP078
+00667        GO TO 0040-DATE-END.                                       WCOMP078
+00668      IF LOSS-CORRECTION-SW = '3' ADD 200 TO WS-DUE-DATE-N         WCOMP078
+00669        GO TO 0040-DATE-END.                                       WCOMP078
+00670      IF LOSS-CORRECTION-SW = '4' ADD 300 TO WS-DUE-DATE-N         WCOMP078
+00671        GO TO 0040-DATE-END.                                       WCOMP078
+00672      IF LOSS-CORRECTION-SW = '5' ADD 400 TO WS-DUE-DATE-N.        WCOMP078
+00673                                                                   WCOMP078
+00674  0040-DATE-END.                                                   WCOMP078
+00675       EXIT.                                                       WCOMP078
+00676                                                                   WCOMP078
+00677 *********                                                         WCOMP078
+00678 * CALL WCOMP071 - I/O MODULE                                      WCOMP078
+00679 *********                                                         WCOMP078
+00680  0050-PREPARE-TO-CALL-WCOMP071.                                   WCOMP078
+00681      IF L20-INSURED-NAME1 NOT EQUAL SPACES                        WCOMP078
+00682          MOVE L20-INSURED-NAME1 TO PRINT3-NAME                    WCOMP078
+00683          PERFORM 0060-CALL-WCOMP071                               WCOMP078
+00684          MOVE SPACES TO STOCK-PRINT-RECORD.                       WCOMP078
+00685                                                                   WCOMP078
+00686      IF L20-INSURED-NAME2 NOT EQUAL SPACES                        WCOMP078
+00687          MOVE L20-INSURED-NAME2 TO PRINT3-NAME                    WCOMP078
+00688          PERFORM 0060-CALL-WCOMP071.                              WCOMP078
+00689                                                                   WCOMP078
+00690  0060-CALL-WCOMP071.                                              WCOMP078
+00691 * GET RID OF 12-7-8 PUNCH                                         WCOMP078
+00692      INSPECT PRINT3-NAME                                          WCOMP078
+00693          REPLACING ALL '|' BY SPACE.                              WCOMP078
+00694                                                                   WCOMP078
+00695      IF PRINT3-NAME-1ST EQUAL SPACE                               WCOMP078
+00696          MOVE PRINT3-NAME-REST TO PRINT3-NAME.                    WCOMP078
+00697                                                                   WCOMP078
+00698      CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                   WCOMP078
+00699                             STOCK-PRINT-RECORD.                   WCOMP078
+00700 *********                                                            CL*10
+00701 * CALL WCOMP071 - I/O MODULE                                         CL*10
+00702 *********                                                            CL*10
+00703  0070-PREPARE-TO-CALL-WCOMP071.                                      CL*10
+00704      IF L20-INSURED-NAME1 NOT EQUAL SPACES                           CL*10
+00705          MOVE L20-INSURED-NAME1 TO PRINT5-NAME                       CL*10
+00706          PERFORM 0080-CALL-WCOMP071                                  CL*10
+00707          MOVE SPACES TO STOCK-PRINT-RECORD.                          CL*10
+00708                                                                      CL*10
+00709      IF L20-INSURED-NAME2 NOT EQUAL SPACES                           CL*10
+00710          MOVE L20-INSURED-NAME2 TO PRINT5-NAME                       CL*10
+00711          PERFORM 0080-CALL-WCOMP071.                                 CL*10
+00712                                                                      CL*10
+00713  0080-CALL-WCOMP071.                                                 CL*10
+00714 * GET RID OF 12-7-8 PUNCH                                            CL*10
+00715      INSPECT PRINT5-NAME                                             CL*10
+00716          REPLACING ALL '|' BY SPACE.                                 CL*10
+00717                                                                      CL*10
+00718      IF PRINT5-NAME-1ST EQUAL SPACE                                  CL*10
+00719          MOVE PRINT5-NAME-REST TO PRINT5-NAME.                       CL*10
+00720                                                                      CL*10
+00721      CALL 'W610STOCK' USING LINKAGE-RETURN-CODE                      CL*10
+00722                             STOCK-PRINT-RECORD.                      CL*10
+00723                                                                      CL*10
+00724  LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                WCOMP078
+00725      CALL 'ILBOABN0' USING LCP-ABND-CODE.                         WCOMP078
+00726                                                                   WCOMP078
+00727  999-CONVERT-TO-Y2K-FORMAT      SECTION.                          WCOMP078
+00728                                                                   WCOMP078
+00729      COPY Y2KLOGIS.                                               WCOMP078

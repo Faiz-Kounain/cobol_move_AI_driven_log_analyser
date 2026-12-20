@@ -1,0 +1,27 @@
+************************************************************************00010000
+       01 NI-ELECTRONIC-TRANSMITTAL.                                    00010100
+************************************************************************00010200
+          02 NI-TRANSMITTAL-RECORD.                                     00010300
+             05 NI-LABEL                       PIC  X(014).             00010400
+             05 NI-E-MAIL-ADDRESS              PIC  X(031).             00010500
+             05 NI-TRANSMITTAL-RECORD-TYPE     PIC  X(002).             00010600
+             05 NI-DATA-TYPE                   PIC  X(003).             00010700
+             05 NI-DATA-RECEIVER-STATE         PIC  9(005).             00010800
+             05 NI-TRANSMISSION-VERSION.                                00010900
+                10 NI-VERSION-JULIAN-DATE      PIC  X(005).             00011000
+                10 NI-VERSION-CONSTANT         PIC  X(001).             00012000
+                10 NI-VERSION-NUMBER           PIC  X(002).             00013000
+             05 NI-SUBMISSION-TYPE-CODE        PIC  X(001).             00014000
+             05 NI-SUBMISSION-REPLACED         PIC  X(008).             00015000
+             05 NI-DATA-PROVIDER-NUMBER        PIC  9(005).             00016000
+             05 NI-DATA-PROVIDER-CONTACT       PIC  X(025).             00017000
+             05 NI-RECEIPT-INDICATOR           PIC  X(001).             00018000
+             05 NI-DATA-PROVIDER-PHONE         PIC  9(010).             00019000
+             05 NI-DATA-PROVIDER-PHONE-EXT     PIC  X(006).             00020000
+             05 NI-DATA-PROVIDER-FAX-NUMBER    PIC  9(010).             00030000
+             05 NI-DATE-PROCESSED              PIC  9(008).             00040000
+             05 NI-MAIL-RECEIPT-TO-STREET      PIC  X(060).             00050000
+             05 NI-MAIL-RECEIPT-TO-CITY        PIC  X(030).             00060000
+             05 NI-MAIL-RECEIPT-TO-STATE       PIC  X(002).             00070000
+             05 NI-MAIL-RECEIPT-TO-ZIP         PIC  X(009).             00080000
+             05 FILLER                         PIC  X(012).             00090000

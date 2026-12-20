@@ -1,0 +1,413 @@
+************************************************************************        
+********* THIS IS USED IN THE PROGRAMS WCOMP074,75,76.                          
+************************************************************************        
+****** 01  BUREAU-WK-RECD.                                                      
+*******  LINK DATA  -------------------------------------------------*          
+*******  THIS DATA IS CONSTANT FOR ALL UNIT RECORDS  ----------------*          
+           05  BUREAU-LINK-DATA.                                                
+               10  BLK-CARRIER-NO                          PIC X(5).            
+               10  BLK-POLICY-NUMBER.                                           
+                   15  BLK-POLNO                           PIC X(10).           
+                   15  FILLER                              PIC X(8).            
+               10  BLK-SERIAL-CARD-NO.                                          
+                   15  BLK-ZERO-FILL                       PIC X(2).            
+                   15  BLK-SERIAL-NO                       PIC X(5).            
+               10  BLK-STATE-NO                            PIC X(2).            
+               10  BLK-STATE-NO-N  REDEFINES  BLK-STATE-NO PIC 9(2).            
+               10  BLK-EFF-DATE.                                                
+                   15  BLK-EFF-YY                          PIC X(2).            
+                   15  BLK-EFF-MM                          PIC X(2).            
+                   15  BLK-EFF-DD                          PIC X(2).            
+               10  BLK-EFF-DATE-N  REDEFINES  BLK-EFF-DATE PIC 9(6).            
+               10  BLK-RPT-NO                              PIC X.               
+               10  BLK-CORR-IND                            PIC X.               
+*******  BUREAU HEADER RECORD  --------------------------------------*          
+           05  BUREAU-RECD1.                                                    
+               10  BR1-REC-TYPE                            PIC X.               
+               10  BR1-POLICY-CONDITIONS.                                       
+                   15  BR1-EXCESS-COV90                    PIC X.               
+                   15  BR1-INTERSTATE-RATED91              PIC X.               
+                   15  BR1-ASSIGNED-RISK92                 PIC X.               
+                   15  BR1-CANCELED-POLICY93               PIC X.               
+                   15  BR1-ESTIMATED-AUDIT94               PIC X.               
+                   15  BR1-DISEASE-B95                     PIC X.               
+                   15  BR1-EXCLUDING-DISEASE96             PIC X.               
+                   15  BR1-CLERICAL-ERROR97                PIC X.               
+                   15  BR1-RETRO-RATED98                   PIC X.               
+                   15  BR1-NO-EXCESS-PAYROLL99             PIC X.               
+                   15  BR1-EXCESS-2BYTES                   PIC 9(2).            
+               10  FILLER                                  PIC X(1).            
+               10  BR1-EXP-DATE.                                                
+                   15  BR1-EXP-YY                          PIC X(2).            
+                   15  BR1-EXP-MM                          PIC X(2).            
+                   15  BR1-EXP-DD                          PIC X(2).            
+               10  BR1-EXP-DATE-N  REDEFINES  BR1-EXP-DATE PIC 9(6).            
+               10  BR1-RISK-ID-NO                          PIC X(9).            
+               10  FILLER                                  PIC X(01).           
+               10  BR1-PENDING-FILE-NO                     PIC 9(10).           
+               10  BR1-TERM                                PIC X.               
+               10  BR1-EMPLOYEE-LEASING-CODE               PIC X.               
+               10  BR1-POL-IDENT-CODE                      PIC 9(02).           
+               10  FILLER                                  PIC 9(02).           
+               10  FILLER                                  PIC X(18).           
+               10  BR1-REPLACE-RPT-IND                     PIC X(01).           
+               10  FILLER                                  PIC X(16).           
+               10  BR1-CORR-TYPE                           PIC X.               
+               10  BR1-END-EFF-DATE.                                            
+                   15  BR1-END-EFF-YY                      PIC X(2).            
+                   15  BR1-END-EFF-MM                      PIC X(2).            
+                   15  BR1-END-EFF-DD                      PIC X(2).            
+               10  BR1-END-EFF-DATE-N REDEFINES BR1-END-EFF-DATE                
+                                                           PIC 9(6).            
+               10  BR1-FED-EMP-ID-NO                       PIC 9(9).            
+               10  FILLER                                  PIC X(8).            
+               10  BR1-POLICY-CONDITION-TYPE.                                   
+                   15  BR1-3YEAR-FIX-RATE                  PIC X.               
+                   15  BR1-MULTI-STATE                     PIC X.               
+                   15  BR1-INTERSTATE-RATED                PIC X.               
+                   15  BR1-ESTIMATE-EXP-IND                PIC X.               
+                   15  BR1-RETRO-RATED                     PIC X.               
+                   15  BR1-MID-TERM-CANCEL                 PIC X.               
+                   15  BR1-MANAGED-CARE-ORG-CODE           PIC X.               
+               10  FILLER                                  PIC X(4).            
+               10  BR1-POLICY-TYPE-ID-CODE.                                     
+                   15  BR1-COVERAGE-TYPE                   PIC 9(2).            
+                   15  BR1-PLAN-IND-TYPE                   PIC 9(2).            
+                   15  BR1-NON-STD-TYPE                    PIC 9(2).            
+               10  FILLER                                  PIC X(2).            
+               10  BR1-DEDUCT-CODE.                                             
+                   15 BR1-DEDUCT-LOSS-CODE                 PIC 9(2).            
+                   15 BR1-DEDUCT-PER-CODE                  PIC 9(2).            
+               10  BR1-DEDUCT-PERCENT                      PIC 9(2).            
+               10  BR1-DEDUCT-PER-CLAIM                    PIC 9(9).            
+               10  BR1-DEDUCT-AGGREGATE                    PIC 9(9).            
+               10  BR1-PREV-RPT-NO                         PIC 9(2).            
+               10  FILLER                                  PIC X.               
+               10  BR1-PREV-CORR-IND                       PIC X.               
+               10  BR1-PREV-CARRIER-NO                     PIC 9(5).            
+               10  BR1-PREV-POLICY-NUMBER.                                      
+                   15  BR1-PREV-POLNO                      PIC X(10).           
+                   15  FILLER                              PIC X(8).            
+               10  BR1-PREV-EFF-DATE.                                           
+                   15  BR1-PREV-EFF-YY                     PIC X(2).            
+                   15  BR1-PREV-EFF-MM                     PIC X(2).            
+                   15  BR1-PREV-EFF-DD                     PIC X(2).            
+               10  BR1-PREV-EFF-DATE-N REDEFINES BR1-PREV-EFF-DATE              
+                                                           PIC 9(6).            
+               10  BR1-PREV-STATE-NO                       PIC X(2).            
+               10  BR1-PREV-STATE-NO-N REDEFINES BR1-PREV-STATE-NO              
+                                                           PIC 9(2).            
+               10  BR1-PREV-BUREAU-NO                      PIC X(7).            
+               10  FILLER                                  PIC X(19).           
+               10  BR1-ASWG-UNIT-SUB-IND                   PIC X.               
+*********  BUREAU INSURED NAME RECORD  --------------------------------*        
+           05  BUREAU-RECD2.                                                    
+               10  BR2-REC-TYPE                            PIC X.               
+               10  BR2-INSD-NAME.                                               
+                   15  BR2-INSD-NAME1-1POS                 PIC X.               
+                   15  BR2-INSD-NAME-REST.                                      
+                       20  BR2-INSD-NAME1-47POS            PIC X(47).           
+                       20  BR2-INSD-NAME2                  PIC X(31).           
+               10  BR2-INSD-NAME-TABLE  REDEFINES  BR2-INSD-NAME.               
+                   15  BR2-INSD-NM-TBL  OCCURS  79 TIMES   PIC X.               
+               10  FILLER                                  PIC X(130).          
+*********  BUREAU INSURED ADDRESS RECORD ------------------------------*        
+           05  BUREAU-RECD3.                                                    
+               10  BR3-REC-TYPE                            PIC X.               
+               10  BR3-INSD-ADDRESS                        PIC X(79).           
+               10  BR3-INSD-ADD-TABLE  REDEFINES  BR3-INSD-ADDRESS.             
+                   15  BR3-INSD-ADD-TBL OCCURS  79 TIMES   PIC X.               
+               10  FILLER                                  PIC X(130).          
+*********  BUREAU EXPOSURE RECORD  ------------------------------------*        
+*********  05  BUREAU-RECD4    OCCURS  100 TIMES.                               
+*********  05  BUREAU-RECD4    OCCURS  1000 TIMES.                              
+*********  05  BUREAU-RECD4    OCCURS  2000 TIMES.                              
+           05  BUREAU-RECD4    OCCURS  4000 TIMES.                              
+               10  BR4-REC-TYPE                            PIC X.               
+               10  BR4-FILLER                              PIC X.               
+               10  BR4-PREM-CLASS                          PIC X(4).            
+               10  FILLER                                  PIC X.               
+               10  BR4-PREV-REPORTED-IND                   PIC X.               
+               10  BR4-EXP-COV-CODE                        PIC X(2).            
+               10  BR4-EXP-MOD                             PIC X(4).            
+               10  BR4-EXP-MOD-N  REDEFINES  BR4-EXP-MOD   PIC 9V999.           
+               10  BR4-EXP-MOD-EFF-DATE.                                        
+                   15  BR4-EXP-MOD-EFF-YY                  PIC X(2).            
+                   15  BR4-EXP-MOD-EFF-MM                  PIC X(2).            
+                   15  BR4-EXP-MOD-EFF-DD                  PIC X(2).            
+               10  BR4-RATE-EFF-DATE.                                           
+                   15  BR4-RATE-EFF-YY                     PIC X(2).            
+                   15  BR4-RATE-EFF-MM                     PIC X(2).            
+                   15  BR4-RATE-EFF-DD                     PIC X(2).            
+               10  BR4-EXPOSURE                            PIC 9(10).           
+               10  BR4-PREMIUM                             PIC 9(9).            
+               10  BR4-MAN-RATE                            PIC 9(4)V999.        
+               10  BR4-MAN-RATE-X  REDEFINES  BR4-MAN-RATE PIC X(7).            
+               10  BR4-PAGE-BREAK-IND                      PIC X.               
+               10  FILLER                                  PIC X(27).           
+               10  BR4-UPDATE-TYPE                         PIC X.               
+               10  FILLER                                  PIC X.               
+               10  BR4-EXPOSURE-ACT                        PIC X(2).            
+               10  FILLER                                  PIC X(126).          
+********  BUREAU LOSS RECORD  ----------------------------------------*         
+********   05  BUREAU-RECD5    OCCURS 300  TIMES.                               
+           05  BUREAU-RECD5    OCCURS 1000  TIMES.                              
+               10  BR5-REC-TYPE                            PIC X.               
+               10  BR5-REC-DATA.                                                
+                   15  FILLER                              PIC X.               
+                   15  BR5-CLASS-CODE                      PIC X(4).            
+                   15  FILLER                              PIC X.               
+                   15  BR5-PREV-REPORTED-IND               PIC X.               
+                   15  BR5-LOSS-COV-CODE                   PIC X(2).            
+                   15  BR5-NUMBER-CLAIMS                   PIC X(4).            
+                   15  BR5-ACCIDENT-DATE.                                       
+                       20  BR5-ACC-YY                      PIC X(2).            
+                       20  BR5-ACC-MM                      PIC X(2).            
+                       20  BR5-ACC-DD                      PIC X(2).            
+                   15  BR5-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.        
+                   15  BR5-CLAIM-STATUS                    PIC X.               
+********RTS-1143150-B                                                           
+********           15  FILLER                              PIC X(5).            
+                   15  BR5-AVG-WEEKLY-WAGE                 PIC 9(5).            
+********RTS-1143150-E                                                           
+                   15  BR5-INJURY-CODE                     PIC 9(02).           
+                   15  BR5-CAT-NUMBER                      PIC X(2).            
+                   15  BR5-INDEMNITY                       PIC 9(9).            
+                   15  BR5-MEDICAL                         PIC 9(9).            
+                   15  BR5-SOC-SECURITY-NO                 PIC 9(9).            
+********RTS-1143150-B                                                           
+********           15  FILLER                              PIC X(11).           
+********RTS-1175350-B                                                           
+********           15  FILLER                              PIC X(02).           
+                   15  BR5-REJECT-PASS-IND                 PIC X(02).           
+********RTS-1175350-E                                                           
+                   15  BR5-JURIS-CLAIM-NO                  PIC X(9).            
+********RTS-1143150-E                                                           
+                   15  BR5-UPDATE-TYPE                     PIC X.               
+                   15  FILLER                              PIC X.               
+                   15  BR5-LOSS-COND-CODE.                                      
+                       20  BR5-ACT-LOSS-CODE               PIC 9(2).            
+                       20  BR5-TYPE-LOSS-CODE              PIC 9(2).            
+                       20  BR5-RECOVERY-LOSS-CODE          PIC 9(2).            
+                       20  BR5-COVERAGE-LOSS-CODE          PIC 9(2).            
+                       20  BR5-SETTLEMENT-LOSS-CODE        PIC 9(2).            
+                   15  FILLER                              PIC X(7).            
+                   15  BR5-JURISDICTION-STATE              PIC 9(2).            
+                   15  BR5-MANAGED-CARE-ORG-TYPE           PIC 9(2).            
+                   15  BR5-INJURY-DESC-CODE.                                    
+                       20  BR5-INJURY-PART                 PIC 9(2).            
+                       20  BR5-INJURY-NATURE               PIC 9(2).            
+                       20  BR5-INJURY-CAUSE                PIC 9(2).            
+                   15  BR5-OCCUPATION                      PIC X(18).           
+                   15  BR5-VOCATION-REHAB-IND              PIC X.               
+                   15  BR5-LUMP-SUM-IND                    PIC X.               
+                   15  BR5-FRAUD                           PIC X(2).            
+                   15  FILLER                              PIC X(2).            
+                   15  BR5-INDEMNITY-PAID                  PIC 9(9).            
+                   15  BR5-MEDICAL-PAID                    PIC 9(9).            
+                   15  BR5-CLAIM-ATTY-FEE                  PIC 9(9).            
+                   15  BR5-EMP-ATTY-FEE                    PIC 9(9).            
+                   15  BR5-DEDUCT-REIMBURSE                PIC 9(9).            
+                   15  FILLER                              PIC X(11).           
+                   15  BR5-ALAE-PAID                       PIC 9(9).            
+                   15  BR5-ALAE-INCURRED                   PIC 9(9).            
+                   15  FILLER                              PIC X(3).            
+********  BUREAU TOTAL RECORD ----------------------------------------*         
+           05  BUREAU-RECD6.                                                    
+               10  BR6-REC-TYPE                            PIC X.               
+               10  BR6-EXPOSURES-PREMIUMS.                                      
+                   15  BR6-EXPOSURES.                                           
+                       20  BR6-TOT-EXP-NON-PERCAP          PIC 9(11).           
+                       20  BR6-TOT-EXP-PERCAP              PIC 9(10).           
+                   15  BR6-PREMIUMS.                                            
+                       20  BR6-TOT-SUB-PREM                PIC 9(10).           
+                       20  BR6-TOT-STD-PREM                PIC 9(11).           
+               10  BR6-TOT-CLAIMS                          PIC 9(5).            
+               10  BR6-TOT-INDEMNITY                       PIC 9(10).           
+               10  BR6-TOT-MEDICAL                         PIC 9(10).           
+               10  BR6-TOT-RECDS                           PIC 9(5).            
+               10  BR6-REVISED-IND                         PIC X(01).           
+               10  FILLER                                  PIC X(8).            
+               10  BR6-TOT-INDEMNITY-PAID                  PIC 9(10).           
+               10  BR6-TOT-MEDICAL-PAID                    PIC 9(10).           
+               10  BR6-TOT-CLAIM-ATTY-FEE                  PIC 9(10).           
+               10  BR6-TOT-EMP-ATTY-FEE                    PIC 9(10).           
+               10  BR6-TOT-ALAE-PAID                       PIC 9(10).           
+               10  BR6-TOT-ALAE-INCURRED                   PIC 9(10).           
+               10  FILLER                                  PIC X(68).           
+********  BUREAU INDIVIDUAL CASE REPORT (RECORDS 7A - 7J)  -----------*         
+           05  BUREAU-RECD7A.                                                   
+               10  BR7A-REC-TYPE                           PIC X(01).           
+               10  BR7A-SUB-REC                            PIC X(01).           
+               10  BR7A-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7A-RESERVE-TYPE-CODE                  PIC X(02).           
+               10  BR7A-YEAR-LAST-EXPOSED                  PIC 9(04).           
+               10  FILLER                                  PIC X(08).           
+               10  BR7A-CLASS-CODE                         PIC 9(04).           
+               10  FILLER                                  PIC X(01).           
+               10  BR7A-INJURY-CODE                        PIC 9(02).           
+               10  BR7A-LOSS-COV-CODE                      PIC 9(02).           
+               10  BR7A-TRANS-TYPE                         PIC 9(01).           
+               10  BR7A-WORKERS-SEX                        PIC X(01).           
+               10  BR7A-ACCIDENT-DATE.                                          
+                   15  BR7A-ACCIDENT-YY                    PIC 9(02).           
+                   15  BR7A-ACCIDENT-MM                    PIC 9(02).           
+                   15  BR7A-ACCIDENT-DD                    PIC 9(02).           
+               10  BR7A-DECEASED-DATE.                                          
+                   15  BR7A-DECEASED-YY                    PIC 9(02).           
+                   15  BR7A-DECEASED-MM                    PIC 9(02).           
+                   15  BR7A-DECEASED-DD                    PIC 9(02).           
+               10  BR7A-REPORTED-DATE.                                          
+                   15  BR7A-REPORTED-YY                    PIC 9(02).           
+                   15  BR7A-REPORTED-MM                    PIC 9(02).           
+                   15  BR7A-REPORTED-DD                    PIC 9(02).           
+               10  BR7A-BIRTH-DATE.                                             
+                   15  BR7A-BIRTH-YY                       PIC 9(02).           
+                   15  BR7A-BIRTH-MM                       PIC 9(02).           
+                   15  BR7A-BIRTH-DD                       PIC 9(02).           
+               10  FILLER                                  PIC X(06).           
+               10  BR7A-CLOSED-DATE.                                            
+                   15  BR7A-CLOSED-YY                      PIC 9(02).           
+                   15  BR7A-CLOSED-MM                      PIC 9(02).           
+               10  FILLER                                  PIC X(05).           
+               10  BR7A-CLAIM-STATUS                       PIC 9(01).           
+               10  BR7A-SETTLE-METHOD                      PIC 9(01).           
+               10  FILLER                                  PIC X(02).           
+               10  BR7A-LOSS-COND-CODE.                                         
+                   15  BR7A-ACT-LOSS-CODE                  PIC 9(02).           
+                   15  BR7A-TYPE-LOSS-CODE                 PIC 9(02).           
+                   15  BR7A-RECOVERY-LOSS-CODE             PIC 9(02).           
+                   15  BR7A-COVERAGE-LOSS-CODE             PIC 9(02).           
+                   15  BR7A-SETTLEMENT-LOSS-CODE           PIC 9(02).           
+               10  FILLER                                  PIC X(07).           
+               10  BR7A-JURISDICTION-STATE                 PIC 9(02).           
+               10  BR7A-MAN-CARE-ORG-CODE                  PIC 9(02).           
+               10  BR7A-LUMP-SUM-IND                       PIC X(01).           
+               10  BR7A-FRAUD-CLAIM-CODE                   PIC 9(02).           
+               10  FILLER                                  PIC X(103).          
+               10  BR7A-ASWG-UNIT-SUB-IND                  PIC X(01).           
+           05  BUREAU-RECD7B.                                                   
+               10  BR7B-REC-TYPE                           PIC X(01).           
+               10  BR7B-SUB-REC                            PIC X(01).           
+               10  BR7B-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7B-AVG-WKLY-WAGE                      PIC 9(05).           
+               10  BR7B-INJURY-DESC-CODE.                                       
+                   15  BR7B-INJ-BODY-PART                  PIC 9(02).           
+                   15  BR7B-INJ-NATURE                     PIC 9(02).           
+                   15  BR7B-INJ-CAUSE                      PIC 9(02).           
+               10  BR7B-TOT-INCURRED-TEMP-INDEM            PIC 9(09).           
+               10  BR7B-SCHED-INDEMNITY-A.                                      
+                   15  BR7B-SI-PERCENT-DISABILITY-A        PIC 9(03).           
+                   15  BR7B-SI-BODY-MEMBER-CODE-A          PIC 9(02).           
+                   15  BR7B-SI-NUM-WEEKS-A                 PIC 9(04).           
+                   15  BR7B-SI-INCURRED-LOSS-TOTAL-A       PIC 9(09).           
+               10  BR7B-NUM-WEEKS-TEMP-BENEFIT             PIC 9(04).           
+               10  FILLER                                  PIC X(06).           
+               10  BR7B-SCHED-INDEMNITY-B.                                      
+                   15  BR7B-SI-PERCENT-DISABILITY-B        PIC 9(03).           
+                   15  BR7B-SI-BODY-MEMBER-CODE-B          PIC 9(02).           
+                   15  BR7B-SI-NUM-WEEKS-B                 PIC 9(04).           
+                   15  BR7B-SI-INCURRED-LOSS-TOTAL-B       PIC 9(09).           
+               10  FILLER                                  PIC X(130).          
+           05  BUREAU-RECD7C.                                                   
+               10  BR7C-REC-TYPE                           PIC X(01).           
+               10  BR7C-SUB-REC                            PIC X(01).           
+               10  BR7C-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7C-NON-SCHED-INDEMNITY.                                    
+                   15  BR7C-NSI-PERCENT-DISABILITY         PIC 9(03).           
+                   15  BR7C-NSI-INCURRED-LOSS-TOTAL        PIC 9(09).           
+               10  BR7C-EMPL-LIAB-OTHER-INDEMNITY          PIC 9(09).           
+               10  BR7C-VOC-REHAB-INCURRED-TOTAL           PIC 9(09).           
+               10  BR7C-PENSION-INDEMNITY-BENEFIT          PIC 9(09).           
+               10  BR7C-PRESENT-VAL-FUTURE-INDEM           PIC 9(09).           
+               10  BR7C-FUNERAL-ALLOWANCE                  PIC 9(09).           
+               10  BR7C-LUMP-SUM-REMARRIAGE                PIC 9(09).           
+               10  FILLER                                  PIC X(130).          
+           05  BUREAU-RECD7D.                                                   
+               10  BR7D-REC-TYPE                           PIC X(01).           
+               10  BR7D-SUB-REC                            PIC X(01).           
+               10  BR7D-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7D-TOT-INDEMNITY-INCURRED             PIC 9(10).           
+               10  BR7D-TOT-MEDICAL-INCURRED               PIC 9(10).           
+               10  BR7D-TOT-INDEMNITY-PAID                 PIC 9(10).           
+               10  BR7D-TOT-MEDICAL-PAID                   PIC 9(10).           
+               10  BR7D-SOC-SECURITY-OFFSET                PIC 9(09).           
+               10  BR7D-PENSION-INDEM-PREV-RESVD           PIC 9(10).           
+               10  FILLER                                  PIC X(137).          
+           05  BUREAU-RECD7E.                                                   
+               10  BR7E-REC-TYPE                           PIC X(01).           
+               10  BR7E-SUB-REC                            PIC X(01).           
+               10  BR7E-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7E-BENEFICIARY-TABLE  OCCURS  5 TIMES.                     
+                   15  BR7E-RELATIONSHIP                   PIC 9(01).           
+                   15  BR7E-DEPENDENCY                     PIC X(01).           
+                   15  BR7E-BIRTH-DATE.                                         
+                       20  BR7E-BIRTH-YY                   PIC 9(02).           
+                       20  BR7E-BIRTH-MM                   PIC 9(02).           
+                       20  BR7E-BIRTH-DD                   PIC 9(02).           
+               10  FILLER                                  PIC X(02).           
+               10  BR7E-INSD-NAME                          PIC X(24).           
+               10  FILLER                                  PIC X(130).          
+           05  BUREAU-RECD7F.                                                   
+               10  BR7F-REC-TYPE                           PIC X(01).           
+               10  BR7F-SUB-REC                            PIC X(01).           
+               10  BR7F-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7F-CARRIER-NAME                       PIC X(18).           
+               10  BR7F-WORKER-LAST-NAME                   PIC X(18).           
+               10  BR7F-WORKER-OCCUPATION                  PIC X(18).           
+               10  BR7F-SOCIAL-SECURITY-NUMBER             PIC 9(09).           
+               10  FILLER                                  PIC X(133).          
+           05  BUREAU-RECD7G.                                                   
+               10  BR7G-REC-TYPE                           PIC X(01).           
+               10  BR7G-SUB-REC                            PIC X(01).           
+               10  BR7G-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7G-PAID-HOSPITAL-COSTS                PIC 9(09).           
+               10  BR7G-LEGAL-EXPENSE-DEFENSE              PIC 9(09).           
+               10  BR7G-LEGAL-EXPENSE-CLAIMANT             PIC 9(09).           
+               10  BR7G-TOTAL-GROSS-INCURRED               PIC 9(10).           
+               10  BR7G-VOC-REHAB-INDEMNITY                PIC 9(09).           
+               10  BR7G-VOC-REHAB-TRAINING                 PIC 9(09).           
+               10  BR7G-VOC-REHAB-EVALUATION               PIC 9(09).           
+               10  FILLER                                  PIC X(132).          
+           05  BUREAU-RECD7H.                                                   
+               10  BR7H-REC-TYPE                           PIC X(01).           
+               10  BR7H-SUB-REC                            PIC X(01).           
+               10  BR7H-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7H-HIRE-DATE.                                              
+                   15  BR7H-HIRE-YY                        PIC 9(02).           
+                   15  BR7H-HIRE-MM                        PIC 9(02).           
+                   15  BR7H-HIRE-DD                        PIC 9(02).           
+               10  BR7H-EMPLOYMENT-STATUS                  PIC 9(02).           
+               10  BR7H-TEMP-DIS-BENEFIT-PAID              PIC 9(10).           
+               10  BR7H-PERM-PARTIAL-BENEFIT-PAID          PIC 9(10).           
+               10  BR7H-VOC-REHAB-BENEFIT-PAID             PIC 9(10).           
+               10  BR7H-PERM-TOTAL-BENEFIT-PAID            PIC 9(10).           
+               10  BR7H-DEATH-BENEFIT-PAID                 PIC 9(10).           
+               10  FILLER                                  PIC X(138).          
+           05  BUREAU-RECD7I.                                                   
+               10  BR7I-REC-TYPE                           PIC X(01).           
+               10  BR7I-SUB-REC                            PIC X(01).           
+               10  BR7I-CLAIM-NUMBER           PIC X(12)  JUST RIGHT.           
+               10  BR7I-SINGLE-SUM-PAID                    PIC 9(10).           
+               10  BR7I-PHYSICIAN-COSTS-PAID               PIC 9(10).           
+               10  BR7I-APPL-MEDICAL-EVAL-PAID             PIC 9(10).           
+               10  BR7I-DEFENSE-MEDICAL-EVAL-PAID          PIC 9(10).           
+               10  BR7I-AGREED-MEDICAL-EVAL-PAID           PIC 9(10).           
+               10  BR7I-SURGERY-CODE                       PIC 9(01).           
+               10  BR7I-ATTORNEY-CODE                      PIC 9(01).           
+               10  BR7I-ATTORNEY-DISCLOSURE-RECVD.                              
+                   15  BR7I-ATTY-DISCLOSURE-YY             PIC 9(2).            
+                   15  BR7I-ATTY-DISCLOSURE-MM             PIC 9(2).            
+                   15  BR7I-ATTY-DISCLOSURE-DD             PIC 9(2).            
+               10  FILLER                                  PIC X(138).          
+           05  BUREAU-RECD7J.                                                   
+               10  BR7J-REC-TYPE                           PIC X(01).           
+               10  BR7J-SUB-REC                            PIC X(01).           
+               10  BR7J-CLAIM-NUMBER                       PIC X(12).           
+               10  BR7J-ANNUITY-PURCHASE-AMOUNT            PIC 9(10).           
+               10  FILLER                                  PIC X(10).           
+               10  BR7J-SINGLE-SUM-PAID-DATE.                                   
+                   15  BR7J-SINGLE-SUM-PAID-YY             PIC 9(02).           
+                   15  BR7J-SINGLE-SUM-PAID-MM             PIC 9(02).           
+                   15  BR7J-SINGLE-SUM-PAID-DD             PIC 9(02).           
+               10  FILLER                                  PIC X(170).          

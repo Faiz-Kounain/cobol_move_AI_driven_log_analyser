@@ -1,0 +1,82 @@
+000100****************************************************************  00010000
+000200* -COPYBOOK 'AGTREC01' UPDATED  4/10/01 BY JOHN MCAULIFFE      *  00020000
+000300*  REVISED AR01-ADDL-AGCY-NAME-T TO ADD AR01-AFR-C,AR01-HRMGR-C*  00030000
+000400* -COPYBOOK 'AGTREC01' UPDATED 11/16/00 BY L.BODNER SILLUP     *  00040000
+000500*  ADDED  AR01-SERVICE-CENTER-I AND AR01-SERV-CTR-GROUP-I.     *  00050000
+000600*  LENGTH:          325                                        *  00060000
+000700*  KEY:             AR01-KEY                                   *  00070000
+000800*  KEY LENGTH:      30                                         *  00080000
+000900*  START-KEY-LENGTH 14                                         *  00090000
+001000****************************************************************  00100000
+001100 01  AGCY-REC-01.                                                 00110000
+001200     05  AR01-KEY.                                                00120000
+001300         10  AR01-START-KEY.                                      00130000
+001400             15  AR01-AGCY-PRE-NO           PIC  9(2).            00140000
+001500                 88  AR01-NORTHERN           VALUE 00.            00150000
+001600                 88  AR01-SOUTHERN           VALUE 01.            00160000
+001700             15  AR01-MAIN-AGCY-NO          PIC  9(5).            00170000
+001800             15  AR01-SUB-AGCY-NO           PIC  9(5).            00180000
+001900             15  AR01-REC-TYPE-NO           PIC  9(2).            00190000
+002000         10  AR01-AGENT-NO REDEFINES AR01-START-KEY.              00200000
+002100             15  AR01-AGENT-NUMBER          PIC  X(12).           00210000
+002200             15  FILLER                     PIC  X(02).           00220000
+002300         10  FILLER                         PIC  X(16).           00230000
+002400     05  AR01-REST-OF-REC.                                        00240000
+002500         10  AR01-AGCY-NAME-T               PIC  X(40).           00250000
+002600         10  AR01-AGCY-MAIL-ADDR-T          PIC  X(40).           00260000
+002700         10  AR01-AGCY-CITY-T               PIC  X(40).           00270000
+002800         10  AR01-AGCY-PO-ST-C              PIC  X(2).            00280000
+002900         10  AR01-AGCY-ZIP-C                PIC  X(10).           00290000
+003000         10  AR01-AGCY-TAX-ID-NO            PIC  X(15).           00300000
+003100         10  AR01-COMB-AGCY-NO.                                   00310000
+003200             15  AR01-COMB-AGCY-PRE-NO      PIC  9(2).            00320000
+003300                 88  COMB-NORTHERN          VALUE 00.             00330000
+003400                 88  COMB-SOUTHERN          VALUE 01.             00340000
+003500             15  AR01-COMB-MAIN-AGCY-NO     PIC  9(5).            00350000
+003600             15  AR01-COMB-SUB-AGCY-NO      PIC  9(5).            00360000
+003700         10  AR01-ADDL-AGCY-NAME-T          PIC  X(36).           00370000
+003800         10  AR01-DIS-REPS-C.                                     00380000
+003900             15  AR01-AFR-C                 PIC  X(2).            00390000
+004000             15  AR01-HRMGR-C               PIC  X(2).            00400000
+004100         10  AR01-AGCY-PHN-1-NO             PIC  X(12).           00410000
+004200         10  AR01-AGCY-PHN-2-NO             PIC  X(12).           00420000
+004300         10  AR01-AGCY-IND.                                       00430000
+004400             15  AR01-BROKER-I              PIC  X.               00440000
+004500             15  AR01-MUTUAL-I              PIC  X.               00450000
+004600             15  AR01-ACCT-CURR-I           PIC  X.               00460000
+004700             15  AR01-ISSUE-AUTHORITY-I     PIC  X.               00470000
+004800             15  AR01-DISCON-I              PIC  X.               00480000
+004900             15  AR01-ACIS-EDIT-I           PIC  X.               00490000
+005000             15  AR01-AGCY-TRNSFR-I         PIC  X.               00500000
+005100             15  AR01-AGCY-AUDIT-I          PIC  X.               00510000
+005200             15  AR01-AGCY-NR-BROKER-I      PIC  X.               00520000
+005300             15  AR01-AGCY-NR-AGENT-I       PIC  X.               00530000
+005400             15  AR01-AGCY-PREF-AUTO-I      PIC  X.               00540000
+005500             15  AR01-AGCY-MTF-I            PIC  X.               00550000
+005600             15  AR01-COMBINE-I             PIC  X.               00560000
+005700*            15  AR01-EFT-I                 PIC  X.               00570003
+005710             15  AR01-OUTPUT-I              PIC  X.               00571004
+005800             15  AR01-BILL-ADDRESS-I        PIC  X.               00580000
+005900             15  AR01-SERVICE-CENTER-I      PIC  X.               00590000
+006010             15  AR01-END-I                 PIC  X(01).           00601000
+006020             15  FILLER                     PIC  X(01).           00602000
+006100         10  AR01-SCGRP.                                          00610000
+006200             15  AR01-SERV-CTR-GROUP-I      PIC  X(02).           00620000
+006300         10  AR01-AGCY-OFF-C.                                     00630000
+006400             15  AR01-UNWTG-OFF-C           PIC  9(2).            00640000
+006500             15  AR01-FIELDREP-C            PIC  X(2).            00650000
+006600             15  AR01-CLM-OFF-C             PIC  9(2).            00660000
+006700         10  AR01-FIRST-APPNTD-D.                                 00670000
+006800             15  AR01-FIRST-APPNTD-YR       PIC  X(4).            00680000
+006900             15  AR01-FIRST-APPNTD-MO       PIC  X(2).            00690000
+007000             15  AR01-FIRST-APPNTD-DAY      PIC  X(2).            00700000
+007100         10  AR01-REC04-CTR                 PIC  S9(4).           00710000
+007200         10  AR01-REC04-TRNSFR-CTR          PIC  S9(4).           00720000
+007300         10  AR01-REC05-CTR                 PIC  S9(4).           00730000
+007400         10  AR01-REC05-DISC-N-CTR          PIC  S9(4).           00740000
+007500         10  AR01-REC05-DISC-R-CTR          PIC  S9(4).           00750000
+007600         10  AR01-REC11-INDICATOR           PIC  X(01).           00760000
+007700         10  AR01-AGENT-GROUP-COM           PIC  X(02).           00770000
+007800         10  AR01-AGENT-GROUP-PER           PIC  X(02).           00780000
+007900         10  AR01-CMS-C                     PIC  X(04).           00790000
+008000         10  AR01-BILL-ACCOUNT              PIC  X(09).           00800000

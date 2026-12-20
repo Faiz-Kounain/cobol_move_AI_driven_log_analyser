@@ -1,0 +1,23 @@
+﻿COBOL MOVE rollback snapshot
+Created: 2026-12-20 15:22:49
+Purpose: clean rollback point before cobol_move changes
+Restore: copy each backup file back over the live path listed below
+
+FILE commonlib\processor\cobol\functions\cobol_functions.py
+  backup: commonlib/processor/cobol/rollback/2026-12-20/functions/cobol_functions.py
+  bytes:  21151
+  mtime:  2026-12-18 15:30:26
+  sha256: C71C545D3F72E9D66F63B7DD5BD53C8273EBB2AA5069FA3BAFB6E269AEAAF77C
+
+FILE commonlib\processor\cobol\tests\analyze_cobol_moves.py
+  backup: commonlib/processor/cobol/rollback/2026-12-20/tests/analyze_cobol_moves.py
+  bytes:  20075
+  mtime:  2026-12-18 15:30:26
+  sha256: 0B3660EAEE9CDF141727F1DDAD8A39D3A145DCCD8E05A7C2122C2BCF827E9547
+
+FILE commonlib\processor\cobol\tests\ipynb\test_cobol_move.ipynb
+  backup: commonlib/processor/cobol/rollback/2026-12-20/tests/ipynb/test_cobol_move.ipynb
+  bytes:  209014
+  mtime:  2026-12-18 15:30:27
+  sha256: 600F12E24863701A0C757FC4341B3CDD43A0D064F3055EEFD4407EC38C26F836
+

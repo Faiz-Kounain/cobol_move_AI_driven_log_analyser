@@ -1,0 +1,557 @@
+2026-12-15 15:02:18,455 | SETUP  | INFO  | Spark 4.3.0, Python 3.12.10
+2026-12-15 15:02:18,826 | TC1.1  | INFO  | START Field to field, same length
+2026-12-15 15:02:19,242 | TC1.1  | DEBUG | input    | {'row': 1, 'prem_file_status': '35', 'ei_us_filler': '00', 'ei_us_file_status': '  ', 'ei_us_msg_code': '00  '}
+2026-12-15 15:02:19,242 | TC1.1  | DEBUG | input    | {'row': 2, 'prem_file_status': '00', 'ei_us_filler': '00', 'ei_us_file_status': '  ', 'ei_us_msg_code': '00  '}
+2026-12-15 15:02:19,261 | TC1.1  | DEBUG | cobol_move | target=ei_us_file_status | target_type=CobolField | value_kind=COLUMN | when=False | within=1:ei_us_msg_code | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1440533562.py:13
+2026-12-15 15:02:19,261 | TC1.1  | DEBUG | cobol_value | target=ei_us_file_status | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:19,290 | TC1.1  | DEBUG | cobol_bytes | group=ei_us_msg_code | items=2 | length=4
+2026-12-15 15:02:19,771 | TC1.1  | DEBUG | output   | {'row': 1, 'prem_file_status': '35', 'ei_us_filler': '00', 'ei_us_file_status': '35', 'ei_us_msg_code': '0035'}
+2026-12-15 15:02:19,771 | TC1.1  | DEBUG | output   | {'row': 2, 'prem_file_status': '00', 'ei_us_filler': '00', 'ei_us_file_status': '00', 'ei_us_msg_code': '0000'}
+2026-12-15 15:02:19,771 | TC1.1  | INFO  | RESULT PASS
+2026-12-15 15:02:19,974 | TC1.2  | INFO  | START Literal to field, only when a condition is true
+2026-12-15 15:02:20,170 | TC1.2  | DEBUG | input    | {'row': 1, 'p1_exp_mod_status': 'FINAL     ', 'ws_exper_mod_stat': ' '}
+2026-12-15 15:02:20,170 | TC1.2  | DEBUG | input    | {'row': 2, 'p1_exp_mod_status': 'TENTATIVE ', 'ws_exper_mod_stat': ' '}
+2026-12-15 15:02:20,170 | TC1.2  | DEBUG | input    | {'row': 3, 'p1_exp_mod_status': 'OTHER     ', 'ws_exper_mod_stat': 'C'}
+2026-12-15 15:02:20,179 | TC1.2  | DEBUG | cobol_move | target=ws_exper_mod_stat | target_type=CobolField | value_kind=LITERAL:str | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1162575667.py:12
+2026-12-15 15:02:20,179 | TC1.2  | DEBUG | cobol_value | target=ws_exper_mod_stat | path=literal->text:pad_or_cut | length=1
+2026-12-15 15:02:20,213 | TC1.2  | DEBUG | cobol_move | target=ws_exper_mod_stat | target_type=CobolField | value_kind=LITERAL:str | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1162575667.py:13
+2026-12-15 15:02:20,213 | TC1.2  | DEBUG | cobol_value | target=ws_exper_mod_stat | path=literal->text:pad_or_cut | length=1
+2026-12-15 15:02:20,393 | TC1.2  | DEBUG | output   | {'row': 1, 'p1_exp_mod_status': 'FINAL     ', 'ws_exper_mod_stat': 'F'}
+2026-12-15 15:02:20,393 | TC1.2  | DEBUG | output   | {'row': 2, 'p1_exp_mod_status': 'TENTATIVE ', 'ws_exper_mod_stat': 'T'}
+2026-12-15 15:02:20,393 | TC1.2  | DEBUG | output   | {'row': 3, 'p1_exp_mod_status': 'OTHER     ', 'ws_exper_mod_stat': 'C'}
+2026-12-15 15:02:20,393 | TC1.2  | INFO  | RESULT PASS
+2026-12-15 15:02:20,512 | TC2.1  | INFO  | START Same size
+2026-12-15 15:02:20,639 | TC2.1  | DEBUG | input    | {'row': 1, 'ws_greg_yyyy': 2024, 'ws_jul_yyyy': 0, 'ws_jul_ddd': 60, 'ws_jul_parts': '0000060'}
+2026-12-15 15:02:20,639 | TC2.1  | DEBUG | input    | {'row': 2, 'ws_greg_yyyy': 1999, 'ws_jul_yyyy': 0, 'ws_jul_ddd': 365, 'ws_jul_parts': '0000365'}
+2026-12-15 15:02:20,647 | TC2.1  | DEBUG | cobol_move | target=ws_jul_yyyy | target_type=CobolField | value_kind=COLUMN | when=False | within=1:ws_jul_parts | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3214299871.py:13
+2026-12-15 15:02:20,649 | TC2.1  | DEBUG | cobol_value | target=ws_jul_yyyy | path=column->number:as_is | length=4
+2026-12-15 15:02:20,655 | TC2.1  | DEBUG | cobol_bytes | group=ws_jul_parts | items=2 | length=7
+2026-12-15 15:02:20,868 | TC2.1  | DEBUG | output   | {'row': 1, 'ws_greg_yyyy': 2024, 'ws_jul_yyyy': 2024, 'ws_jul_ddd': 60, 'ws_jul_parts': '2024060'}
+2026-12-15 15:02:20,868 | TC2.1  | DEBUG | output   | {'row': 2, 'ws_greg_yyyy': 1999, 'ws_jul_yyyy': 1999, 'ws_jul_ddd': 365, 'ws_jul_parts': '1999365'}
+2026-12-15 15:02:20,868 | TC2.1  | INFO  | RESULT PASS
+2026-12-15 15:02:20,992 | TC2.2  | INFO  | START Numeric literal
+2026-12-15 15:02:21,146 | TC2.2  | DEBUG | input    | {'row': 1, 'ws_name_length': 0}
+2026-12-15 15:02:21,146 | TC2.2  | DEBUG | input    | {'row': 2, 'ws_name_length': 36}
+2026-12-15 15:02:21,159 | TC2.2  | DEBUG | cobol_move | target=ws_name_length | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1029787887.py:8
+2026-12-15 15:02:21,159 | TC2.2  | DEBUG | cobol_value | target=ws_name_length | path=literal->number:as_is | length=4
+2026-12-15 15:02:21,326 | TC2.2  | DEBUG | output   | {'row': 1, 'ws_name_length': 1}
+2026-12-15 15:02:21,326 | TC2.2  | DEBUG | output   | {'row': 2, 'ws_name_length': 1}
+2026-12-15 15:02:21,326 | TC2.2  | INFO  | RESULT PASS
+2026-12-15 15:02:21,456 | TC2.3  | INFO  | START Too many digits for the target
+2026-12-15 15:02:21,633 | TC2.3  | DEBUG | input    | {'row': 1, 'l60_class_code_n': 63, 'ws_discount_code': 0}
+2026-12-15 15:02:21,633 | TC2.3  | DEBUG | input    | {'row': 2, 'l60_class_code_n': 64, 'ws_discount_code': 0}
+2026-12-15 15:02:21,643 | TC2.3  | DEBUG | cobol_move | target=ws_discount_code | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1343955664.py:8
+2026-12-15 15:02:21,659 | TC2.3  | DEBUG | cobol_value | target=ws_discount_code | path=column->number:as_is | length=1
+2026-12-15 15:02:21,802 | TC2.3  | DEBUG | output   | {'row': 1, 'l60_class_code_n': 63, 'ws_discount_code': 63}
+2026-12-15 15:02:21,802 | TC2.3  | DEBUG | output   | {'row': 2, 'l60_class_code_n': 64, 'ws_discount_code': 64}
+2026-12-15 15:02:21,802 | TC2.3  | ERROR | mismatch | row 1, ws_discount_code: expected 3, got 63; row 2, ws_discount_code: expected 4, got 64
+2026-12-15 15:02:21,802 | TC2.3  | DEBUG | trying the workaround
+2026-12-15 15:02:21,813 | TC2.3  | DEBUG | cobol_move | target=ws_discount_code | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1343955664.py:11
+2026-12-15 15:02:21,815 | TC2.3  | DEBUG | cobol_value | target=ws_discount_code | path=column->number:as_is | length=1
+2026-12-15 15:02:21,941 | TC2.3  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:21,941 | TC2.3  | INFO  | RESULT FAIL
+2026-12-15 15:02:22,109 | TC3.1  | INFO  | START Leading zeros must be kept
+2026-12-15 15:02:22,269 | TC3.1  | DEBUG | input    | {'row': 1, 'grp_jurisdiction_state': 6, 'detail_jurisdiction_state': '  '}
+2026-12-15 15:02:22,269 | TC3.1  | DEBUG | input    | {'row': 2, 'grp_jurisdiction_state': 36, 'detail_jurisdiction_state': '  '}
+2026-12-15 15:02:22,276 | TC3.1  | DEBUG | cobol_move | target=detail_jurisdiction_state | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\812046964.py:10
+2026-12-15 15:02:22,276 | TC3.1  | DEBUG | cobol_value | target=detail_jurisdiction_state | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:22,421 | TC3.1  | DEBUG | output   | {'row': 1, 'grp_jurisdiction_state': 6, 'detail_jurisdiction_state': '6 '}
+2026-12-15 15:02:22,421 | TC3.1  | DEBUG | output   | {'row': 2, 'grp_jurisdiction_state': 36, 'detail_jurisdiction_state': '36'}
+2026-12-15 15:02:22,421 | TC3.1  | ERROR | mismatch | row 1, detail_jurisdiction_state: expected '06', got '6·'
+2026-12-15 15:02:22,421 | TC3.1  | DEBUG | trying the workaround
+2026-12-15 15:02:22,445 | TC3.1  | DEBUG | cobol_move | target=detail_jurisdiction_state | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\812046964.py:13
+2026-12-15 15:02:22,445 | TC3.1  | DEBUG | cobol_value | target=detail_jurisdiction_state | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:22,583 | TC3.1  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:22,583 | TC3.1  | INFO  | RESULT FAIL
+2026-12-15 15:02:22,672 | TC3.2  | INFO  | START Signed binary number to text
+2026-12-15 15:02:22,774 | TC3.2  | DEBUG | input    | {'row': 1, 'hold_pol_term': 1, 'incd_term': '    '}
+2026-12-15 15:02:22,774 | TC3.2  | DEBUG | input    | {'row': 2, 'hold_pol_term': 12, 'incd_term': '    '}
+2026-12-15 15:02:22,774 | TC3.2  | DEBUG | cobol_move | target=incd_term | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\4055300091.py:9
+2026-12-15 15:02:22,774 | TC3.2  | DEBUG | cobol_value | target=incd_term | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:22,904 | TC3.2  | DEBUG | output   | {'row': 1, 'hold_pol_term': 1, 'incd_term': '1   '}
+2026-12-15 15:02:22,904 | TC3.2  | DEBUG | output   | {'row': 2, 'hold_pol_term': 12, 'incd_term': '12  '}
+2026-12-15 15:02:22,904 | TC3.2  | ERROR | mismatch | row 1, incd_term: expected '0001', got '1···'; row 2, incd_term: expected '0012', got '12··'
+2026-12-15 15:02:22,904 | TC3.2  | DEBUG | trying the workaround
+2026-12-15 15:02:22,920 | TC3.2  | DEBUG | cobol_move | target=incd_term | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\4055300091.py:12
+2026-12-15 15:02:22,920 | TC3.2  | DEBUG | cobol_value | target=incd_term | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:23,050 | TC3.2  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:23,050 | TC3.2  | INFO  | RESULT FAIL
+2026-12-15 15:02:23,125 | TC3.3  | INFO  | START Number cut to a shorter text field
+2026-12-15 15:02:23,231 | TC3.3  | DEBUG | input    | {'row': 1, 'l80_fraud': 1, 'detail_fraud': ' '}
+2026-12-15 15:02:23,231 | TC3.3  | DEBUG | input    | {'row': 2, 'l80_fraud': 12, 'detail_fraud': ' '}
+2026-12-15 15:02:23,231 | TC3.3  | DEBUG | cobol_move | target=detail_fraud | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\834841120.py:9
+2026-12-15 15:02:23,231 | TC3.3  | DEBUG | cobol_value | target=detail_fraud | path=column->text:pad_or_cut | length=1
+2026-12-15 15:02:23,361 | TC3.3  | DEBUG | output   | {'row': 1, 'l80_fraud': 1, 'detail_fraud': '1'}
+2026-12-15 15:02:23,361 | TC3.3  | DEBUG | output   | {'row': 2, 'l80_fraud': 12, 'detail_fraud': '1'}
+2026-12-15 15:02:23,361 | TC3.3  | ERROR | mismatch | row 1, detail_fraud: expected '0', got '1'
+2026-12-15 15:02:23,361 | TC3.3  | DEBUG | trying the workaround
+2026-12-15 15:02:23,369 | TC3.3  | DEBUG | cobol_move | target=detail_fraud | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\834841120.py:12
+2026-12-15 15:02:23,369 | TC3.3  | DEBUG | cobol_value | target=detail_fraud | path=column->text:pad_or_cut | length=1
+2026-12-15 15:02:23,500 | TC3.3  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:23,500 | TC3.3  | INFO  | RESULT FAIL
+2026-12-15 15:02:23,567 | TC3.4  | INFO  | START Numeric literal to text
+2026-12-15 15:02:23,683 | TC3.4  | DEBUG | input    | {'row': 1, 'l_card_kind': '10'}
+2026-12-15 15:02:23,683 | TC3.4  | DEBUG | input    | {'row': 2, 'l_card_kind': '  '}
+2026-12-15 15:02:23,688 | TC3.4  | DEBUG | cobol_move | target=l_card_kind | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1815520764.py:8
+2026-12-15 15:02:23,688 | TC3.4  | DEBUG | cobol_value | target=l_card_kind | path=literal->text:pad_or_cut | length=2
+2026-12-15 15:02:23,826 | TC3.4  | DEBUG | output   | {'row': 1, 'l_card_kind': '99'}
+2026-12-15 15:02:23,826 | TC3.4  | DEBUG | output   | {'row': 2, 'l_card_kind': '99'}
+2026-12-15 15:02:23,826 | TC3.4  | INFO  | RESULT PASS
+2026-12-15 15:02:23,896 | TC3.5  | INFO  | START Numeric literal with a leading zero
+2026-12-15 15:02:23,963 | TC3.5  | DEBUG | input    | {'row': 1, 'line1_state_no': '55', 'blk_state_no': '55'}
+2026-12-15 15:02:23,969 | TC3.5  | DEBUG | cobol_move | target=line1_state_no | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2256870628.py:9
+2026-12-15 15:02:23,969 | TC3.5  | DEBUG | cobol_value | target=line1_state_no | path=literal->text:pad_or_cut | length=2
+2026-12-15 15:02:23,990 | TC3.5  | DEBUG | cobol_move | target=blk_state_no | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2256870628.py:10
+2026-12-15 15:02:23,991 | TC3.5  | DEBUG | cobol_value | target=blk_state_no | path=literal->text:pad_or_cut | length=2
+2026-12-15 15:02:24,051 | TC3.5  | DEBUG | output   | {'row': 1, 'line1_state_no': '4 ', 'blk_state_no': '4 '}
+2026-12-15 15:02:24,051 | TC3.5  | ERROR | mismatch | row 1, line1_state_no: expected '04', got '4·'; row 1, blk_state_no: expected '04', got '4·'
+2026-12-15 15:02:24,051 | TC3.5  | DEBUG | trying the workaround
+2026-12-15 15:02:24,056 | TC3.5  | DEBUG | cobol_move | target=line1_state_no | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2256870628.py:9
+2026-12-15 15:02:24,056 | TC3.5  | DEBUG | cobol_value | target=line1_state_no | path=literal->text:pad_or_cut | length=2
+2026-12-15 15:02:24,075 | TC3.5  | DEBUG | cobol_move | target=blk_state_no | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2256870628.py:10
+2026-12-15 15:02:24,075 | TC3.5  | DEBUG | cobol_value | target=blk_state_no | path=literal->text:pad_or_cut | length=2
+2026-12-15 15:02:24,128 | TC3.5  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:24,128 | TC3.5  | INFO  | RESULT FAIL
+2026-12-15 15:02:24,248 | TC3.6  | INFO  | START Number to a group
+2026-12-15 15:02:24,373 | TC3.6  | DEBUG | input    | {'row': 1, 'ext_anniv_rate_date': 20240701, 'k40_anniv_rate_date_century': '        ', 'k40_anniv_rate_cent': '  ', 'k40_anniv_rate_date': '      ', 'k40_anniv_yr': '  ', 'k40_anniv_mo': '  ', 'k40_anniv_day': '  '}
+2026-12-15 15:02:24,373 | TC3.6  | DEBUG | input    | {'row': 2, 'ext_anniv_rate_date': 0, 'k40_anniv_rate_date_century': '        ', 'k40_anniv_rate_cent': '  ', 'k40_anniv_rate_date': '      ', 'k40_anniv_yr': '  ', 'k40_anniv_mo': '  ', 'k40_anniv_day': '  '}
+2026-12-15 15:02:24,384 | TC3.6  | DEBUG | cobol_move | target=k40_anniv_rate_date_century | target_type=CobolGroup | value_kind=COLUMN | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\4163433446.py:18
+2026-12-15 15:02:24,384 | TC3.6  | DEBUG | cobol_value | target=k40_anniv_rate_date_century | path=column->text:pad_or_cut | length=8
+2026-12-15 15:02:24,416 | TC3.6  | DEBUG | cobol_split | group=k40_anniv_rate_date_century | source=k40_anniv_rate_date_century | at=1 | items=2 | views=0 | when=True
+2026-12-15 15:02:24,454 | TC3.6  | DEBUG | cobol_split | group=k40_anniv_rate_date | source=k40_anniv_rate_date_century | at=3 | items=3 | views=0 | when=True
+2026-12-15 15:02:24,650 | TC3.6  | DEBUG | output   | {'row': 1, 'ext_anniv_rate_date': 20240701, 'k40_anniv_rate_date_century': '20240701', 'k40_anniv_rate_cent': '20', 'k40_anniv_rate_date': '240701', 'k40_anniv_yr': '24', 'k40_anniv_mo': '07', 'k40_anniv_day': '01'}
+2026-12-15 15:02:24,650 | TC3.6  | DEBUG | output   | {'row': 2, 'ext_anniv_rate_date': 0, 'k40_anniv_rate_date_century': '        ', 'k40_anniv_rate_cent': '  ', 'k40_anniv_rate_date': '      ', 'k40_anniv_yr': '  ', 'k40_anniv_mo': '  ', 'k40_anniv_day': '  '}
+2026-12-15 15:02:24,650 | TC3.6  | INFO  | RESULT PASS
+2026-12-15 15:02:24,734 | TC4.1  | INFO  | START Text year to a numeric field
+2026-12-15 15:02:24,873 | TC4.1  | DEBUG | input    | {'row': 1, 'ws_eff_insurance_year': '2024', 'ws_policy_eff_yy': '    ', 'ws_pol_eff_ccyy': 0}
+2026-12-15 15:02:24,873 | TC4.1  | DEBUG | input    | {'row': 2, 'ws_eff_insurance_year': '0099', 'ws_policy_eff_yy': '    ', 'ws_pol_eff_ccyy': 0}
+2026-12-15 15:02:24,882 | TC4.1  | DEBUG | cobol_move | target=ws_policy_eff_yy | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\862865913.py:10
+2026-12-15 15:02:24,882 | TC4.1  | DEBUG | cobol_value | target=ws_policy_eff_yy | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:24,903 | TC4.1  | DEBUG | cobol_move | target=ws_pol_eff_ccyy | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\862865913.py:11
+2026-12-15 15:02:24,903 | TC4.1  | DEBUG | cobol_value | target=ws_pol_eff_ccyy | path=column->number:as_is | length=4
+2026-12-15 15:02:25,048 | TC4.1  | DEBUG | output   | {'row': 1, 'ws_eff_insurance_year': '2024', 'ws_policy_eff_yy': '2024', 'ws_pol_eff_ccyy': '2024'}
+2026-12-15 15:02:25,048 | TC4.1  | DEBUG | output   | {'row': 2, 'ws_eff_insurance_year': '0099', 'ws_policy_eff_yy': '0099', 'ws_pol_eff_ccyy': '0099'}
+2026-12-15 15:02:25,048 | TC4.1  | ERROR | mismatch | row 1, ws_pol_eff_ccyy: expected 2024, got '2024'; row 2, ws_pol_eff_ccyy: expected 99, got '0099'
+2026-12-15 15:02:25,048 | TC4.1  | DEBUG | trying the workaround
+2026-12-15 15:02:25,073 | TC4.1  | DEBUG | cobol_move | target=ws_policy_eff_yy | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\862865913.py:10
+2026-12-15 15:02:25,073 | TC4.1  | DEBUG | cobol_value | target=ws_policy_eff_yy | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:25,097 | TC4.1  | DEBUG | cobol_move | target=ws_pol_eff_ccyy | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\862865913.py:11
+2026-12-15 15:02:25,097 | TC4.1  | DEBUG | cobol_value | target=ws_pol_eff_ccyy | path=column->number:as_is | length=4
+2026-12-15 15:02:25,282 | TC4.1  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:25,282 | TC4.1  | INFO  | RESULT FAIL
+2026-12-15 15:02:25,345 | TC4.2  | INFO  | START Quoted digit to a numeric field
+2026-12-15 15:02:25,418 | TC4.2  | DEBUG | input    | {'row': 1, 'k10_covb_lim_cd_n': 0}
+2026-12-15 15:02:25,421 | TC4.2  | DEBUG | cobol_move | target=k10_covb_lim_cd_n | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\971133458.py:8
+2026-12-15 15:02:25,421 | TC4.2  | DEBUG | cobol_value | target=k10_covb_lim_cd_n | path=literal->number:as_is | length=1
+2026-12-15 15:02:25,475 | TC4.2  | DEBUG | output   | {'row': 1, 'k10_covb_lim_cd_n': '1'}
+2026-12-15 15:02:25,475 | TC4.2  | ERROR | mismatch | row 1, k10_covb_lim_cd_n: expected 1, got '1'
+2026-12-15 15:02:25,475 | TC4.2  | DEBUG | trying the workaround
+2026-12-15 15:02:25,475 | TC4.2  | DEBUG | cobol_move | target=k10_covb_lim_cd_n | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\971133458.py:11
+2026-12-15 15:02:25,475 | TC4.2  | DEBUG | cobol_value | target=k10_covb_lim_cd_n | path=literal->number:as_is | length=1
+2026-12-15 15:02:25,560 | TC4.2  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:25,560 | TC4.2  | INFO  | RESULT FAIL
+2026-12-15 15:02:25,626 | TC4.3  | INFO  | START Group to a numeric field
+2026-12-15 15:02:25,747 | TC4.3  | DEBUG | input    | {'row': 1, 'ws_anniv_date': '20240701', 'ext_anniv_rate_date': 0}
+2026-12-15 15:02:25,747 | TC4.3  | DEBUG | input    | {'row': 2, 'ws_anniv_date': '19991231', 'ext_anniv_rate_date': 0}
+2026-12-15 15:02:25,748 | TC4.3  | DEBUG | cobol_move | target=ext_anniv_rate_date | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\300626749.py:9
+2026-12-15 15:02:25,748 | TC4.3  | DEBUG | cobol_value | target=ext_anniv_rate_date | path=column->number:as_is | length=8
+2026-12-15 15:02:25,874 | TC4.3  | DEBUG | output   | {'row': 1, 'ws_anniv_date': '20240701', 'ext_anniv_rate_date': '20240701'}
+2026-12-15 15:02:25,874 | TC4.3  | DEBUG | output   | {'row': 2, 'ws_anniv_date': '19991231', 'ext_anniv_rate_date': '19991231'}
+2026-12-15 15:02:25,874 | TC4.3  | ERROR | mismatch | row 1, ext_anniv_rate_date: expected 20240701, got '20240701'; row 2, ext_anniv_rate_date: expected 19991231, got '19991231'
+2026-12-15 15:02:25,874 | TC4.3  | DEBUG | trying the workaround
+2026-12-15 15:02:25,887 | TC4.3  | DEBUG | cobol_move | target=ext_anniv_rate_date | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\300626749.py:12
+2026-12-15 15:02:25,887 | TC4.3  | DEBUG | cobol_value | target=ext_anniv_rate_date | path=column->number:as_is | length=8
+2026-12-15 15:02:26,013 | TC4.3  | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:26,013 | TC4.3  | INFO  | RESULT FAIL
+2026-12-15 15:02:26,090 | TC5.1  | INFO  | START SPACE to two text fields
+2026-12-15 15:02:26,175 | TC5.1  | DEBUG | input    | {'row': 1, 'line5_estimate_exp_ind': 'Y', 'br1_estimate_exp_ind': 'Y'}
+2026-12-15 15:02:26,175 | TC5.1  | DEBUG | input    | {'row': 2, 'line5_estimate_exp_ind': ' ', 'br1_estimate_exp_ind': 'N'}
+2026-12-15 15:02:26,181 | TC5.1  | DEBUG | cobol_move | target=line5_estimate_exp_ind | target_type=CobolField | value_kind=FIGURATIVE:SPACES | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2245138655.py:10
+2026-12-15 15:02:26,181 | TC5.1  | DEBUG | cobol_value | target=line5_estimate_exp_ind | path=figurative->text:fill | length=1
+2026-12-15 15:02:26,191 | TC5.1  | DEBUG | cobol_move | target=br1_estimate_exp_ind | target_type=CobolField | value_kind=FIGURATIVE:SPACES | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2245138655.py:11
+2026-12-15 15:02:26,191 | TC5.1  | DEBUG | cobol_value | target=br1_estimate_exp_ind | path=figurative->text:fill | length=1
+2026-12-15 15:02:26,273 | TC5.1  | DEBUG | output   | {'row': 1, 'line5_estimate_exp_ind': ' ', 'br1_estimate_exp_ind': ' '}
+2026-12-15 15:02:26,273 | TC5.1  | DEBUG | output   | {'row': 2, 'line5_estimate_exp_ind': ' ', 'br1_estimate_exp_ind': ' '}
+2026-12-15 15:02:26,273 | TC5.1  | INFO  | RESULT PASS
+2026-12-15 15:02:26,371 | TC5.2  | INFO  | START SPACE to a group
+2026-12-15 15:02:26,515 | TC5.2  | DEBUG | input    | {'row': 1, 'updt_ind': '3', 'policy_switches': '123', 'first_report_sw': '1', 'premium_correction_sw': '2', 'loss_correction_sw': '3'}
+2026-12-15 15:02:26,515 | TC5.2  | DEBUG | input    | {'row': 2, 'updt_ind': '1', 'policy_switches': '123', 'first_report_sw': '1', 'premium_correction_sw': '2', 'loss_correction_sw': '3'}
+2026-12-15 15:02:26,516 | TC5.2  | DEBUG | cobol_move | target=policy_switches | target_type=CobolGroup | value_kind=FIGURATIVE:SPACES | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3357638900.py:15
+2026-12-15 15:02:26,516 | TC5.2  | DEBUG | cobol_value | target=policy_switches | path=figurative->text:fill | length=3
+2026-12-15 15:02:26,530 | TC5.2  | DEBUG | cobol_split | group=policy_switches | source=policy_switches | at=1 | items=3 | views=0 | when=True
+2026-12-15 15:02:26,668 | TC5.2  | DEBUG | output   | {'row': 1, 'updt_ind': '3', 'policy_switches': '   ', 'first_report_sw': ' ', 'premium_correction_sw': ' ', 'loss_correction_sw': ' '}
+2026-12-15 15:02:26,668 | TC5.2  | DEBUG | output   | {'row': 2, 'updt_ind': '1', 'policy_switches': '123', 'first_report_sw': '1', 'premium_correction_sw': '2', 'loss_correction_sw': '3'}
+2026-12-15 15:02:26,668 | TC5.2  | INFO  | RESULT PASS
+2026-12-15 15:02:26,758 | TC5.3  | INFO  | START SPACES to a group that holds binary fields
+2026-12-15 15:02:26,841 | TC5.3  | DEBUG | input    | {'row': 1, 'ws_trans_info': 'W123456789\x00\x01\x00\x02NEWBNJ', 'ws_policy_number': 'W123456789', 'ws_policy_term': 1, 'ws_trans_ser_num': 2, 'ws_trans_type_code': 'NEWB', 'ws_cov_state_code': 'NJ'}
+2026-12-15 15:02:26,848 | TC5.3  | DEBUG | cobol_move | target=ws_trans_info | target_type=CobolGroup | value_kind=FIGURATIVE:SPACES | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2210912075.py:17
+2026-12-15 15:02:26,848 | TC5.3  | DEBUG | cobol_value | target=ws_trans_info | path=figurative->text:fill | length=24
+2026-12-15 15:02:26,848 | TC5.3  | DEBUG | cobol_split | group=ws_trans_info | source=ws_trans_info | at=1 | items=5 | views=0 | when=False
+2026-12-15 15:02:27,155 | TC5.3  | DEBUG | output   | {'row': 1, 'ws_trans_info': '                        ', 'ws_policy_number': '          ', 'ws_policy_term': 0, 'ws_trans_ser_num': 0, 'ws_trans_type_code': '    ', 'ws_cov_state_code': '  '}
+2026-12-15 15:02:27,155 | TC5.3  | ERROR | mismatch | row 1, ws_trans_info: expected '····················', got '························'; row 1, ws_policy_term: expected 16448, got 0; row 1, ws_trans_ser_num: expected 16448, got 0
+2026-12-15 15:02:27,156 | TC5.3  | INFO  | RESULT FAIL
+2026-12-15 15:02:27,228 | TC6.1  | INFO  | START ZEROS to a numeric field
+2026-12-15 15:02:27,333 | TC6.1  | DEBUG | input    | {'row': 1, 'ws_inc_divd_polcount': 123}
+2026-12-15 15:02:27,333 | TC6.1  | DEBUG | input    | {'row': 2, 'ws_inc_divd_polcount': 0}
+2026-12-15 15:02:27,333 | TC6.1  | DEBUG | cobol_move | target=ws_inc_divd_polcount | target_type=CobolField | value_kind=FIGURATIVE:ZEROS | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3528253902.py:8
+2026-12-15 15:02:27,333 | TC6.1  | DEBUG | cobol_value | target=ws_inc_divd_polcount | path=figurative->number:zero | length=5
+2026-12-15 15:02:27,428 | TC6.1  | DEBUG | output   | {'row': 1, 'ws_inc_divd_polcount': 0}
+2026-12-15 15:02:27,428 | TC6.1  | DEBUG | output   | {'row': 2, 'ws_inc_divd_polcount': 0}
+2026-12-15 15:02:27,428 | TC6.1  | INFO  | RESULT PASS
+2026-12-15 15:02:27,498 | TC6.2  | INFO  | START ZEROS to a text field
+2026-12-15 15:02:27,610 | TC6.2  | DEBUG | input    | {'row': 1, 'k60_exposure': '          '}
+2026-12-15 15:02:27,610 | TC6.2  | DEBUG | input    | {'row': 2, 'k60_exposure': '0000012345'}
+2026-12-15 15:02:27,618 | TC6.2  | DEBUG | cobol_move | target=k60_exposure | target_type=CobolField | value_kind=FIGURATIVE:ZEROS | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\4241569824.py:8
+2026-12-15 15:02:27,618 | TC6.2  | DEBUG | cobol_value | target=k60_exposure | path=figurative->text:fill | length=10
+2026-12-15 15:02:27,712 | TC6.2  | DEBUG | output   | {'row': 1, 'k60_exposure': '0000000000'}
+2026-12-15 15:02:27,712 | TC6.2  | DEBUG | output   | {'row': 2, 'k60_exposure': '0000000000'}
+2026-12-15 15:02:27,712 | TC6.2  | INFO  | RESULT PASS
+2026-12-15 15:02:27,819 | TC6.3  | INFO  | START ZEROS to a group
+2026-12-15 15:02:27,941 | TC6.3  | DEBUG | input    | {'row': 1, 'ws_p2_rate_date': '0001-01-01', 'ws_p2_rate_dt': '20240701', 'ws_p2_rate_ccyy': 2024, 'ws_p2_rate_mm': 7, 'ws_p2_rate_dd': 1}
+2026-12-15 15:02:27,941 | TC6.3  | DEBUG | input    | {'row': 2, 'ws_p2_rate_date': '2024-07-01', 'ws_p2_rate_dt': '20240701', 'ws_p2_rate_ccyy': 2024, 'ws_p2_rate_mm': 7, 'ws_p2_rate_dd': 1}
+2026-12-15 15:02:27,950 | TC6.3  | DEBUG | cobol_move | target=ws_p2_rate_dt | target_type=CobolGroup | value_kind=FIGURATIVE:ZEROS | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3627932760.py:14
+2026-12-15 15:02:27,950 | TC6.3  | DEBUG | cobol_value | target=ws_p2_rate_dt | path=figurative->text:fill | length=8
+2026-12-15 15:02:27,955 | TC6.3  | DEBUG | cobol_split | group=ws_p2_rate_dt | source=ws_p2_rate_dt | at=1 | items=3 | views=0 | when=True
+2026-12-15 15:02:28,141 | TC6.3  | DEBUG | output   | {'row': 1, 'ws_p2_rate_date': '0001-01-01', 'ws_p2_rate_dt': '00000000', 'ws_p2_rate_ccyy': 0, 'ws_p2_rate_mm': 0, 'ws_p2_rate_dd': 0}
+2026-12-15 15:02:28,141 | TC6.3  | DEBUG | output   | {'row': 2, 'ws_p2_rate_date': '2024-07-01', 'ws_p2_rate_dt': '20240701', 'ws_p2_rate_ccyy': 2024, 'ws_p2_rate_mm': 7, 'ws_p2_rate_dd': 1}
+2026-12-15 15:02:28,141 | TC6.3  | INFO  | RESULT PASS
+2026-12-15 15:02:28,199 | TC7.1  | INFO  | START LOW-VALUE to a text field
+2026-12-15 15:02:28,287 | TC7.1  | DEBUG | input    | {'row': 1, 'r_transmittal_ind': 'A'}
+2026-12-15 15:02:28,287 | TC7.1  | DEBUG | input    | {'row': 2, 'r_transmittal_ind': ' '}
+2026-12-15 15:02:28,293 | TC7.1  | DEBUG | cobol_move | target=r_transmittal_ind | target_type=CobolField | value_kind=FIGURATIVE:LOW_VALUES | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3585339160.py:8
+2026-12-15 15:02:28,293 | TC7.1  | DEBUG | cobol_value | target=r_transmittal_ind | path=figurative->text:fill | length=1
+2026-12-15 15:02:28,377 | TC7.1  | DEBUG | output   | {'row': 1, 'r_transmittal_ind': '\x00'}
+2026-12-15 15:02:28,377 | TC7.1  | DEBUG | output   | {'row': 2, 'r_transmittal_ind': '\x00'}
+2026-12-15 15:02:28,377 | TC7.1  | INFO  | RESULT PASS
+2026-12-15 15:02:28,440 | TC7.2  | INFO  | START HIGH-VALUE to a text field
+2026-12-15 15:02:28,496 | TC7.2  | DEBUG | input    | {'row': 1, 'ws_om_policy_no_date': 'W12345678920240701'}
+2026-12-15 15:02:28,496 | TC7.2  | DEBUG | cobol_move | target=ws_om_policy_no_date | target_type=CobolField | value_kind=FIGURATIVE:HIGH_VALUES | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\901148752.py:8
+2026-12-15 15:02:28,496 | TC7.2  | DEBUG | cobol_value | target=ws_om_policy_no_date | path=figurative->text:fill | length=18
+2026-12-15 15:02:28,568 | TC7.2  | DEBUG | output   | {'row': 1, 'ws_om_policy_no_date': 'ÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿ'}
+2026-12-15 15:02:28,568 | TC7.2  | INFO  | RESULT PASS
+2026-12-15 15:02:28,644 | TC7.3  | INFO  | START LOW-VALUES to a group with a REDEFINES
+2026-12-15 15:02:28,704 | TC7.3  | DEBUG | input    | {'row': 1, 'k10_policy_no_date': 'WC1234567820240701', 'k10_policy_no': 'WC12345678', 'k10_pol_no_first2': 'WC', 'k10_pol_no_mid1': '1', 'k10_pol_no_last7': '2345678', 'k10_pol_no': 'WC12345678', 'k10_pol_no_first4': 'WC12', 'k10_pol_no_filler': '345678', 'k10_eff_date_century': '20240701'}
+2026-12-15 15:02:28,709 | TC7.3  | DEBUG | cobol_move | target=k10_policy_no | target_type=CobolGroup | value_kind=FIGURATIVE:LOW_VALUES | when=False | within=1:k10_policy_no_date | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1253811908.py:21
+2026-12-15 15:02:28,709 | TC7.3  | DEBUG | cobol_value | target=k10_policy_no | path=figurative->text:fill | length=10
+2026-12-15 15:02:28,711 | TC7.3  | DEBUG | cobol_split | group=k10_policy_no | source=k10_policy_no | at=1 | items=3 | views=1 | when=False
+2026-12-15 15:02:28,735 | TC7.3  | DEBUG | cobol_split | group=k10_pol_no | source=k10_policy_no | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:28,747 | TC7.3  | DEBUG | cobol_bytes | group=k10_policy_no_date | items=2 | length=18
+2026-12-15 15:02:28,747 | TC7.3  | DEBUG | cobol_bytes | group=k10_policy_no | items=3 | length=10
+2026-12-15 15:02:28,827 | TC7.3  | DEBUG | output   | {'row': 1, 'k10_policy_no_date': '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x0020240701', 'k10_policy_no': '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', 'k10_pol_no_first2': '\x00\x00', 'k10_pol_no_mid1': '\x00', 'k10_pol_no_last7': '\x00\x00\x00\x00\x00\x00\x00', 'k10_pol_no': '\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00', 'k10_pol_no_first4': '\x00\x00\x00\x00', 'k10_pol_no_filler': '\x00\x00\x00\x00\x00\x00', 'k10_eff_date_century': '20240701'}
+2026-12-15 15:02:28,827 | TC7.3  | INFO  | RESULT PASS
+2026-12-15 15:02:28,896 | TC8.1  | INFO  | START Group to group
+2026-12-15 15:02:28,983 | TC8.1  | DEBUG | input    | {'row': 1, 'l60_class_code': '8835', 'hold_prem_class': '0000', 'hold_prem_class_n': 0}
+2026-12-15 15:02:28,983 | TC8.1  | DEBUG | input    | {'row': 2, 'l60_class_code': '0063', 'hold_prem_class': '0000', 'hold_prem_class_n': 0}
+2026-12-15 15:02:28,990 | TC8.1  | DEBUG | cobol_move | target=hold_prem_class | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\763139933.py:10
+2026-12-15 15:02:28,990 | TC8.1  | DEBUG | cobol_value | target=hold_prem_class | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:28,998 | TC8.1  | DEBUG | cobol_split | group=hold_prem_class | source=hold_prem_class | at=1 | items=1 | views=0 | when=False
+2026-12-15 15:02:29,118 | TC8.1  | DEBUG | output   | {'row': 1, 'l60_class_code': '8835', 'hold_prem_class': '8835', 'hold_prem_class_n': 8835}
+2026-12-15 15:02:29,118 | TC8.1  | DEBUG | output   | {'row': 2, 'l60_class_code': '0063', 'hold_prem_class': '0063', 'hold_prem_class_n': 63}
+2026-12-15 15:02:29,118 | TC8.1  | INFO  | RESULT PASS
+2026-12-15 15:02:29,205 | TC8.2  | INFO  | START Text field to two groups
+2026-12-15 15:02:29,283 | TC8.2  | DEBUG | input    | {'row': 1, 'ls_reporting_year': '2024', 'reporting_year': '    ', 'rept_date_cc': '  ', 'rept_date_yy': '  ', 'valuation_year': '    ', 'valuation_cc': '  ', 'valuation_yy': '  '}
+2026-12-15 15:02:29,288 | TC8.2  | DEBUG | cobol_move | target=reporting_year | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3668924390.py:12
+2026-12-15 15:02:29,288 | TC8.2  | DEBUG | cobol_value | target=reporting_year | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:29,299 | TC8.2  | DEBUG | cobol_split | group=reporting_year | source=reporting_year | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:29,320 | TC8.2  | DEBUG | cobol_move | target=valuation_year | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3668924390.py:13
+2026-12-15 15:02:29,320 | TC8.2  | DEBUG | cobol_value | target=valuation_year | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:29,320 | TC8.2  | DEBUG | cobol_split | group=valuation_year | source=valuation_year | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:29,406 | TC8.2  | DEBUG | output   | {'row': 1, 'ls_reporting_year': '2024', 'reporting_year': '2024', 'rept_date_cc': '20', 'rept_date_yy': '24', 'valuation_year': '2024', 'valuation_cc': '20', 'valuation_yy': '24'}
+2026-12-15 15:02:29,406 | TC8.2  | INFO  | RESULT PASS
+2026-12-15 15:02:29,466 | TC8.3  | INFO  | START Literal to a group
+2026-12-15 15:02:29,532 | TC8.3  | DEBUG | input    | {'row': 1, 'ei_us_msg_code': '0000', 'ei_us_filler': '00', 'ei_us_file_status': '00'}
+2026-12-15 15:02:29,537 | TC8.3  | DEBUG | cobol_move | target=ei_us_msg_code | target_type=CobolGroup | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1766892089.py:9
+2026-12-15 15:02:29,537 | TC8.3  | DEBUG | cobol_value | target=ei_us_msg_code | path=literal->text:pad_or_cut | length=4
+2026-12-15 15:02:29,548 | TC8.3  | DEBUG | cobol_split | group=ei_us_msg_code | source=ei_us_msg_code | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:29,618 | TC8.3  | DEBUG | output   | {'row': 1, 'ei_us_msg_code': '1005', 'ei_us_filler': '10', 'ei_us_file_status': '05'}
+2026-12-15 15:02:29,635 | TC8.3  | INFO  | RESULT PASS
+2026-12-15 15:02:29,700 | TC8.4  | INFO  | START Group to a text field
+2026-12-15 15:02:29,766 | TC8.4  | DEBUG | input    | {'row': 1, 'pickoff_to_date': '2024-07-01', 'ws_pickoff_to_date': '          '}
+2026-12-15 15:02:29,769 | TC8.4  | DEBUG | cobol_move | target=ws_pickoff_to_date | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3110376112.py:8
+2026-12-15 15:02:29,769 | TC8.4  | DEBUG | cobol_value | target=ws_pickoff_to_date | path=column->text:pad_or_cut | length=10
+2026-12-15 15:02:29,821 | TC8.4  | DEBUG | output   | {'row': 1, 'pickoff_to_date': '2024-07-01', 'ws_pickoff_to_date': '2024-07-01'}
+2026-12-15 15:02:29,821 | TC8.4  | INFO  | RESULT PASS
+2026-12-15 15:02:29,866 | TC9.1  | INFO  | START Short literal is padded
+2026-12-15 15:02:29,929 | TC9.1  | DEBUG | input    | {'row': 1, 'ei_us_sql_operation': 'XXXXXXXXXXXXXXXXXXX'}
+2026-12-15 15:02:29,929 | TC9.1  | DEBUG | cobol_move | target=ei_us_sql_operation | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3138348981.py:8
+2026-12-15 15:02:29,929 | TC9.1  | DEBUG | cobol_value | target=ei_us_sql_operation | path=literal->text:pad_or_cut | length=19
+2026-12-15 15:02:29,986 | TC9.1  | DEBUG | output   | {'row': 1, 'ei_us_sql_operation': 'WC-PREMIUM-FILE    '}
+2026-12-15 15:02:29,986 | TC9.1  | INFO  | RESULT PASS
+2026-12-15 15:02:30,029 | TC9.2  | INFO  | START Long literal is cut
+2026-12-15 15:02:30,097 | TC9.2  | DEBUG | input    | {'row': 1, 'ei_us_sql_operation': '                   '}
+2026-12-15 15:02:30,103 | TC9.2  | DEBUG | cobol_move | target=ei_us_sql_operation | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3137025652.py:8
+2026-12-15 15:02:30,103 | TC9.2  | DEBUG | cobol_value | target=ei_us_sql_operation | path=literal->text:pad_or_cut | length=19
+2026-12-15 15:02:30,137 | TC9.2  | DEBUG | output   | {'row': 1, 'ei_us_sql_operation': 'INSERSTATE CNT SELC'}
+2026-12-15 15:02:30,137 | TC9.2  | INFO  | RESULT PASS
+2026-12-15 15:02:30,197 | TC9.3  | INFO  | START Short field is padded
+2026-12-15 15:02:30,265 | TC9.3  | DEBUG | input    | {'row': 1, 'ws_dividend_plan_code': 'G1', 'incd_divd_code': '     '}
+2026-12-15 15:02:30,265 | TC9.3  | DEBUG | input    | {'row': 2, 'ws_dividend_plan_code': '  ', 'incd_divd_code': 'XXXXX'}
+2026-12-15 15:02:30,281 | TC9.3  | DEBUG | cobol_move | target=incd_divd_code | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1200273090.py:9
+2026-12-15 15:02:30,281 | TC9.3  | DEBUG | cobol_value | target=incd_divd_code | path=column->text:pad_or_cut | length=5
+2026-12-15 15:02:30,387 | TC9.3  | DEBUG | output   | {'row': 1, 'ws_dividend_plan_code': 'G1', 'incd_divd_code': 'G1   '}
+2026-12-15 15:02:30,387 | TC9.3  | DEBUG | output   | {'row': 2, 'ws_dividend_plan_code': '  ', 'incd_divd_code': '     '}
+2026-12-15 15:02:30,387 | TC9.3  | INFO  | RESULT PASS
+2026-12-15 15:02:30,472 | TC9.4  | INFO  | START Long field is cut
+2026-12-15 15:02:30,566 | TC9.4  | DEBUG | input    | {'row': 1, 'hold_producer_code': 'ABCDEFGHIJKL', 'incd_prod_code': '          '}
+2026-12-15 15:02:30,566 | TC9.4  | DEBUG | input    | {'row': 2, 'hold_producer_code': 'P123        ', 'incd_prod_code': '          '}
+2026-12-15 15:02:30,570 | TC9.4  | DEBUG | cobol_move | target=incd_prod_code | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3529325480.py:9
+2026-12-15 15:02:30,570 | TC9.4  | DEBUG | cobol_value | target=incd_prod_code | path=column->text:pad_or_cut | length=10
+2026-12-15 15:02:30,664 | TC9.4  | DEBUG | output   | {'row': 1, 'hold_producer_code': 'ABCDEFGHIJKL', 'incd_prod_code': 'ABCDEFGHIJ'}
+2026-12-15 15:02:30,664 | TC9.4  | DEBUG | output   | {'row': 2, 'hold_producer_code': 'P123        ', 'incd_prod_code': 'P123      '}
+2026-12-15 15:02:30,664 | TC9.4  | INFO  | RESULT PASS
+2026-12-15 15:02:30,744 | TC9.5  | INFO  | START Short group to a longer group
+2026-12-15 15:02:30,880 | TC9.5  | DEBUG | input    | {'row': 1, 'l_state': '36', 'print_state': '00X', 'print_state_n': 0, 'print_state_filler': 'X'}
+2026-12-15 15:02:30,880 | TC9.5  | DEBUG | input    | {'row': 2, 'l_state': '04', 'print_state': '00X', 'print_state_n': 0, 'print_state_filler': 'X'}
+2026-12-15 15:02:30,887 | TC9.5  | DEBUG | cobol_move | target=print_state | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2256234882.py:11
+2026-12-15 15:02:30,887 | TC9.5  | DEBUG | cobol_value | target=print_state | path=column->text:pad_or_cut | length=3
+2026-12-15 15:02:30,896 | TC9.5  | DEBUG | cobol_split | group=print_state | source=print_state | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:31,054 | TC9.5  | DEBUG | output   | {'row': 1, 'l_state': '36', 'print_state': '36 ', 'print_state_n': 36, 'print_state_filler': ' '}
+2026-12-15 15:02:31,054 | TC9.5  | DEBUG | output   | {'row': 2, 'l_state': '04', 'print_state': '04 ', 'print_state_n': 4, 'print_state_filler': ' '}
+2026-12-15 15:02:31,054 | TC9.5  | INFO  | RESULT PASS
+2026-12-15 15:02:31,136 | TC9.6  | INFO  | START Long group is cut
+2026-12-15 15:02:31,204 | TC9.6  | DEBUG | input    | {'row': 1, 'pt_eff_date': '240615', 'report1_cent': '20', 'report1_date': '    ', 'report1_date_century': '20    ', 'report1_3yr_cent': '20', 'report1_3yr_date': '0000', 'report1_3yr_yr': 0, 'report1_3yr_filler': '00', 'report1_3yr_date_century': '200000'}
+2026-12-15 15:02:31,214 | TC9.6  | DEBUG | cobol_move | target=report1_date | target_type=CobolField | value_kind=COLUMN | when=False | within=1:report1_date_century | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1745076136.py:19
+2026-12-15 15:02:31,214 | TC9.6  | DEBUG | cobol_value | target=report1_date | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:31,222 | TC9.6  | DEBUG | cobol_bytes | group=report1_date_century | items=2 | length=6
+2026-12-15 15:02:31,239 | TC9.6  | DEBUG | cobol_move | target=report1_3yr_date | target_type=CobolGroup | value_kind=COLUMN | when=False | within=1:report1_3yr_date_century | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1745076136.py:20
+2026-12-15 15:02:31,239 | TC9.6  | DEBUG | cobol_value | target=report1_3yr_date | path=column->text:pad_or_cut | length=4
+2026-12-15 15:02:31,256 | TC9.6  | DEBUG | cobol_split | group=report1_3yr_date | source=report1_3yr_date | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:31,272 | TC9.6  | DEBUG | cobol_bytes | group=report1_3yr_date_century | items=2 | length=6
+2026-12-15 15:02:31,281 | TC9.6  | DEBUG | cobol_bytes | group=report1_3yr_date | items=2 | length=4
+2026-12-15 15:02:31,372 | TC9.6  | DEBUG | output   | {'row': 1, 'pt_eff_date': '240615', 'report1_cent': '20', 'report1_date': '2406', 'report1_date_century': '202406', 'report1_3yr_cent': '20', 'report1_3yr_date': '2406', 'report1_3yr_yr': 24, 'report1_3yr_filler': '06', 'report1_3yr_date_century': '202406'}
+2026-12-15 15:02:31,372 | TC9.6  | INFO  | RESULT PASS
+2026-12-15 15:02:31,432 | TC9.7  | INFO  | START Long field to a shorter group
+2026-12-15 15:02:31,499 | TC9.7  | DEBUG | input    | {'row': 1, 'ws_insured_name': 'SMITH AND SONS CONSTRUCTION                     DBA SMITH BUILDERS                    LOST TEXT          ', 'k20_insured_name': '                                                                                      ', 'k20_insured_name1': '                                                ', 'k20_insured_name2': '                                      '}
+2026-12-15 15:02:31,505 | TC9.7  | DEBUG | cobol_move | target=k20_insured_name | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\130372834.py:15
+2026-12-15 15:02:31,505 | TC9.7  | DEBUG | cobol_value | target=k20_insured_name | path=column->text:pad_or_cut | length=86
+2026-12-15 15:02:31,505 | TC9.7  | DEBUG | cobol_split | group=k20_insured_name | source=k20_insured_name | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:31,588 | TC9.7  | DEBUG | output   | {'row': 1, 'ws_insured_name': 'SMITH AND SONS CONSTRUCTION                     DBA SMITH BUILDERS                    LOST TEXT          ', 'k20_insured_name': 'SMITH AND SONS CONSTRUCTION                     DBA SMITH BUILDERS                    ', 'k20_insured_name1': 'SMITH AND SONS CONSTRUCTION                     ', 'k20_insured_name2': 'DBA SMITH BUILDERS                    '}
+2026-12-15 15:02:31,588 | TC9.7  | INFO  | RESULT PASS
+2026-12-15 15:02:31,638 | TC9.8  | INFO  | START Short group to a longer text field
+2026-12-15 15:02:31,700 | TC9.8  | DEBUG | input    | {'row': 1, 'blk_eff_date': '240615', 'date_1': '2099-12-31'}
+2026-12-15 15:02:31,705 | TC9.8  | DEBUG | cobol_move | target=date_1 | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2461461757.py:8
+2026-12-15 15:02:31,705 | TC9.8  | DEBUG | cobol_value | target=date_1 | path=column->text:pad_or_cut | length=10
+2026-12-15 15:02:31,752 | TC9.8  | DEBUG | output   | {'row': 1, 'blk_eff_date': '240615', 'date_1': '240615    '}
+2026-12-15 15:02:31,752 | TC9.8  | INFO  | RESULT PASS
+2026-12-15 15:02:31,846 | TC10.1 | INFO  | START Same size, signed with decimals
+2026-12-15 15:02:32,005 | TC10.1 | DEBUG | input    | {'row': 1, 'stat_code_factor': Decimal('1.2345'), 'ws_stat_code_factor': Decimal('0.0000')}
+2026-12-15 15:02:32,005 | TC10.1 | DEBUG | input    | {'row': 2, 'stat_code_factor': Decimal('-0.0500'), 'ws_stat_code_factor': Decimal('0.0000')}
+2026-12-15 15:02:32,011 | TC10.1 | DEBUG | cobol_move | target=ws_stat_code_factor | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3348210417.py:9
+2026-12-15 15:02:32,011 | TC10.1 | DEBUG | cobol_value | target=ws_stat_code_factor | path=column->number:as_is | length=5
+2026-12-15 15:02:32,189 | TC10.1 | DEBUG | output   | {'row': 1, 'stat_code_factor': Decimal('1.2345'), 'ws_stat_code_factor': Decimal('1.2345')}
+2026-12-15 15:02:32,189 | TC10.1 | DEBUG | output   | {'row': 2, 'stat_code_factor': Decimal('-0.0500'), 'ws_stat_code_factor': Decimal('-0.0500')}
+2026-12-15 15:02:32,190 | TC10.1 | INFO  | RESULT PASS
+2026-12-15 15:02:32,264 | TC10.2 | INFO  | START Negative number to an unsigned field
+2026-12-15 15:02:32,409 | TC10.2 | DEBUG | input    | {'row': 1, 'premium_basis_amt': 1200, 'ws_exposure': 0}
+2026-12-15 15:02:32,409 | TC10.2 | DEBUG | input    | {'row': 2, 'premium_basis_amt': -500, 'ws_exposure': 0}
+2026-12-15 15:02:32,409 | TC10.2 | DEBUG | cobol_move | target=ws_exposure | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\520218066.py:8
+2026-12-15 15:02:32,409 | TC10.2 | DEBUG | cobol_value | target=ws_exposure | path=column->number:as_is | length=10
+2026-12-15 15:02:32,505 | TC10.2 | DEBUG | output   | {'row': 1, 'premium_basis_amt': 1200, 'ws_exposure': 1200}
+2026-12-15 15:02:32,506 | TC10.2 | DEBUG | output   | {'row': 2, 'premium_basis_amt': -500, 'ws_exposure': -500}
+2026-12-15 15:02:32,506 | TC10.2 | ERROR | mismatch | row 2, ws_exposure: expected 500, got -500
+2026-12-15 15:02:32,506 | TC10.2 | DEBUG | trying the workaround
+2026-12-15 15:02:32,510 | TC10.2 | DEBUG | cobol_move | target=ws_exposure | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\520218066.py:11
+2026-12-15 15:02:32,510 | TC10.2 | DEBUG | cobol_value | target=ws_exposure | path=column->number:as_is | length=10
+2026-12-15 15:02:32,620 | TC10.2 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:32,620 | TC10.2 | INFO  | RESULT FAIL
+2026-12-15 15:02:32,685 | TC10.3 | INFO  | START Too many decimals
+2026-12-15 15:02:32,807 | TC10.3 | DEBUG | input    | {'row': 1, 'stat_code_factor': Decimal('1.2345'), 'ws_p1_exp_mod_fact': Decimal('0.000')}
+2026-12-15 15:02:32,807 | TC10.3 | DEBUG | input    | {'row': 2, 'stat_code_factor': Decimal('0.9500'), 'ws_p1_exp_mod_fact': Decimal('0.000')}
+2026-12-15 15:02:32,814 | TC10.3 | DEBUG | cobol_move | target=ws_p1_exp_mod_fact | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2388811002.py:9
+2026-12-15 15:02:32,814 | TC10.3 | DEBUG | cobol_value | target=ws_p1_exp_mod_fact | path=column->number:as_is | length=4
+2026-12-15 15:02:32,907 | TC10.3 | DEBUG | output   | {'row': 1, 'stat_code_factor': Decimal('1.2345'), 'ws_p1_exp_mod_fact': Decimal('1.2345')}
+2026-12-15 15:02:32,907 | TC10.3 | DEBUG | output   | {'row': 2, 'stat_code_factor': Decimal('0.9500'), 'ws_p1_exp_mod_fact': Decimal('0.9500')}
+2026-12-15 15:02:32,907 | TC10.3 | ERROR | mismatch | row 1, ws_p1_exp_mod_fact: expected 1.234, got 1.2345
+2026-12-15 15:02:32,907 | TC10.3 | DEBUG | trying the workaround
+2026-12-15 15:02:32,915 | TC10.3 | DEBUG | cobol_move | target=ws_p1_exp_mod_fact | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2388811002.py:12
+2026-12-15 15:02:32,915 | TC10.3 | DEBUG | cobol_value | target=ws_p1_exp_mod_fact | path=column->number:as_is | length=4
+2026-12-15 15:02:33,091 | TC10.3 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:33,091 | TC10.3 | INFO  | RESULT FAIL
+2026-12-15 15:02:33,151 | TC10.4 | INFO  | START Digits lost on both sides
+2026-12-15 15:02:33,308 | TC10.4 | DEBUG | input    | {'row': 1, 'ext_prem_disc': Decimal('123456789.99'), 'k90_prem_disc_n': 0}
+2026-12-15 15:02:33,309 | TC10.4 | DEBUG | input    | {'row': 2, 'ext_prem_disc': Decimal('-1234.56'), 'k90_prem_disc_n': 0}
+2026-12-15 15:02:33,315 | TC10.4 | DEBUG | cobol_move | target=k90_prem_disc_n | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3562326195.py:9
+2026-12-15 15:02:33,315 | TC10.4 | DEBUG | cobol_value | target=k90_prem_disc_n | path=column->number:as_is | length=7
+2026-12-15 15:02:33,426 | TC10.4 | DEBUG | output   | {'row': 1, 'ext_prem_disc': Decimal('123456789.99'), 'k90_prem_disc_n': Decimal('123456789.99')}
+2026-12-15 15:02:33,426 | TC10.4 | DEBUG | output   | {'row': 2, 'ext_prem_disc': Decimal('-1234.56'), 'k90_prem_disc_n': Decimal('-1234.56')}
+2026-12-15 15:02:33,426 | TC10.4 | ERROR | mismatch | row 1, k90_prem_disc_n: expected 3456789, got 123456789.99; row 2, k90_prem_disc_n: expected -1234, got -1234.56
+2026-12-15 15:02:33,426 | TC10.4 | DEBUG | trying the workaround
+2026-12-15 15:02:33,436 | TC10.4 | DEBUG | cobol_move | target=k90_prem_disc_n | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3562326195.py:12
+2026-12-15 15:02:33,436 | TC10.4 | DEBUG | cobol_value | target=k90_prem_disc_n | path=column->number:as_is | length=7
+2026-12-15 15:02:33,535 | TC10.4 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:33,535 | TC10.4 | INFO  | RESULT FAIL
+2026-12-15 15:02:33,613 | TC10.5 | INFO  | START Writing a signed number into a record
+2026-12-15 15:02:33,727 | TC10.5 | DEBUG | input    | {'row': 1, 'ws_p1_prem_aft_expmod': Decimal('1234567.00'), 'k70_standard_prem_n': 0, 'k70_standard_prem': '0000000'}
+2026-12-15 15:02:33,727 | TC10.5 | DEBUG | input    | {'row': 2, 'ws_p1_prem_aft_expmod': Decimal('-250.00'), 'k70_standard_prem_n': 0, 'k70_standard_prem': '0000000'}
+2026-12-15 15:02:33,731 | TC10.5 | DEBUG | cobol_move | target=k70_standard_prem_n | target_type=CobolField | value_kind=COLUMN | when=False | within=1:k70_standard_prem | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\4209948928.py:10
+2026-12-15 15:02:33,731 | TC10.5 | DEBUG | cobol_value | target=k70_standard_prem_n | path=column->number:as_is | length=7
+2026-12-15 15:02:33,737 | TC10.5 | DEBUG | cobol_bytes | group=k70_standard_prem | items=1 | length=7
+2026-12-15 15:02:33,940 | TC10.5 | DEBUG | output   | {'row': 1, 'ws_p1_prem_aft_expmod': Decimal('1234567.00'), 'k70_standard_prem_n': Decimal('1234567.00'), 'k70_standard_prem': '1234567'}
+2026-12-15 15:02:33,940 | TC10.5 | DEBUG | output   | {'row': 2, 'ws_p1_prem_aft_expmod': Decimal('-250.00'), 'k70_standard_prem_n': Decimal('-250.00'), 'k70_standard_prem': '000025}'}
+2026-12-15 15:02:33,942 | TC10.5 | ERROR | mismatch | row 1, k70_standard_prem: expected '123456G', got '1234567'
+2026-12-15 15:02:33,942 | TC10.5 | INFO  | RESULT FAIL
+2026-12-15 15:02:34,036 | TC10.6 | INFO  | START Reading signed numbers back from a record
+2026-12-15 15:02:34,149 | TC10.6 | DEBUG | input    | {'row': 1, 'state_loss_data': '001B0004500{0000180E0000000{0000000{000000000 000000000000000000', 'l90_total_loss_data': '                                                                ', 'l90_number_of_cases': 0, 'l90_indemnity_total': '        ', 'l90_medical_total': '        ', 'l90_rest': '                                            ', 'l90_indemnity_total_n': 0, 'l90_medical_total_n': 0}
+2026-12-15 15:02:34,149 | TC10.6 | DEBUG | input    | {'row': 2, 'state_loss_data': '000{0000025}0000000{0000000{0000000{000000000 000000000000000000', 'l90_total_loss_data': '                                                                ', 'l90_number_of_cases': 0, 'l90_indemnity_total': '        ', 'l90_medical_total': '        ', 'l90_rest': '                                            ', 'l90_indemnity_total_n': 0, 'l90_medical_total_n': 0}
+2026-12-15 15:02:34,156 | TC10.6 | DEBUG | cobol_move | target=l90_total_loss_data | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3974919602.py:24
+2026-12-15 15:02:34,156 | TC10.6 | DEBUG | cobol_value | target=l90_total_loss_data | path=column->text:pad_or_cut | length=64
+2026-12-15 15:02:34,163 | TC10.6 | DEBUG | cobol_split | group=l90_total_loss_data | source=l90_total_loss_data | at=1 | items=4 | views=2 | when=False
+2026-12-15 15:02:34,661 | TC10.6 | DEBUG | output   | {'row': 1, 'state_loss_data': '001B0004500{0000180E0000000{0000000{000000000 000000000000000000', 'l90_total_loss_data': '001B0004500{0000180E0000000{0000000{000000000 000000000000000000', 'l90_number_of_cases': 0, 'l90_indemnity_total': '0004500{', 'l90_medical_total': '0000180E', 'l90_rest': '0000000{0000000{000000000 000000000000000000', 'l90_indemnity_total_n': 0, 'l90_medical_total_n': 0}
+2026-12-15 15:02:34,661 | TC10.6 | DEBUG | output   | {'row': 2, 'state_loss_data': '000{0000025}0000000{0000000{0000000{000000000 000000000000000000', 'l90_total_loss_data': '000{0000025}0000000{0000000{0000000{000000000 000000000000000000', 'l90_number_of_cases': 0, 'l90_indemnity_total': '0000025}', 'l90_medical_total': '0000000{', 'l90_rest': '0000000{0000000{000000000 000000000000000000', 'l90_indemnity_total_n': -250, 'l90_medical_total_n': 0}
+2026-12-15 15:02:34,661 | TC10.6 | ERROR | mismatch | row 1, l90_number_of_cases: expected 12, got 0; row 1, l90_indemnity_total_n: expected 45000, got 0; row 1, l90_medical_total_n: expected 1805, got 0
+2026-12-15 15:02:34,661 | TC10.6 | INFO  | RESULT FAIL
+2026-12-15 15:02:34,734 | TC11.1 | INFO  | START Commas and suppressed zeros
+2026-12-15 15:02:34,837 | TC11.1 | DEBUG | input    | {'row': 1, 'ws_inc_divd_polcount': 1234, 'detail_count': '      '}
+2026-12-15 15:02:34,837 | TC11.1 | DEBUG | input    | {'row': 2, 'ws_inc_divd_polcount': 7, 'detail_count': '      '}
+2026-12-15 15:02:34,837 | TC11.1 | DEBUG | input    | {'row': 3, 'ws_inc_divd_polcount': 0, 'detail_count': '      '}
+2026-12-15 15:02:34,837 | TC11.1 | DEBUG | cobol_move | target=detail_count | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1274636901.py:9
+2026-12-15 15:02:34,837 | TC11.1 | DEBUG | cobol_value | target=detail_count | path=column->text:pad_or_cut | length=6
+2026-12-15 15:02:34,937 | TC11.1 | DEBUG | output   | {'row': 1, 'ws_inc_divd_polcount': 1234, 'detail_count': '1234  '}
+2026-12-15 15:02:34,937 | TC11.1 | DEBUG | output   | {'row': 2, 'ws_inc_divd_polcount': 7, 'detail_count': '7     '}
+2026-12-15 15:02:34,937 | TC11.1 | DEBUG | output   | {'row': 3, 'ws_inc_divd_polcount': 0, 'detail_count': '0     '}
+2026-12-15 15:02:34,937 | TC11.1 | ERROR | mismatch | row 1, detail_count: expected '·1,234', got '1234··'; row 2, detail_count: expected '·····7', got '7·····'; row 3, detail_count: expected '······', got '0·····'
+2026-12-15 15:02:34,937 | TC11.1 | INFO  | RESULT FAIL
+2026-12-15 15:02:35,006 | TC11.2 | INFO  | START Floating minus sign
+2026-12-15 15:02:35,079 | TC11.2 | DEBUG | input    | {'row': 1, 'ws_infile_1_cnt': 340, 'ws_infile_1_cnt_disp': '       '}
+2026-12-15 15:02:35,079 | TC11.2 | DEBUG | input    | {'row': 2, 'ws_infile_1_cnt': -25, 'ws_infile_1_cnt_disp': '       '}
+2026-12-15 15:02:35,079 | TC11.2 | DEBUG | input    | {'row': 3, 'ws_infile_1_cnt': 0, 'ws_infile_1_cnt_disp': '       '}
+2026-12-15 15:02:35,083 | TC11.2 | DEBUG | cobol_move | target=ws_infile_1_cnt_disp | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\847980271.py:9
+2026-12-15 15:02:35,083 | TC11.2 | DEBUG | cobol_value | target=ws_infile_1_cnt_disp | path=column->text:pad_or_cut | length=7
+2026-12-15 15:02:35,171 | TC11.2 | DEBUG | output   | {'row': 1, 'ws_infile_1_cnt': 340, 'ws_infile_1_cnt_disp': '340    '}
+2026-12-15 15:02:35,171 | TC11.2 | DEBUG | output   | {'row': 2, 'ws_infile_1_cnt': -25, 'ws_infile_1_cnt_disp': '-25    '}
+2026-12-15 15:02:35,171 | TC11.2 | DEBUG | output   | {'row': 3, 'ws_infile_1_cnt': 0, 'ws_infile_1_cnt_disp': '0      '}
+2026-12-15 15:02:35,171 | TC11.2 | ERROR | mismatch | row 1, ws_infile_1_cnt_disp: expected '····340', got '340····'; row 2, ws_infile_1_cnt_disp: expected '····-25', got '-25····'; row 3, ws_infile_1_cnt_disp: expected '······0', got '0······'
+2026-12-15 15:02:35,171 | TC11.2 | INFO  | RESULT FAIL
+2026-12-15 15:02:35,238 | TC11.3 | INFO  | START Decimal point
+2026-12-15 15:02:35,342 | TC11.3 | DEBUG | input    | {'row': 1, 's_ot_payroll_tot': Decimal('1234.5'), 'ws_total_prev_ot': '             '}
+2026-12-15 15:02:35,342 | TC11.3 | DEBUG | input    | {'row': 2, 's_ot_payroll_tot': Decimal('0.5'), 'ws_total_prev_ot': '             '}
+2026-12-15 15:02:35,342 | TC11.3 | DEBUG | input    | {'row': 3, 's_ot_payroll_tot': Decimal('0.0'), 'ws_total_prev_ot': '             '}
+2026-12-15 15:02:35,345 | TC11.3 | DEBUG | cobol_move | target=ws_total_prev_ot | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3118055195.py:10
+2026-12-15 15:02:35,345 | TC11.3 | DEBUG | cobol_value | target=ws_total_prev_ot | path=column->text:pad_or_cut | length=13
+2026-12-15 15:02:35,444 | TC11.3 | DEBUG | output   | {'row': 1, 's_ot_payroll_tot': Decimal('1234.5'), 'ws_total_prev_ot': '1234.5       '}
+2026-12-15 15:02:35,444 | TC11.3 | DEBUG | output   | {'row': 2, 's_ot_payroll_tot': Decimal('0.5'), 'ws_total_prev_ot': '0.5          '}
+2026-12-15 15:02:35,444 | TC11.3 | DEBUG | output   | {'row': 3, 's_ot_payroll_tot': Decimal('0.0'), 'ws_total_prev_ot': '0.0          '}
+2026-12-15 15:02:35,444 | TC11.3 | ERROR | mismatch | row 1, ws_total_prev_ot: expected '·······1234.5', got '1234.5·······'; row 2, ws_total_prev_ot: expected '···········.5', got '0.5··········'; row 3, ws_total_prev_ot: expected '·············', got '0.0··········'
+2026-12-15 15:02:35,444 | TC11.3 | INFO  | RESULT FAIL
+2026-12-15 15:02:35,496 | TC11.4 | INFO  | START ZERO to an edited field
+2026-12-15 15:02:35,545 | TC11.4 | DEBUG | input    | {'row': 1, 'z_num_7': '   123'}
+2026-12-15 15:02:35,550 | TC11.4 | DEBUG | cobol_move | target=z_num_7 | target_type=CobolField | value_kind=FIGURATIVE:ZEROS | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3585011516.py:8
+2026-12-15 15:02:35,550 | TC11.4 | DEBUG | cobol_value | target=z_num_7 | path=figurative->text:fill | length=6
+2026-12-15 15:02:35,601 | TC11.4 | DEBUG | output   | {'row': 1, 'z_num_7': '000000'}
+2026-12-15 15:02:35,601 | TC11.4 | ERROR | mismatch | row 1, z_num_7: expected '·····0', got '000000'
+2026-12-15 15:02:35,601 | TC11.4 | DEBUG | trying the workaround
+2026-12-15 15:02:35,604 | TC11.4 | DEBUG | cobol_move | target=z_num_7 | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3585011516.py:11
+2026-12-15 15:02:35,604 | TC11.4 | DEBUG | cobol_value | target=z_num_7 | path=literal->text:pad_or_cut | length=6
+2026-12-15 15:02:35,696 | TC11.4 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:35,696 | TC11.4 | INFO  | RESULT FAIL
+2026-12-15 15:02:35,739 | TC11.5 | INFO  | START Numeric literal to an edited field
+2026-12-15 15:02:35,782 | TC11.5 | DEBUG | input    | {'row': 1, 'hdg_page': '  0'}
+2026-12-15 15:02:35,786 | TC11.5 | DEBUG | cobol_move | target=hdg_page | target_type=CobolField | value_kind=LITERAL:int | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2359197934.py:8
+2026-12-15 15:02:35,788 | TC11.5 | DEBUG | cobol_value | target=hdg_page | path=literal->text:pad_or_cut | length=3
+2026-12-15 15:02:35,841 | TC11.5 | DEBUG | output   | {'row': 1, 'hdg_page': '1  '}
+2026-12-15 15:02:35,841 | TC11.5 | ERROR | mismatch | row 1, hdg_page: expected '··1', got '1··'
+2026-12-15 15:02:35,841 | TC11.5 | DEBUG | trying the workaround
+2026-12-15 15:02:35,852 | TC11.5 | DEBUG | cobol_move | target=hdg_page | target_type=CobolField | value_kind=LITERAL:str | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2359197934.py:11
+2026-12-15 15:02:35,852 | TC11.5 | DEBUG | cobol_value | target=hdg_page | path=literal->text:pad_or_cut | length=3
+2026-12-15 15:02:35,916 | TC11.5 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:35,919 | TC11.5 | INFO  | RESULT FAIL
+2026-12-15 15:02:36,008 | TC11.6 | INFO  | START Text digits to an edited field
+2026-12-15 15:02:36,113 | TC11.6 | DEBUG | input    | {'row': 1, 'k40_first_rpt_serial_no': '00123', 'line5_orig_ser_no': '     '}
+2026-12-15 15:02:36,113 | TC11.6 | DEBUG | input    | {'row': 2, 'k40_first_rpt_serial_no': '45678', 'line5_orig_ser_no': '     '}
+2026-12-15 15:02:36,119 | TC11.6 | DEBUG | cobol_move | target=line5_orig_ser_no | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\252698454.py:9
+2026-12-15 15:02:36,119 | TC11.6 | DEBUG | cobol_value | target=line5_orig_ser_no | path=column->text:pad_or_cut | length=5
+2026-12-15 15:02:36,198 | TC11.6 | DEBUG | output   | {'row': 1, 'k40_first_rpt_serial_no': '00123', 'line5_orig_ser_no': '00123'}
+2026-12-15 15:02:36,198 | TC11.6 | DEBUG | output   | {'row': 2, 'k40_first_rpt_serial_no': '45678', 'line5_orig_ser_no': '45678'}
+2026-12-15 15:02:36,198 | TC11.6 | ERROR | mismatch | row 1, line5_orig_ser_no: expected '··123', got '00123'
+2026-12-15 15:02:36,198 | TC11.6 | INFO  | RESULT FAIL
+2026-12-15 15:02:36,253 | TC11.7 | INFO  | START Edited field to a text field
+2026-12-15 15:02:36,306 | TC11.7 | DEBUG | input    | {'row': 1, 'detail_premium': '     1250', 'detail_oth_prem': '         '}
+2026-12-15 15:02:36,313 | TC11.7 | DEBUG | cobol_move | target=detail_oth_prem | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1359999806.py:8
+2026-12-15 15:02:36,313 | TC11.7 | DEBUG | cobol_value | target=detail_oth_prem | path=column->text:pad_or_cut | length=9
+2026-12-15 15:02:36,357 | TC11.7 | DEBUG | output   | {'row': 1, 'detail_premium': '     1250', 'detail_oth_prem': '     1250'}
+2026-12-15 15:02:36,357 | TC11.7 | INFO  | RESULT PASS
+2026-12-15 15:02:36,425 | TC12.1 | INFO  | START Part of the source
+2026-12-15 15:02:36,510 | TC12.1 | DEBUG | input    | {'row': 1, 'federal_id_no': 'F123456789    ', 'k10_fed_emp_id_no': '         '}
+2026-12-15 15:02:36,510 | TC12.1 | DEBUG | input    | {'row': 2, 'federal_id_no': '              ', 'k10_fed_emp_id_no': '         '}
+2026-12-15 15:02:36,514 | TC12.1 | DEBUG | cobol_move | target=k10_fed_emp_id_no | target_type=CobolField | value_kind=COLUMN | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1227509246.py:9
+2026-12-15 15:02:36,514 | TC12.1 | DEBUG | cobol_value | target=k10_fed_emp_id_no | path=column->text:pad_or_cut | length=9
+2026-12-15 15:02:36,633 | TC12.1 | DEBUG | output   | {'row': 1, 'federal_id_no': 'F123456789    ', 'k10_fed_emp_id_no': '123456789'}
+2026-12-15 15:02:36,633 | TC12.1 | DEBUG | output   | {'row': 2, 'federal_id_no': '              ', 'k10_fed_emp_id_no': '         '}
+2026-12-15 15:02:36,633 | TC12.1 | INFO  | RESULT PASS
+2026-12-15 15:02:36,714 | TC12.2 | INFO  | START Part of the target
+2026-12-15 15:02:36,838 | TC12.2 | DEBUG | input    | {'row': 1, 'insd_name_text_text': 'SMITH AND SONS                     ', 'insd_name_text_len': 14, 'ws_name_length': 1, 'ws_insured_name': '                                                                                                         '}
+2026-12-15 15:02:36,838 | TC12.2 | DEBUG | input    | {'row': 2, 'insd_name_text_text': 'LLC                                ', 'insd_name_text_len': 3, 'ws_name_length': 16, 'ws_insured_name': 'SMITH AND SONS                                                                                           '}
+2026-12-15 15:02:36,842 | TC12.2 | DEBUG | cobol_move | target=ws_insured_name | target_type=CobolField | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\579930050.py:14
+2026-12-15 15:02:36,842 | TC12.2 | DEBUG | cobol_value | target=ws_insured_name | path=column->text:pad_or_cut | length=105
+2026-12-15 15:02:37,010 | TC12.2 | DEBUG | output   | {'row': 1, 'insd_name_text_text': 'SMITH AND SONS                     ', 'insd_name_text_len': 14, 'ws_name_length': 1, 'ws_insured_name': 'SMITH AND SONS                                                                                           '}
+2026-12-15 15:02:37,010 | TC12.2 | DEBUG | output   | {'row': 2, 'insd_name_text_text': 'LLC                                ', 'insd_name_text_len': 3, 'ws_name_length': 16, 'ws_insured_name': 'SMITH AND SONS LLC                                                                                       '}
+2026-12-15 15:02:37,010 | TC12.2 | INFO  | RESULT PASS
+2026-12-15 15:02:37,073 | TC13.1 | INFO  | START ALL '9' to a group
+2026-12-15 15:02:37,139 | TC13.1 | DEBUG | input    | {'row': 1, 'br9_link_rec_type': '                                         ', 'br9_filler': '                                        ', 'br9_rec_type': ' '}
+2026-12-15 15:02:37,139 | TC13.1 | DEBUG | cobol_move | target=br9_link_rec_type | target_type=CobolGroup | value_kind=FIGURATIVE:'9' | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2594906782.py:11
+2026-12-15 15:02:37,139 | TC13.1 | DEBUG | cobol_value | target=br9_link_rec_type | path=figurative->text:fill | length=41
+2026-12-15 15:02:37,149 | TC13.1 | DEBUG | cobol_split | group=br9_link_rec_type | source=br9_link_rec_type | at=1 | items=2 | views=0 | when=False
+2026-12-15 15:02:37,205 | TC13.1 | DEBUG | output   | {'row': 1, 'br9_link_rec_type': '99999999999999999999999999999999999999999', 'br9_filler': '9999999999999999999999999999999999999999', 'br9_rec_type': '9'}
+2026-12-15 15:02:37,205 | TC13.1 | INFO  | RESULT PASS
+2026-12-15 15:02:37,288 | TC14.1 | INFO  | START Fields with the same name
+2026-12-15 15:02:37,346 | TC14.1 | DEBUG | input    | {'row': 1, 'new_lcp_year': '24', 'new_lcp_month': '06', 'new_lcp_day1': '15', 'cur_lcp_month': '  ', 'cur_slash1': '/', 'cur_lcp_day1': '  ', 'cur_slash2': '/', 'cur_lcp_year': '  ', 'lcp_current_date_68': '  /  /  '}
+2026-12-15 15:02:37,353 | TC14.1 | DEBUG | cobol_move | target=cur_lcp_year | target_type=CobolField | value_kind=COLUMN | when=False | within=1:lcp_current_date_68 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3876524323.py:17
+2026-12-15 15:02:37,353 | TC14.1 | DEBUG | cobol_value | target=cur_lcp_year | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:37,362 | TC14.1 | DEBUG | cobol_bytes | group=lcp_current_date_68 | items=5 | length=8
+2026-12-15 15:02:37,397 | TC14.1 | DEBUG | cobol_move | target=cur_lcp_month | target_type=CobolField | value_kind=COLUMN | when=False | within=1:lcp_current_date_68 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3876524323.py:17
+2026-12-15 15:02:37,397 | TC14.1 | DEBUG | cobol_value | target=cur_lcp_month | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:37,405 | TC14.1 | DEBUG | cobol_bytes | group=lcp_current_date_68 | items=5 | length=8
+2026-12-15 15:02:37,433 | TC14.1 | DEBUG | cobol_move | target=cur_lcp_day1 | target_type=CobolField | value_kind=COLUMN | when=False | within=1:lcp_current_date_68 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3876524323.py:17
+2026-12-15 15:02:37,433 | TC14.1 | DEBUG | cobol_value | target=cur_lcp_day1 | path=column->text:pad_or_cut | length=2
+2026-12-15 15:02:37,442 | TC14.1 | DEBUG | cobol_bytes | group=lcp_current_date_68 | items=5 | length=8
+2026-12-15 15:02:37,520 | TC14.1 | DEBUG | output   | {'row': 1, 'new_lcp_year': '24', 'new_lcp_month': '06', 'new_lcp_day1': '15', 'cur_lcp_month': '06', 'cur_slash1': '/', 'cur_lcp_day1': '15', 'cur_slash2': '/', 'cur_lcp_year': '24', 'lcp_current_date_68': '06/15/24'}
+2026-12-15 15:02:37,520 | TC14.1 | INFO  | RESULT PASS
+2026-12-15 15:02:37,590 | TC15.1 | INFO  | START IF tests the field being changed
+2026-12-15 15:02:37,712 | TC15.1 | DEBUG | input    | {'row': 1, 'ws_due_yr': 24, 'ws_due_mo': 0, 'ws_due_date': '2400'}
+2026-12-15 15:02:37,712 | TC15.1 | DEBUG | input    | {'row': 2, 'ws_due_yr': 24, 'ws_due_mo': 7, 'ws_due_date': '2407'}
+2026-12-15 15:02:37,716 | TC15.1 | DEBUG | cobol_move | target=ws_due_mo | target_type=CobolField | value_kind=LITERAL:int | when=True | within=1:ws_due_date | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2553371823.py:11
+2026-12-15 15:02:37,716 | TC15.1 | DEBUG | cobol_value | target=ws_due_mo | path=literal->number:as_is | length=2
+2026-12-15 15:02:37,727 | TC15.1 | DEBUG | cobol_bytes | group=ws_due_date | items=2 | length=4
+2026-12-15 15:02:37,853 | TC15.1 | DEBUG | output   | {'row': 1, 'ws_due_yr': 24, 'ws_due_mo': 12, 'ws_due_date': '2400'}
+2026-12-15 15:02:37,853 | TC15.1 | DEBUG | output   | {'row': 2, 'ws_due_yr': 24, 'ws_due_mo': 7, 'ws_due_date': '2407'}
+2026-12-15 15:02:37,853 | TC15.1 | ERROR | mismatch | row 1, ws_due_date: expected '2412', got '2400'
+2026-12-15 15:02:37,853 | TC15.1 | DEBUG | trying the workaround
+2026-12-15 15:02:37,868 | TC15.1 | DEBUG | cobol_move | target=ws_due_mo | target_type=CobolField | value_kind=LITERAL:int | when=True | within=1:ws_due_date | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\2553371823.py:15
+2026-12-15 15:02:37,868 | TC15.1 | DEBUG | cobol_value | target=ws_due_mo | path=literal->number:as_is | length=2
+2026-12-15 15:02:37,875 | TC15.1 | DEBUG | cobol_bytes | group=ws_due_date | items=2 | length=4
+2026-12-15 15:02:37,989 | TC15.1 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:37,989 | TC15.1 | INFO  | RESULT FAIL
+2026-12-15 15:02:38,051 | TC16.1 | INFO  | START Another view of the same bytes
+2026-12-15 15:02:38,109 | TC16.1 | DEBUG | input    | {'row': 1, 'ws_greg_yyyy': 2024, 'ws_jul_yyyy': 0, 'ws_jul_ddd': 60, 'ws_jul_parts': '0000060', 'ws_juldate': 60}
+2026-12-15 15:02:38,114 | TC16.1 | DEBUG | cobol_move | target=ws_jul_yyyy | target_type=CobolField | value_kind=COLUMN | when=False | within=1:ws_jul_parts | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\115359546.py:13
+2026-12-15 15:02:38,114 | TC16.1 | DEBUG | cobol_value | target=ws_jul_yyyy | path=column->number:as_is | length=4
+2026-12-15 15:02:38,114 | TC16.1 | DEBUG | cobol_bytes | group=ws_jul_parts | items=2 | length=7
+2026-12-15 15:02:38,215 | TC16.1 | DEBUG | output   | {'row': 1, 'ws_greg_yyyy': 2024, 'ws_jul_yyyy': 2024, 'ws_jul_ddd': 60, 'ws_jul_parts': '2024060', 'ws_juldate': 60}
+2026-12-15 15:02:38,215 | TC16.1 | ERROR | mismatch | row 1, ws_juldate: expected 2024060, got 60
+2026-12-15 15:02:38,215 | TC16.1 | DEBUG | trying the workaround
+2026-12-15 15:02:38,217 | TC16.1 | DEBUG | cobol_move | target=ws_jul_yyyy | target_type=CobolField | value_kind=COLUMN | when=False | within=1:ws_jul_parts | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\115359546.py:13
+2026-12-15 15:02:38,217 | TC16.1 | DEBUG | cobol_value | target=ws_jul_yyyy | path=column->number:as_is | length=4
+2026-12-15 15:02:38,217 | TC16.1 | DEBUG | cobol_bytes | group=ws_jul_parts | items=2 | length=7
+2026-12-15 15:02:38,252 | TC16.1 | DEBUG | cobol_move | target=ws_jul_parts | target_type=CobolGroup | value_kind=COLUMN | when=False | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\115359546.py:20
+2026-12-15 15:02:38,252 | TC16.1 | DEBUG | cobol_value | target=ws_jul_parts | path=column->text:pad_or_cut | length=7
+2026-12-15 15:02:38,262 | TC16.1 | DEBUG | cobol_split | group=ws_jul_parts | source=ws_jul_parts | at=1 | items=2 | views=1 | when=False
+2026-12-15 15:02:38,373 | TC16.1 | INFO  | workaround gives the COBOL result: yes
+2026-12-15 15:02:38,373 | TC16.1 | INFO  | RESULT FAIL
+2026-12-15 15:02:38,436 | TC17.1 | INFO  | START One element, chosen by a subscript
+2026-12-15 15:02:38,527 | TC17.1 | DEBUG | input    | {'row': 1, 'corr_ind': 1, 'last_pg_no_1': 0, 'last_pg_no_2': 0}
+2026-12-15 15:02:38,527 | TC17.1 | DEBUG | input    | {'row': 2, 'corr_ind': 2, 'last_pg_no_1': 5, 'last_pg_no_2': 5}
+2026-12-15 15:02:38,527 | TC17.1 | DEBUG | cobol_move | target=last_pg_no_1 | target_type=CobolField | value_kind=LITERAL:int | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1258515211.py:10
+2026-12-15 15:02:38,527 | TC17.1 | DEBUG | cobol_value | target=last_pg_no_1 | path=literal->number:as_is | length=2
+2026-12-15 15:02:38,543 | TC17.1 | DEBUG | cobol_move | target=last_pg_no_2 | target_type=CobolField | value_kind=LITERAL:int | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\1258515211.py:10
+2026-12-15 15:02:38,543 | TC17.1 | DEBUG | cobol_value | target=last_pg_no_2 | path=literal->number:as_is | length=2
+2026-12-15 15:02:38,629 | TC17.1 | DEBUG | output   | {'row': 1, 'corr_ind': 1, 'last_pg_no_1': 1, 'last_pg_no_2': 0}
+2026-12-15 15:02:38,629 | TC17.1 | DEBUG | output   | {'row': 2, 'corr_ind': 2, 'last_pg_no_1': 5, 'last_pg_no_2': 1}
+2026-12-15 15:02:38,629 | TC17.1 | INFO  | RESULT PASS
+2026-12-15 15:02:38,693 | TC18.1 | INFO  | START Setting RETURN-CODE
+2026-12-15 15:02:38,782 | TC18.1 | DEBUG | input    | {'row': 1, 'ex_error_code': 'Y', 'ws_return_code': 3001, 'return_code': 0}
+2026-12-15 15:02:38,782 | TC18.1 | DEBUG | input    | {'row': 2, 'ex_error_code': 'N', 'ws_return_code': 3001, 'return_code': 0}
+2026-12-15 15:02:38,782 | TC18.1 | DEBUG | cobol_move | target=return_code | target_type=CobolField | value_kind=COLUMN | when=True | within=0 | at=C:\Users\Arjun\AppData\Local\Temp\ipykernel_10436\3160763246.py:9
+2026-12-15 15:02:38,782 | TC18.1 | DEBUG | cobol_value | target=return_code | path=column->number:as_is | length=4
+2026-12-15 15:02:38,867 | TC18.1 | DEBUG | output   | {'row': 1, 'ex_error_code': 'Y', 'ws_return_code': 3001, 'return_code': 3001}
+2026-12-15 15:02:38,867 | TC18.1 | DEBUG | output   | {'row': 2, 'ex_error_code': 'N', 'ws_return_code': 3001, 'return_code': 0}
+2026-12-15 15:02:38,867 | TC18.1 | INFO  | RESULT PASS

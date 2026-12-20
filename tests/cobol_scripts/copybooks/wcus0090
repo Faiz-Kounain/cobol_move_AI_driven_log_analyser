@@ -1,0 +1,67 @@
+000100******************************************************************00000104
+000200* THIS IS USED IN THE PROGRAMS WCOMP081.                          00000204
+000300******************************************************************00001004
+000400 01  K90-RECORD.                                                  00010002
+000500     02  K90-KEY.                                                 00020002
+000600         04  K90-POLICY-NO-DATE.                                  00030002
+000700           06  K90-POLICY-NO                         PIC X(10).   00040002
+000800           06  K90-EFF-DATE-CENTURY.                              00050002
+000900               08  K90-EFF-CENT                      PIC XX.      00060002
+001000               08  K90-EFF-DATE.                                  00070002
+001100                   10  K90-EFF-YR                    PIC XX.      00080002
+001200                   10  K90-EFF-MO                    PIC XX.      00090002
+001300                   10  K90-EFF-DAY                   PIC XX.      00100002
+001400         04  K90-STATE                               PIC XX.      00110002
+001500         04  K90-REPORT-NO                           PIC XX.      00120002
+001600         04  K90-SUB-ENTRY                           PIC X.       00130002
+001700         04  K90-FROM-DATE-CENTURY.                               00140002
+001800             06  K90-FROM-CENT                       PIC XX.      00150002
+001900             06  K90-FROM-DATE                       PIC X(6).    00160002
+002000         04  K90-TO-DATE-CENTURY.                                 00170002
+002100             06  K90-TO-CENT                         PIC XX.      00180002
+002200             06  K90-TO-DATE                         PIC X(6).    00190002
+002300         04  K90-CARD-KIND                           PIC XX.      00200002
+002400     02  K90-ISSUE-DATE-CENTURY.                                  00210002
+002500         04  K90-ISSUE-CENT                          PIC XX.      00220002
+002600         04  K90-ISSUE-DATE                          PIC X(6).    00230002
+002700     02  K90-CARD-DATA.                                           00240002
+002800       03  K90-TOTAL-PREMIUM-DATA.                                00250002
+002900         04  K90-PAYROLL-TOTAL                       PIC X(11).   00260002
+003000         04  K90-PAYROLL-TOTAL-N  REDEFINES                       00270002
+003100             K90-PAYROLL-TOTAL                       PIC S9(11).  00280002
+003200         04  K90-EXPOSURE-OT-PAYROLL                 PIC X(10).   00290002
+003300         04  K90-EXPOSURE-OT-PAYROLL-N  REDEFINES                 00300002
+003400             K90-EXPOSURE-OT-PAYROLL                 PIC S9(9)V9. 00310002
+003500         04  K90-MANUAL-PREM-TOTAL                   PIC X(9).    00320002
+003600         04  K90-MANUAL-PREM-TOTAL-N  REDEFINES                   00330002
+003700             K90-MANUAL-PREM-TOTAL                   PIC S9(9).   00340002
+003800         04  K90-STANDARD-PREM-TOTAL                 PIC X(9).    00350002
+003900         04  K90-STANDARD-PREM-TOTAL-N  REDEFINES                 00360002
+004000             K90-STANDARD-PREM-TOTAL                 PIC S9(9).   00370002
+004100         04  K90-PREM-DISC.                                       00380002
+004200           05  K90-PREM-DISC-N                       PIC S9(7).   00390002
+004300       03  L90-TOTAL-LOSS-DATA.                                   00400002
+004400         04  K90-NUMBER-OF-CASES                     PIC S9(4).   00410002
+004500         04  K90-INDEMNITY-TOTAL                     PIC X(8).    00420002
+004600         04  K90-INDEMNITY-TOTAL-N  REDEFINES                     00430002
+004700             K90-INDEMNITY-TOTAL                     PIC S9(8).   00440002
+004800         04  K90-MEDICAL-TOTAL                       PIC X(8).    00450002
+004900         04  K90-MEDICAL-TOTAL-N  REDEFINES                       00460002
+005000             K90-MEDICAL-TOTAL                       PIC S9(8).   00470002
+005100         04  K90-INDEMNITY-PAID-TOTAL                PIC X(8).    00471008
+005200         04  K90-INDEMNITY-PAID-TOTAL-N REDEFINES                 00472008
+005300             K90-INDEMNITY-PAID-TOTAL                PIC S9(8).   00473008
+005400         04  K90-MEDICAL-PAID-TOTAL                  PIC X(8).    00474008
+005500         04  K90-MEDICAL-PAID-TOTAL-N REDEFINES                   00475008
+005600             K90-MEDICAL-PAID-TOTAL                  PIC S9(8).   00476008
+005700         04  K90-EMP-ATTY-FEE-TOTAL                  PIC 9(9).    00477010
+005800         04  K90-SURCHARGE-SORT-BYTE                 PIC X.       00478009
+005900         04  K90-ALAE-PAID-TOTAL                     PIC 9(9).    00479110
+006000         04  K90-ALAE-INCURRED-TOTAL                 PIC 9(9).    00479410
+006100       03  K90-NUMBER-OF-RECORDS                     PIC X(5).    00480002
+006200       03  K90-NUMBER-OF-RECORDS-N  REDEFINES                     00490002
+006300           K90-NUMBER-OF-RECORDS                     PIC S9(5).   00500002
+006310*RTS-1361821-B                                                            
+006400*      03  FILLER                                    PIC X(186).  00510011
+006410       03  FILLER                                    PIC X(236).          
+006500*RTS-1361821-E                                                            

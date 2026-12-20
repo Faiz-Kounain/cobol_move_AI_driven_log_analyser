@@ -1,0 +1,1699 @@
+00001  IDENTIFICATION DIVISION.                                         07/08/97
+00002                                                                   WCOMP099
+00003  PROGRAM-ID. R88799OS.                                            02 LV001
+00004 *YEAR 2000 CONVERSION 05/1997                                     WCOMP099
+00005 *              PROGRAM CONVERTED BY                               WCOMP099
+00006 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP099
+00007 *              CONVERSION DATE 01/24/97 01:44:56.                 WCOMP099
+00008                                                                   WCOMP099
+00009 *AUTHOR. CHUBB/COMPUTER SERVICES.                                 WCOMP099
+00010                                                                   WCOMP099
+00011 *REMARKS.                                                         WCOMP099
+00012 *            OS CONVERSION   JUNE, 1983.                          WCOMP099
+00013 ******************************************************************WCOMP099
+00014 *** WORKCOMP I/O MODULE TO PROCESS WORKFILES                    **WCOMP099
+00015 ******************************************************************WCOMP099
+00016 *    06/23/78 - E.MANAK - CHANGE SYS ASSIGNMENTS.                 WCOMP099
+00017 *               **** PROD 8/10/78, SPM 8/23/78 ***.               WCOMP099
+00018 * S9711  - BILLING CHANGE.                              A. PEROSI WCOMP099
+00019 *REVISED 05/29/1997  - BY 7U  SRAVAN - Y2K CONVERSION.            WCOMP099
+00020                                                                   WCOMP099
+00021 ******************************************************************WCOMP099
+00022                                                                   WCOMP099
+00023  ENVIRONMENT DIVISION.                                            WCOMP099
+00024                                                                   WCOMP099
+00025  CONFIGURATION SECTION.                                           WCOMP099
+00026                                                                   WCOMP099
+00027  SOURCE-COMPUTER. IBM-370-3031.                                   WCOMP099
+00028  OBJECT-COMPUTER. IBM-370-3031.                                   WCOMP099
+00029                                                                   WCOMP099
+00030  INPUT-OUTPUT SECTION.                                            WCOMP099
+00031                                                                   WCOMP099
+00032  FILE-CONTROL.                                                    WCOMP099
+00033                                                                   WCOMP099
+00034      SELECT DISK-1                                                WCOMP099
+00035          ASSIGN TO DISK1.                                         WCOMP099
+00036                                                                   WCOMP099
+00037      SELECT DISK-2                                                WCOMP099
+00038          ASSIGN TO DISK2.                                         WCOMP099
+00039                                                                   WCOMP099
+00040      SELECT WORK-DATA                                             WCOMP099
+00041          ASSIGN TO WRKDATA.                                       WCOMP099
+00042                                                                   WCOMP099
+00043      SELECT WORK-FLE1                                             WCOMP099
+00044          ASSIGN TO WRKFL1.                                        WCOMP099
+00045                                                                   WCOMP099
+00046      SELECT WORK-FLE2                                             WCOMP099
+00047          ASSIGN TO WRKFL2.                                        WCOMP099
+00048                                                                   WCOMP099
+00049      SELECT UPDT-DATA                                             WCOMP099
+00050          ASSIGN TO UPDTDTA.                                       WCOMP099
+00051                                                                   WCOMP099
+00052      SELECT DISK-3                                                WCOMP099
+00053          ASSIGN TO DISK3.                                         WCOMP099
+00054                                                                   WCOMP099
+00055  DATA DIVISION.                                                   WCOMP099
+00056                                                                   WCOMP099
+00057  FILE SECTION.                                                    WCOMP099
+00058                                                                   WCOMP099
+00059 *********                                                         WCOMP099
+00060 * DISK1 WORK FILE                                                 WCOMP099
+00061 *********                                                         WCOMP099
+00062  FD  DISK-1                                                       WCOMP099
+00063          RECORDING MODE IS F                                      WCOMP099
+00064          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00065                               .                                   WCOMP099
+00066  01  WORK-1      PIC X(545).                                      WCOMP099
+00067                                                                   WCOMP099
+00068 *********                                                         WCOMP099
+00069 * DISK2 DISK WORK FILE                                            WCOMP099
+00070 *********                                                         WCOMP099
+00071  FD  DISK-2                                                       WCOMP099
+00072          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00073                               .                                   WCOMP099
+00074  01  WORK-2      PIC X(545).                                      WCOMP099
+00075                                                                   WCOMP099
+00076 *********                                                         WCOMP099
+00077 * WORKDATA DISK WORK FILE                                         WCOMP099
+00078 *********                                                         WCOMP099
+00079  FD  WORK-DATA                                                    WCOMP099
+00080          RECORDING MODE IS F                                      WCOMP099
+00081          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00082                               .                                   WCOMP099
+00083  01  WORK-3      PIC X(545).                                      WCOMP099
+00084                                                                   WCOMP099
+00085 *********                                                         WCOMP099
+00086 * WORKFLE1 DISK WORK FILE                                         WCOMP099
+00087 *********                                                         WCOMP099
+00088  FD  WORK-FLE1                                                    WCOMP099
+00089          RECORDING MODE IS F                                      WCOMP099
+00090          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00091                               .                                   WCOMP099
+00092  01  WORK-4      PIC X(525).                                      WCOMP099
+00093                                                                   WCOMP099
+00094 *********                                                         WCOMP099
+00095 * WORKFLE2 DISK WORK FILE                                         WCOMP099
+00096 *********                                                         WCOMP099
+00097  FD  WORK-FLE2                                                    WCOMP099
+00098          RECORDING MODE IS F                                      WCOMP099
+00099          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00100                               .                                   WCOMP099
+00101  01  WORK-5      PIC X(525).                                      WCOMP099
+00102                                                                   WCOMP099
+00103 *********                                                         WCOMP099
+00104 * UPDTDATA DISK WORK FILE                                         WCOMP099
+00105 *********                                                         WCOMP099
+00106  FD  UPDT-DATA                                                    WCOMP099
+00107          RECORDING MODE IS F                                      WCOMP099
+00108          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00109                               .                                   WCOMP099
+00110  01  WORK-6      PIC X(525).                                      WCOMP099
+00111                                                                   WCOMP099
+00112 *********                                                         WCOMP099
+00113 * DISK3 DISK WORK FILE                                            WCOMP099
+00114 *********                                                         WCOMP099
+00115  FD  DISK-3                                                       WCOMP099
+00116          RECORDING MODE IS F                                      WCOMP099
+00117          BLOCK CONTAINS 0 RECORDS                                 WCOMP099
+00118                               .                                   WCOMP099
+00119  01  WORK-7      PIC X(525).                                      WCOMP099
+00120                                                             EJECT WCOMP099
+00121 ***************************************************************** WCOMP099
+00122  WORKING-STORAGE SECTION.                                         WCOMP099
+00123  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      WCOMP099
+00124  77  LCP-ONCTR-01                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP099
+00125 ***************************************************************** WCOMP099
+00126                                                                   WCOMP099
+00127  01  FILLER                      PIC  X(36)  VALUE                WCOMP099
+00128      'WCOMP099 WORKING STORAGE STARTS HERE'.                      WCOMP099
+00129                                                                   WCOMP099
+00130  01  ZERO-VALUE                  PIC  9      VALUE ZERO.          WCOMP099
+00131                                                                   WCOMP099
+00132 * DISK1 RETAINING AREA IN CORE - MAX 15 RECS                      WCOMP099
+00133  01  STACKER-1.                                                   WCOMP099
+00134      02  STACK-1 OCCURS 15 TIMES                                  WCOMP099
+00135                  INDEXED BY S1.                                   WCOMP099
+00136          04  ST-1     PIC X(545).                                 WCOMP099
+00137                                                                   WCOMP099
+00138 * DISK2 RETAINING AREA IN CORE - MAX 15 RECS                      WCOMP099
+00139  01  STACKER-2.                                                   WCOMP099
+00140      02  STACK-2 OCCURS 15 TIMES                                  WCOMP099
+00141                  INDEXED BY S2.                                   WCOMP099
+00142          04  ST-2     PIC X(545).                                 WCOMP099
+00143                                                                   WCOMP099
+00144 * WORKDATA RETAINING AREA IN CORE - MAX 15 RECS                   WCOMP099
+00145  01  STACKER-3.                                                   WCOMP099
+00146      02  STACK-3 OCCURS 15 TIMES                                  WCOMP099
+00147                  INDEXED BY S3.                                   WCOMP099
+00148          04  ST-3     PIC X(545).                                 WCOMP099
+00149                                                                   WCOMP099
+00150 * WORKFLE1 RETAINING AREA IN CORE - MAX 15 RECS                   WCOMP099
+00151  01  STACKER-4.                                                   WCOMP099
+00152      02  STACK-4 OCCURS 15 TIMES                                  WCOMP099
+00153                  INDEXED BY S4.                                   WCOMP099
+00154          04  ST-4     PIC X(525).                                 WCOMP099
+00155                                                                   WCOMP099
+00156 * WORKFLE2 RETAINING AREA IN CORE - MAX 15 RECS                   WCOMP099
+00157  01  STACKER-5.                                                   WCOMP099
+00158      02  STACK-5 OCCURS 15 TIMES                                  WCOMP099
+00159                  INDEXED BY S5.                                   WCOMP099
+00160          04  ST-5     PIC X(525).                                 WCOMP099
+00161                                                                   WCOMP099
+00162 * UPDTDATA RETAINING AREA IN CORE - MAX 15 RECS                   WCOMP099
+00163  01  STACKER-6.                                                   WCOMP099
+00164      02  STACK-6 OCCURS 15 TIMES                                  WCOMP099
+00165                  INDEXED BY S6.                                   WCOMP099
+00166          04  ST-6     PIC X(525).                                 WCOMP099
+00167                                                                   WCOMP099
+00168 * DISK3 FILE RETAINING AREA IN CORE - MAX 15 RECS                 WCOMP099
+00169  01  STACKER-7.                                                   WCOMP099
+00170      02  STACK-7 OCCURS 15 TIMES                                  WCOMP099
+00171                  INDEXED BY S7.                                   WCOMP099
+00172          04  ST-7     PIC X(525).                                 WCOMP099
+00173                                                                   WCOMP099
+00174  01  DUMMY-AREA.                                                  WCOMP099
+00175      02  FILLER    PIC X(12)   VALUE SPACES.                      WCOMP099
+00176      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00177      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00178      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00179      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00180      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00181      02  FILLER    PIC X(8)    VALUE SPACES.                      WCOMP099
+00182      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00183      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00184      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00185      02  FILLER    PIC S9(3)   VALUE +0 COMP.                     WCOMP099
+00186      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00187      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00188      02  FILLER    PIC S9(15)  VALUE +0 COMP-3.                   WCOMP099
+00189      02  FILLER    PIC S9(15)  VALUE +0 COMP-3.                   WCOMP099
+00190      02  FILLER    PIC S9(15)  VALUE +0 COMP-3.                   WCOMP099
+00191      02  FILLER    PIC S9(15)  VALUE +0 COMP-3.                   WCOMP099
+00192      02  FILLER    PIC S9(7)   VALUE +0 COMP-3.                   WCOMP099
+00193      02  FILLER    PIC S9(7)   VALUE +0 COMP-3.                   WCOMP099
+00194      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00195      02  FILLER    PIC S9(7)   VALUE +0 COMP.                     WCOMP099
+00196      02  FILLER    PIC S9(15)  VALUE +0 COMP-3.                   WCOMP099
+00197                                                                   WCOMP099
+00198 * FILE NAME TABLE - POSITION IN TABLE EQUALS SUBSCRIPT VALUE      WCOMP099
+00199  01  ALL-FILES.                                                   WCOMP099
+00200      02  FILLER    PIC X(8)    VALUE 'DISK1   '.                  WCOMP099
+00201      02  FILLER    PIC X(8)    VALUE 'DISK2   '.                  WCOMP099
+00202      02  FILLER    PIC X(8)    VALUE 'WORKDATA'.                  WCOMP099
+00203      02  FILLER    PIC X(8)    VALUE 'WORKFLE1'.                  WCOMP099
+00204      02  FILLER    PIC X(8)    VALUE 'WORKFLE2'.                  WCOMP099
+00205      02  FILLER    PIC X(8)    VALUE 'UPDTDATA'.                  WCOMP099
+00206      02  FILLER    PIC X(8)    VALUE 'DISK3   '.                  WCOMP099
+00207                                                                   WCOMP099
+00208  01  FILE-NAMES-AND-SUB REDEFINES ALL-FILES.                      WCOMP099
+00209      02  NAME-SUB OCCURS 7 TIMES                                  WCOMP099
+00210              INDEXED BY NAME-INDEX.                               WCOMP099
+00211          04  F-NAME       PIC X(8).                               WCOMP099
+00212                                                                   WCOMP099
+00213  01  SUB-NAMES.                                                   WCOMP099
+00214      02  LOGIC-ERROR     PIC S9(4) VALUE +1401 COMP.              WCOMP099
+00215      02  NG-PARM         PIC S9(4) VALUE +0201 COMP.              WCOMP099
+00216 * MAX NO OF RECS ALLOWED IN A RETAINING AREA                      WCOMP099
+00217      02  STACK-MAX       PIC S9(4) VALUE +15  COMP.               WCOMP099
+00218 * NO OF RECS IN RETAINING AREA                                    WCOMP099
+00219 * DISK1                                                           WCOMP099
+00220      02  STACK-1-COUNT   PIC S9(4) VALUE +0 COMP.                 WCOMP099
+00221 * DISK2                                                           WCOMP099
+00222      02  STACK-2-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00223 * WORKDATA                                                        WCOMP099
+00224      02  STACK-3-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00225 * WORKFLE1                                                        WCOMP099
+00226      02  STACK-4-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00227 * WORKFLE2                                                        WCOMP099
+00228      02  STACK-5-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00229 * UPDTDATA                                                        WCOMP099
+00230      02  STACK-6-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00231 * DISK3                                                           WCOMP099
+00232      02  STACK-7-COUNT    PIC S9(4) VALUE +0 COMP.                WCOMP099
+00233                                                                   WCOMP099
+00234 * 'GO TO' VALUES                                                  WCOMP099
+00235 * DETERMINE FILE BEING PROCESSED                                  WCOMP099
+00236      02  GO1   PIC 9(4) VALUE 0 COMP.                             WCOMP099
+00237 * DETERMINE ACTION UPON FILE                                      WCOMP099
+00238      02  GO2   PIC 9(4) VALUE 0 COMP.                             WCOMP099
+00239                                                                   WCOMP099
+00240 * READ & WRITE INDICATORS                                         WCOMP099
+00241 * DISK1 READ                                                      WCOMP099
+00242      02  READ-1-SW    PIC 9  VALUE 0.                             WCOMP099
+00243          88  HAVE-TO-READ-1  VALUE 1.                             WCOMP099
+00244 * DISK1 WRITTEN                                                   WCOMP099
+00245      02  WRITE-1-SW   PIC 9   VALUE 0.                            WCOMP099
+00246          88  DID-THE-WRITE-1  VALUE 1.                            WCOMP099
+00247 * DISK2 READ                                                      WCOMP099
+00248      02  READ-2-SW    PIC 9  VALUE 0.                             WCOMP099
+00249          88  HAVE-TO-READ-2  VALUE 1.                             WCOMP099
+00250 * DISK2 WRITTEN                                                   WCOMP099
+00251      02  WRITE-2-SW   PIC 9   VALUE 0.                            WCOMP099
+00252          88  DID-THE-WRITE-2  VALUE 1.                            WCOMP099
+00253 * WORKDATA READ                                                   WCOMP099
+00254      02  READ-3-SW    PIC 9  VALUE 0.                             WCOMP099
+00255          88  HAVE-TO-READ-3  VALUE 1.                             WCOMP099
+00256 * WORKDATA WRITTEN                                                WCOMP099
+00257      02  WRITE-3-SW   PIC 9   VALUE 0.                            WCOMP099
+00258          88  DID-THE-WRITE-3  VALUE 1.                            WCOMP099
+00259 * WORKFLE1 READ                                                   WCOMP099
+00260      02  READ-4-SW    PIC 9  VALUE 0.                             WCOMP099
+00261          88  HAVE-TO-READ-4  VALUE 1.                             WCOMP099
+00262 * WORKFLE1 WRITTEN                                                WCOMP099
+00263      02  WRITE-4-SW   PIC 9   VALUE 0.                            WCOMP099
+00264          88  DID-THE-WRITE-4  VALUE 1.                            WCOMP099
+00265 * WORKFLE2 READ                                                   WCOMP099
+00266      02  READ-5-SW    PIC 9  VALUE 0.                             WCOMP099
+00267          88  HAVE-TO-READ-5  VALUE 1.                             WCOMP099
+00268 * WORKFLE2 WRITTEN                                                WCOMP099
+00269      02  WRITE-5-SW   PIC 9   VALUE 0.                            WCOMP099
+00270          88  DID-THE-WRITE-5  VALUE 1.                            WCOMP099
+00271 * UPDTDATA READ                                                   WCOMP099
+00272      02  READ-6-SW    PIC 9  VALUE 0.                             WCOMP099
+00273          88  HAVE-TO-READ-6  VALUE 1.                             WCOMP099
+00274 * UPDTDATA WRITTEN                                                WCOMP099
+00275      02  WRITE-6-SW   PIC 9   VALUE 0.                            WCOMP099
+00276          88  DID-THE-WRITE-6  VALUE 1.                            WCOMP099
+00277 * DISK3 READ                                                      WCOMP099
+00278      02  READ-7-SW    PIC 9  VALUE 0.                             WCOMP099
+00279          88  HAVE-TO-READ-7  VALUE 1.                             WCOMP099
+00280 * DISK3 WRITTEN                                                   WCOMP099
+00281      02  WRITE-7-SW   PIC 9   VALUE 0.                            WCOMP099
+00282          88  DID-THE-WRITE-7  VALUE 1.                            WCOMP099
+00283                                                                   WCOMP099
+00284 * FUNCTION TABLES - DETERMINES ACTION TO BE TAKEN ON FILE         WCOMP099
+00285  01  FUNCTION-VALUES.                                             WCOMP099
+00286      02  FILLER    PIC S9(7)    VALUE +0  COMP.                   WCOMP099
+00287      02  FILLER    PIC S9(7)    VALUE +4  COMP.                   WCOMP099
+00288      02  FILLER    PIC S9(7)    VALUE +8  COMP.                   WCOMP099
+00289      02  FILLER    PIC S9(7)    VALUE +12 COMP.                   WCOMP099
+00290      02  FILLER    PIC S9(7)    VALUE +16 COMP.                   WCOMP099
+00291      02  FILLER    PIC S9(7)    VALUE +24 COMP.                   WCOMP099
+00292                                                                   WCOMP099
+00293  01  EACH-FUNCTION-VALUE REDEFINES FUNCTION-VALUES.               WCOMP099
+00294      02  EACH-FUNCTION OCCURS 6 TIMES                             WCOMP099
+00295              INDEXED BY FUNCTION-SUB.                             WCOMP099
+00296          04  EACH-F-VALUE PIC S9(7) COMP.                         WCOMP099
+00297                                                                   WCOMP099
+00298 * FILE OPEN INDICATORS                                            WCOMP099
+00299  01  FILLER.                                                      WCOMP099
+00300 * DISK1                                                           WCOMP099
+00301      02  F1-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00302 * DISK2                                                           WCOMP099
+00303      02  F2-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00304 * WORKDATA                                                        WCOMP099
+00305      02  F3-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00306 * WORKFLE1                                                        WCOMP099
+00307      02  F4-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00308 * WORKFLE2                                                        WCOMP099
+00309      02  F5-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00310 * UPDTDATA                                                        WCOMP099
+00311      02  F6-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00312 * DISK3                                                           WCOMP099
+00313      02  F7-OPEN    PIC 9 VALUE 0.                                WCOMP099
+00314                                                                   WCOMP099
+00315  01  WS-RETURN-CODES.                                             WCOMP099
+00316      03  GOTO-ERROR1        PIC S9(04)  VALUE +1991.              WCOMP099
+00317      03  FILENAME-ERROR     PIC S9(04)  VALUE +1992.              WCOMP099
+00318      03  GOTO-ERROR2        PIC S9(04)  VALUE +1993.              WCOMP099
+00319      03  FUNCTION-ERROR     PIC S9(04)  VALUE +1994.              WCOMP099
+00320      03  QSAM-ERROR-CODE.                                         WCOMP099
+00321          05  FILLER         PIC 9(01)   VALUE 2.                  WCOMP099
+00322          05  QSAM-STATUS    PIC 9(02)   VALUE ZEROES.             WCOMP099
+00323          05  QSAM-FILE-POS  PIC 9(01)   VALUE ZEROES.             WCOMP099
+00324      03  QSAM-ERROR REDEFINES                                     WCOMP099
+00325          QSAM-ERROR-CODE    PIC S9(04).                           WCOMP099
+00326                                                             EJECT WCOMP099
+00327 ***************************************************************** WCOMP099
+00328  LINKAGE SECTION.                                                 WCOMP099
+00329 ***************************************************************** WCOMP099
+00330                                                                   WCOMP099
+00331 ********* LINKAGE *                                               WCOMP099
+00332 * RETURN CODE                                                     WCOMP099
+00333 *********                                                         WCOMP099
+00334  01  LINKAGE-RETURN-CODE  PIC S9(04).                             WCOMP099
+00335                                                                   WCOMP099
+00336                                                                   WCOMP099
+00337 ********* LINKAGE *                                               WCOMP099
+00338 * FILE TO BE PROCESSED                                            WCOMP099
+00339 *********                                                         WCOMP099
+00340  01  FILE-NAME   PIC X(8).                                        WCOMP099
+00341                                                                   WCOMP099
+00342 ********* LINKAGE *                                               WCOMP099
+00343 * PROCESSING TO BE DONE                                           WCOMP099
+00344 *********                                                         WCOMP099
+00345  01  FUNCTION-CODE   PIC S9(7) COMP.                              WCOMP099
+00346                                                                   WCOMP099
+00347 ********* LINKAGE *                                               WCOMP099
+00348 * RECORD BEING PROCESSED                                          WCOMP099
+00349 *********                                                         WCOMP099
+00350  01  RETURN-AREA.                                                 WCOMP099
+00351      02  RETURN-525.                                              WCOMP099
+00352          04  FILLER        PIC X(525).                            WCOMP099
+00353      02  FILLER            PIC X(20).                             WCOMP099
+00354                                                              EJECTWCOMP099
+00355 ******************************************************************WCOMP099
+00356  PROCEDURE DIVISION.                                              WCOMP099
+00357 ******************************************************************WCOMP099
+00358                                                                   WCOMP099
+00359 *********                                                         WCOMP099
+00360 * ENTRY 'W525C999'                                                WCOMP099
+00361 *********                                                         WCOMP099
+00362                                                                   WCOMP099
+00363      ENTRY 'W525C999' USING LINKAGE-RETURN-CODE                   WCOMP099
+00364                             FILE-NAME                             WCOMP099
+00365                             FUNCTION-CODE                         WCOMP099
+00366                             RETURN-AREA.                          WCOMP099
+00367                                                                   WCOMP099
+00368 * DETERMINE FILE TO BE PROCESSED & GO TO THAT FILE'S PROCESSING   WCOMP099
+00369  FIND-FILE.                                                       WCOMP099
+00370                                                                   WCOMP099
+00371 * SEARCH FILE NAME TABLE TO DETERMINE SUBSCRIPT                   WCOMP099
+00372      SET NAME-INDEX TO +1.                                        WCOMP099
+00373      SEARCH NAME-SUB                                              WCOMP099
+00374          AT END GO TO INVALID-FILE-NAME                           WCOMP099
+00375          WHEN F-NAME (NAME-INDEX) = FILE-NAME                     WCOMP099
+00376          NEXT SENTENCE.                                           WCOMP099
+00377                                                                   WCOMP099
+00378 * USE SUBSCRIPT OF FILE NAME FOR 'GO TO' VALUE                    WCOMP099
+00379      SET GO1 TO NAME-INDEX.                                       WCOMP099
+00380                                                                   WCOMP099
+00381 * GO TO FILE ROUTINES BASED ON SUBSCRIPT VALUE                    WCOMP099
+00382      GO TO TEST-FILE1                                             WCOMP099
+00383            TEST-FILE2                                             WCOMP099
+00384            TEST-FILE3                                             WCOMP099
+00385            TEST-FILE4                                             WCOMP099
+00386            TEST-FILE5                                             WCOMP099
+00387            TEST-FILE6                                             WCOMP099
+00388            TEST-FILE7                                             WCOMP099
+00389          DEPENDING ON GO1.                                        WCOMP099
+00390                                                                   WCOMP099
+00391      DISPLAY 'LOGIC ERROR PAR. FIND-FILE - WCOMP099'.             WCOMP099
+00392      MOVE GOTO-ERROR1 TO LINKAGE-RETURN-CODE.                     WCOMP099
+00393      PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE.                     WCOMP099
+00394      GOBACK.                                                      WCOMP099
+00395                                                                   WCOMP099
+00396 * FILE NAME NOT FOUND IN TABLE                                    WCOMP099
+00397  INVALID-FILE-NAME.                                               WCOMP099
+00398      DISPLAY 'INVALID FILE NAME - WCOMP099 - JOB CANCELLED'.      WCOMP099
+00399      MOVE FILENAME-ERROR TO LINKAGE-RETURN-CODE.                  WCOMP099
+00400      PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE.                     WCOMP099
+00401      GOBACK.                                                      WCOMP099
+00402                                                                   WCOMP099
+00403 *****************************************************MAIN LINE**  WCOMP099
+00404 * DISK1 FILE                                                      WCOMP099
+00405 * DETERMINE FUNCTION TO BE DONE & GO TO THAT PROCESSING           WCOMP099
+00406 *********                                                         WCOMP099
+00407                                                                   WCOMP099
+00408  TEST-FILE1.                                                      WCOMP099
+00409 *SEARCH FUNCTION TBL USING INFO IN LINKAGE TO DETERMINE SUBSCRIPT WCOMP099
+00410      SET FUNCTION-SUB TO +1.                                      WCOMP099
+00411      SEARCH EACH-FUNCTION                                         WCOMP099
+00412          AT END GO TO INVALID-FUNCTION                            WCOMP099
+00413          WHEN EACH-F-VALUE (FUNCTION-SUB) = FUNCTION-CODE         WCOMP099
+00414              NEXT SENTENCE.                                       WCOMP099
+00415                                                                   WCOMP099
+00416 * USE SUBSCRIPT OF FUNCTION FOR 'GO TO' VALUE                     WCOMP099
+00417      SET GO2 TO FUNCTION-SUB.                                     WCOMP099
+00418  END-FUNCTION-TEST.                                               WCOMP099
+00419                                                                   WCOMP099
+00420 * GO TO FILE FUNCTION ROUTINES BASED ON SUBSCRIPT VALUE           WCOMP099
+00421      GO TO READ-1                                                 WCOMP099
+00422            WRITE-1                                                WCOMP099
+00423            OPEN-IN-1                                              WCOMP099
+00424            CLOSE-1                                                WCOMP099
+00425            OPEN-OUT-1                                             WCOMP099
+00426            CLEAN-UP-ALL                                           WCOMP099
+00427      DEPENDING ON GO2.                                            WCOMP099
+00428                                                                   WCOMP099
+00429      DISPLAY 'LOGIC ERROR PAR. END-FUNCTION-TEST - WCOMP099'.     WCOMP099
+00430      MOVE GOTO-ERROR2 TO LINKAGE-RETURN-CODE.                     WCOMP099
+00431      PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE.                     WCOMP099
+00432      GOBACK.                                                      WCOMP099
+00433                                                                   WCOMP099
+00434 * FUNCTION NOT FOUND IN TABLE                                     WCOMP099
+00435  INVALID-FUNCTION.                                                WCOMP099
+00436      DISPLAY 'INVALID FUNCTION-CODE - JOB CANCELLED - WCOMP099'.  WCOMP099
+00437      MOVE FUNCTION-ERROR TO LINKAGE-RETURN-CODE.                  WCOMP099
+00438      PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE.                     WCOMP099
+00439      GOBACK.                                                      WCOMP099
+00440                                                                   WCOMP099
+00441 ****************************************************************  WCOMP099
+00442 * DISK1 - FUNCTION 0 - READ                                       WCOMP099
+00443 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+00444 *********                                                         WCOMP099
+00445                                                                   WCOMP099
+00446  READ-1.                                                          WCOMP099
+00447 * GO READ FROM DISK FILE IF PREVIOUSLY OPENED                     WCOMP099
+00448      IF HAVE-TO-READ-1                                            WCOMP099
+00449          GO TO REAL-READ-1.                                       WCOMP099
+00450                                                                   WCOMP099
+00451 * INCREMENT RETAINING AREA SUBSCRIPT                              WCOMP099
+00452      SET S1 UP BY 1.                                              WCOMP099
+00453                                                                   WCOMP099
+00454 * EOF IF BEYOND NO OF RECS IN RETAINING AREA                      WCOMP099
+00455      IF S1 > STACK-1-COUNT                                        WCOMP099
+00456          GO TO END-FILE.                                          WCOMP099
+00457                                                                   WCOMP099
+00458 * MOVE RECORD TO RETURN AREA                                      WCOMP099
+00459      MOVE ST-1 (S1) TO RETURN-AREA.                               WCOMP099
+00460      GO TO COMMON-RETURN.                                         WCOMP099
+00461                                                                   WCOMP099
+00462 *********                                                         WCOMP099
+00463 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+00464 *********                                                         WCOMP099
+00465                                                                   WCOMP099
+00466  REAL-READ-1.                                                     WCOMP099
+00467      READ DISK-1 AT END GO TO END-FILE.                           WCOMP099
+00468      MOVE WORK-1 TO RETURN-AREA.                                  WCOMP099
+00469                                                                   WCOMP099
+00470 *********                                                         WCOMP099
+00471 * RETURN TO CALLING PROGRAM                                       WCOMP099
+00472 *********                                                         WCOMP099
+00473                                                                   WCOMP099
+00474  COMMON-RETURN.                                                   WCOMP099
+00475      GOBACK.                                                      WCOMP099
+00476                                                                   WCOMP099
+00477 *********                                                         WCOMP099
+00478 * EOF - SET IND TO 4                                              WCOMP099
+00479 *********                                                         WCOMP099
+00480                                                                   WCOMP099
+00481  END-FILE.                                                        WCOMP099
+00482 ****                                                              WCOMP099
+00483 **   SPECIAL USE OF LINKAGE-RETURN-CODE.  SEE 0710-READ-FILE1,    WCOMP099
+00484 **   IN WCOMP038.                                                 WCOMP099
+00485 ****                                                              WCOMP099
+00486      MOVE +4 TO LINKAGE-RETURN-CODE.                              WCOMP099
+00487      GOBACK.                                                      WCOMP099
+00488                                                                   WCOMP099
+00489 ****************************************************************  WCOMP099
+00490 * DISK1 - FUNCTION 4 - WRITE                                      WCOMP099
+00491 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+00492 *********                                                         WCOMP099
+00493                                                                   WCOMP099
+00494  WRITE-1.                                                         WCOMP099
+00495 *IF RECORDS HAVE BEEN WRITTEN TO DISK WRITE CURRENT RECORD TO DISKWCOMP099
+00496      IF DID-THE-WRITE-1                                           WCOMP099
+00497          GO TO REAL-WRITE-1.                                      WCOMP099
+00498                                                                   WCOMP099
+00499 * INCREMENT SUBSCRIPT FOR RETAINING AREA                          WCOMP099
+00500      SET S1 UP BY 1.                                              WCOMP099
+00501                                                                   WCOMP099
+00502 *IF RETAINING AREA MAX IS EXCEEDED, FILE MUST BE WRITTEN TO DISK  WCOMP099
+00503      IF S1 > STACK-MAX                                            WCOMP099
+00504          GO TO REAL-WRITE-F1.                                     WCOMP099
+00505                                                                   WCOMP099
+00506 * INCREMENT RETAINING AREA REC COUNT                              WCOMP099
+00507      ADD 1 TO STACK-1-COUNT.                                      WCOMP099
+00508                                                                   WCOMP099
+00509 * LOAD REC INTO RETAINING AREA                                    WCOMP099
+00510      MOVE RETURN-AREA TO ST-1 (S1).                               WCOMP099
+00511                                                                   WCOMP099
+00512 * RETURN TO CALLING PROGRAM                                       WCOMP099
+00513      GO TO COMMON-RETURN.                                         WCOMP099
+00514                                                                   WCOMP099
+00515 *********                                                         WCOMP099
+00516 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+00517 *********                                                         WCOMP099
+00518                                                                   WCOMP099
+00519  REAL-WRITE-F1.                                                   WCOMP099
+00520 * IF FILE OPEN, GO WRITE RECS                                     WCOMP099
+00521      IF DID-THE-WRITE-1                                           WCOMP099
+00522          GO TO REAL-WRITE-1.                                      WCOMP099
+00523                                                                   WCOMP099
+00524 * GO OPEN OUTPUT FILE                                             WCOMP099
+00525      PERFORM REAL-OPEN-OUT-1.                                     WCOMP099
+00526                                                                   WCOMP099
+00527 * WRITE RETAINING AREA TO DISK                                    WCOMP099
+00528      MOVE 1 TO WRITE-1-SW.                                        WCOMP099
+00529      SET S1 TO 1.                                                 WCOMP099
+00530                                                                   WCOMP099
+00531  WRITE-LOOP-1.                                                    WCOMP099
+00532      MOVE ST-1 (S1) TO WORK-1.                                    WCOMP099
+00533      WRITE WORK-1 INVALID KEY                                     WCOMP099
+00534          DISPLAY 'INVALID KEY ON DISK-1 - WCOMP099'               WCOMP099
+00535          DISPLAY WORK-1                                           WCOMP099
+00536          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00537          MOVE 1 TO QSAM-FILE-POS                                  WCOMP099
+00538          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00539          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00540          GOBACK.                                                  WCOMP099
+00541      SET S1 UP BY 1.                                              WCOMP099
+00542                                                                   WCOMP099
+00543  LOOP-STMT-1.                                                     WCOMP099
+00544      PERFORM WRITE-LOOP-1 14 TIMES.                               WCOMP099
+00545      GO TO REAL-WRITE-1.                                          WCOMP099
+00546                                                                   WCOMP099
+00547 * WRITE CURRENT RECORD TO DISK FILE                               WCOMP099
+00548                                                                   WCOMP099
+00549  REAL-WRITE-1.                                                    WCOMP099
+00550      MOVE RETURN-AREA TO WORK-1.                                  WCOMP099
+00551      WRITE WORK-1 INVALID KEY                                     WCOMP099
+00552          DISPLAY 'INVALID KEY ON DISK-1 - WCOMP099'               WCOMP099
+00553          DISPLAY WORK-1                                           WCOMP099
+00554          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00555          MOVE 1 TO QSAM-FILE-POS                                  WCOMP099
+00556          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00557          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00558          GOBACK.                                                  WCOMP099
+00559      GO TO COMMON-RETURN.                                         WCOMP099
+00560                                                                   WCOMP099
+00561 ***************************************************************** WCOMP099
+00562 * DISK1 - FUNCTION 8 - OPEN INPUT FILE                            WCOMP099
+00563 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00564 *********                                                         WCOMP099
+00565                                                                   WCOMP099
+00566  OPEN-IN-1.                                                       WCOMP099
+00567      IF HAVE-TO-READ-1                                            WCOMP099
+00568          GO TO REAL-OPEN-IN-1.                                    WCOMP099
+00569      SET S1 TO ZERO-VALUE.                                        WCOMP099
+00570      GOBACK.                                                      WCOMP099
+00571                                                                   WCOMP099
+00572 *********                                                         WCOMP099
+00573 * OPEN DISK1 IF FILE ON DISK                                      WCOMP099
+00574 *********                                                         WCOMP099
+00575                                                                   WCOMP099
+00576  REAL-OPEN-IN-1.                                                  WCOMP099
+00577 * CLOSE FILE BEFORE OPENING                                       WCOMP099
+00578      IF F1-OPEN = 1                                               WCOMP099
+00579         CLOSE DISK-1.                                             WCOMP099
+00580                                                                   WCOMP099
+00581 * OPEN INPUT DISK1                                                WCOMP099
+00582      OPEN INPUT DISK-1.                                           WCOMP099
+00583      MOVE 1 TO F1-OPEN.                                           WCOMP099
+00584      GOBACK.                                                      WCOMP099
+00585                                                                   WCOMP099
+00586 ***************************************************************** WCOMP099
+00587 * DISK1 - FUNCTION 12 - CLOSE FILE                                WCOMP099
+00588 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+00589 *********                                                         WCOMP099
+00590                                                                   WCOMP099
+00591  CLOSE-1.                                                         WCOMP099
+00592      IF HAVE-TO-READ-1 OR DID-THE-WRITE-1                         WCOMP099
+00593          GO TO REAL-CLOSE-1.                                      WCOMP099
+00594      SET S1 TO ZERO-VALUE.                                        WCOMP099
+00595      GOBACK.                                                      WCOMP099
+00596                                                                   WCOMP099
+00597 * CLOSE DISK1 IF FILE ON DISK                                     WCOMP099
+00598                                                                   WCOMP099
+00599  REAL-CLOSE-1.                                                    WCOMP099
+00600      IF DID-THE-WRITE-1                                           WCOMP099
+00601         MOVE 0 TO WRITE-1-SW                                      WCOMP099
+00602         MOVE 1 TO READ-1-SW.                                      WCOMP099
+00603                                                                   WCOMP099
+00604      CLOSE DISK-1.                                                WCOMP099
+00605      MOVE 0 TO F1-OPEN.                                           WCOMP099
+00606      GOBACK.                                                      WCOMP099
+00607                                                                   WCOMP099
+00608 ****************************************************************  WCOMP099
+00609 * DISK1 - FUNCTION 16 - OPEN OUTPUT FILE                          WCOMP099
+00610 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00611 *********                                                         WCOMP099
+00612                                                                   WCOMP099
+00613  OPEN-OUT-1.                                                      WCOMP099
+00614      MOVE 0 TO STACK-1-COUNT.                                     WCOMP099
+00615      SET S1 TO ZERO-VALUE.                                        WCOMP099
+00616      MOVE 0 TO READ-1-SW.                                         WCOMP099
+00617      GOBACK.                                                      WCOMP099
+00618                                                                   WCOMP099
+00619 ********* PERFORMED *                                             WCOMP099
+00620 * OPEN DISK1 IF FILE ON DISK                                      WCOMP099
+00621                                                                   WCOMP099
+00622  REAL-OPEN-OUT-1.                                                 WCOMP099
+00623 * OPEN ACTUAL DISK FILE                                           WCOMP099
+00624      IF F1-OPEN = 1                                               WCOMP099
+00625         CLOSE DISK-1.                                             WCOMP099
+00626      OPEN OUTPUT DISK-1.                                          WCOMP099
+00627                                                                   WCOMP099
+00628 * SET IND TO NOTE DISK1 IS OPEN                                   WCOMP099
+00629      MOVE 1 TO F1-OPEN.                                           WCOMP099
+00630                                                                   WCOMP099
+00631  REAL-OPEN-DONE-1.                                                WCOMP099
+00632      GOBACK.                                                      WCOMP099
+00633                                                                   WCOMP099
+00634 * DISK1 - FUNCTION 24 - RETURN DUMMY AREA                         WCOMP099
+00635                                                                   WCOMP099
+00636  CLEAN-UP-ALL.                                                    WCOMP099
+00637      MOVE DUMMY-AREA TO RETURN-AREA.                              WCOMP099
+00638      IF LCP-ONCTR-01 =  0                                         WCOMP099
+00639          ADD 1 TO LCP-ONCTR-01                                    WCOMP099
+00640                                PERFORM CLOSE-ALL-FILES THRU       WCOMP099
+00641                                        EXIT-CLOSE.                WCOMP099
+00642      GOBACK.                                                      WCOMP099
+00643                                                                   WCOMP099
+00644 *****************************************************MAIN LINE**  WCOMP099
+00645 * DISK2 FILE                                                      WCOMP099
+00646 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT                      WCOMP099
+00647 *********                                                         WCOMP099
+00648                                                                   WCOMP099
+00649  TEST-FILE2.                                                      WCOMP099
+00650                                                                   WCOMP099
+00651      PERFORM TEST-FILE1.                                          WCOMP099
+00652                                                                   WCOMP099
+00653      IF FUNCTION-SUB = +1                                         WCOMP099
+00654          GO TO READ-2                                             WCOMP099
+00655      ELSE                                                         WCOMP099
+00656                                                                   WCOMP099
+00657      IF FUNCTION-SUB = +2                                         WCOMP099
+00658          GO TO WRITE-2                                            WCOMP099
+00659      ELSE                                                         WCOMP099
+00660                                                                   WCOMP099
+00661      IF FUNCTION-SUB = +3                                         WCOMP099
+00662          GO TO OPEN-IN-2                                          WCOMP099
+00663      ELSE                                                         WCOMP099
+00664                                                                   WCOMP099
+00665      IF FUNCTION-SUB = +4                                         WCOMP099
+00666          GO TO CLOSE-2                                            WCOMP099
+00667      ELSE                                                         WCOMP099
+00668                                                                   WCOMP099
+00669      IF FUNCTION-SUB = +5                                         WCOMP099
+00670          GO TO OPEN-OUT-2                                         WCOMP099
+00671      ELSE                                                         WCOMP099
+00672                                                                   WCOMP099
+00673      IF FUNCTION-SUB = +6                                         WCOMP099
+00674          GO TO CLEAN-UP-ALL.                                      WCOMP099
+00675                                                                   WCOMP099
+00676      GOBACK.                                                      WCOMP099
+00677                                                                   WCOMP099
+00678 ****************************************************************  WCOMP099
+00679 * DISK2 - FUNCTION 0 - READ                                       WCOMP099
+00680 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+00681 *********                                                         WCOMP099
+00682                                                                   WCOMP099
+00683  READ-2.                                                          WCOMP099
+00684      IF HAVE-TO-READ-2                                            WCOMP099
+00685          GO TO REAL-READ-2.                                       WCOMP099
+00686      SET S2 UP BY 1.                                              WCOMP099
+00687      IF S2 > STACK-2-COUNT                                        WCOMP099
+00688          GO TO END-FILE.                                          WCOMP099
+00689      MOVE ST-2 (S2) TO RETURN-AREA.                               WCOMP099
+00690      GO TO COMMON-RETURN.                                         WCOMP099
+00691                                                                   WCOMP099
+00692 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+00693                                                                   WCOMP099
+00694  REAL-READ-2.                                                     WCOMP099
+00695      READ DISK-2 AT END GO TO END-FILE.                           WCOMP099
+00696      MOVE WORK-2 TO RETURN-AREA.                                  WCOMP099
+00697      GO TO COMMON-RETURN.                                         WCOMP099
+00698                                                                   WCOMP099
+00699 ****************************************************************  WCOMP099
+00700 * DISK2 - FUNCTION 4 - WRITE                                      WCOMP099
+00701 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+00702 *********                                                         WCOMP099
+00703                                                                   WCOMP099
+00704  WRITE-2.                                                         WCOMP099
+00705      IF DID-THE-WRITE-2                                           WCOMP099
+00706          GO TO REAL-WRITE-2.                                      WCOMP099
+00707      SET S2 UP BY 1.                                              WCOMP099
+00708      IF S2 > STACK-MAX                                            WCOMP099
+00709          GO TO REAL-WRITE-F2.                                     WCOMP099
+00710      ADD 1 TO STACK-2-COUNT.                                      WCOMP099
+00711      MOVE RETURN-AREA TO ST-2 (S2).                               WCOMP099
+00712      GO TO COMMON-RETURN.                                         WCOMP099
+00713                                                                   WCOMP099
+00714 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+00715                                                                   WCOMP099
+00716  REAL-WRITE-F2.                                                   WCOMP099
+00717      IF DID-THE-WRITE-2                                           WCOMP099
+00718          GO TO REAL-WRITE-2.                                      WCOMP099
+00719      PERFORM REAL-OPEN-OUT-2.                                     WCOMP099
+00720      MOVE 1 TO WRITE-2-SW.                                        WCOMP099
+00721      SET S2 TO 1.                                                 WCOMP099
+00722                                                                   WCOMP099
+00723  WRITE-LOOP-2.                                                    WCOMP099
+00724      MOVE ST-2 (S2) TO WORK-2.                                    WCOMP099
+00725      WRITE WORK-2 INVALID KEY                                     WCOMP099
+00726          DISPLAY 'INVALID KEY ON DISK-2'                          WCOMP099
+00727          DISPLAY WORK-2                                           WCOMP099
+00728          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00729          MOVE 2 TO QSAM-FILE-POS                                  WCOMP099
+00730          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00731          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00732          GOBACK.                                                  WCOMP099
+00733      SET S2 UP BY 1.                                              WCOMP099
+00734                                                                   WCOMP099
+00735  LOOP-STMT-2.                                                     WCOMP099
+00736      PERFORM WRITE-LOOP-2 14 TIMES.                               WCOMP099
+00737      GO TO REAL-WRITE-2.                                          WCOMP099
+00738                                                                   WCOMP099
+00739 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+00740                                                                   WCOMP099
+00741  REAL-WRITE-2.                                                    WCOMP099
+00742      MOVE RETURN-AREA TO WORK-2.                                  WCOMP099
+00743      WRITE WORK-2 INVALID KEY                                     WCOMP099
+00744          DISPLAY 'INVALID KEY ON DISK-2'                          WCOMP099
+00745          DISPLAY WORK-2                                           WCOMP099
+00746          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00747          MOVE 2 TO QSAM-FILE-POS                                  WCOMP099
+00748          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00749          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00750          GOBACK.                                                  WCOMP099
+00751      GO TO COMMON-RETURN.                                         WCOMP099
+00752                                                                   WCOMP099
+00753 ****************************************************************  WCOMP099
+00754 * DISK2 - FUNCTION 8 - OPEN INPUT FILE                            WCOMP099
+00755 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00756 *********                                                         WCOMP099
+00757                                                                   WCOMP099
+00758  OPEN-IN-2.                                                       WCOMP099
+00759      IF HAVE-TO-READ-2                                            WCOMP099
+00760          GO TO REAL-OPEN-IN-2.                                    WCOMP099
+00761      SET S2 TO ZERO-VALUE.                                        WCOMP099
+00762      GOBACK.                                                      WCOMP099
+00763                                                                   WCOMP099
+00764 * OPEN DISK2 IF FILE ON DISK                                      WCOMP099
+00765                                                                   WCOMP099
+00766  REAL-OPEN-IN-2.                                                  WCOMP099
+00767      IF F2-OPEN = 1                                               WCOMP099
+00768         CLOSE DISK-2.                                             WCOMP099
+00769      OPEN INPUT DISK-2.                                           WCOMP099
+00770      MOVE 1 TO F2-OPEN.                                           WCOMP099
+00771      GOBACK.                                                      WCOMP099
+00772                                                                   WCOMP099
+00773 ***************************************************************** WCOMP099
+00774 * DISK2 - FUNCTION 12 - CLOSE FILE                                WCOMP099
+00775 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+00776 *********                                                         WCOMP099
+00777                                                                   WCOMP099
+00778  CLOSE-2.                                                         WCOMP099
+00779      IF HAVE-TO-READ-2 OR DID-THE-WRITE-2                         WCOMP099
+00780          GO TO REAL-CLOSE-2.                                      WCOMP099
+00781      SET S2 TO ZERO-VALUE.                                        WCOMP099
+00782      GOBACK.                                                      WCOMP099
+00783                                                                   WCOMP099
+00784 * CLOSE DISK2 IF FILE ON DISK                                     WCOMP099
+00785                                                                   WCOMP099
+00786  REAL-CLOSE-2.                                                    WCOMP099
+00787      IF DID-THE-WRITE-2                                           WCOMP099
+00788         MOVE 0 TO WRITE-2-SW                                      WCOMP099
+00789         MOVE 1 TO READ-2-SW.                                      WCOMP099
+00790      CLOSE DISK-2.                                                WCOMP099
+00791      MOVE 0 TO F2-OPEN.                                           WCOMP099
+00792      GOBACK.                                                      WCOMP099
+00793                                                                   WCOMP099
+00794 ****************************************************************  WCOMP099
+00795 * DISK2 - FUNCTION 16 - OPEN OUTPUT FILE                          WCOMP099
+00796 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00797 *********                                                         WCOMP099
+00798                                                                   WCOMP099
+00799  OPEN-OUT-2.                                                      WCOMP099
+00800      MOVE 0 TO STACK-2-COUNT.                                     WCOMP099
+00801      SET S2 TO ZERO-VALUE.                                        WCOMP099
+00802      MOVE 0 TO READ-2-SW.                                         WCOMP099
+00803      GOBACK.                                                      WCOMP099
+00804                                                                   WCOMP099
+00805 * OPEN DISK2 IF FILE ON DISK                                      WCOMP099
+00806                                                                   WCOMP099
+00807  REAL-OPEN-OUT-2.                                                 WCOMP099
+00808      IF F2-OPEN = 1                                               WCOMP099
+00809         CLOSE DISK-2.                                             WCOMP099
+00810      OPEN OUTPUT DISK-2.                                          WCOMP099
+00811      MOVE 1 TO F2-OPEN.                                           WCOMP099
+00812                                                                   WCOMP099
+00813  REAL-OPEN-DONE-2.                                                WCOMP099
+00814      GOBACK.                                                      WCOMP099
+00815                                                                   WCOMP099
+00816 *****************************************************MAIN LINE**  WCOMP099
+00817 * WORKDATA FILE                                                   WCOMP099
+00818 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT VALUES               WCOMP099
+00819 *********                                                         WCOMP099
+00820                                                                   WCOMP099
+00821  TEST-FILE3.                                                      WCOMP099
+00822                                                                   WCOMP099
+00823      PERFORM TEST-FILE1.                                          WCOMP099
+00824                                                                   WCOMP099
+00825      IF FUNCTION-SUB = +1                                         WCOMP099
+00826          GO TO READ-3                                             WCOMP099
+00827      ELSE                                                         WCOMP099
+00828                                                                   WCOMP099
+00829      IF FUNCTION-SUB = +2                                         WCOMP099
+00830          GO TO WRITE-3                                            WCOMP099
+00831      ELSE                                                         WCOMP099
+00832                                                                   WCOMP099
+00833      IF FUNCTION-SUB = +3                                         WCOMP099
+00834          GO TO OPEN-IN-3                                          WCOMP099
+00835      ELSE                                                         WCOMP099
+00836                                                                   WCOMP099
+00837      IF FUNCTION-SUB = +4                                         WCOMP099
+00838          GO TO CLOSE-3                                            WCOMP099
+00839      ELSE                                                         WCOMP099
+00840                                                                   WCOMP099
+00841      IF FUNCTION-SUB = +5                                         WCOMP099
+00842          GO TO OPEN-OUT-3                                         WCOMP099
+00843      ELSE                                                         WCOMP099
+00844                                                                   WCOMP099
+00845      IF FUNCTION-SUB = +6                                         WCOMP099
+00846          GO TO CLEAN-UP-ALL.                                      WCOMP099
+00847                                                                   WCOMP099
+00848      GOBACK.                                                      WCOMP099
+00849                                                                   WCOMP099
+00850 *********                                                         WCOMP099
+00851 * WORKDATA - FUNCTION 0 - READ                                    WCOMP099
+00852 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+00853 *********                                                         WCOMP099
+00854                                                                   WCOMP099
+00855  READ-3.                                                          WCOMP099
+00856      IF HAVE-TO-READ-3                                            WCOMP099
+00857          GO TO REAL-READ-3.                                       WCOMP099
+00858      SET S3 UP BY 1.                                              WCOMP099
+00859      IF S3 > STACK-3-COUNT                                        WCOMP099
+00860          GO TO END-FILE.                                          WCOMP099
+00861      MOVE ST-3 (S3) TO RETURN-AREA.                               WCOMP099
+00862      GO TO COMMON-RETURN.                                         WCOMP099
+00863                                                                   WCOMP099
+00864 *********                                                         WCOMP099
+00865 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+00866 *********                                                         WCOMP099
+00867                                                                   WCOMP099
+00868  REAL-READ-3.                                                     WCOMP099
+00869      READ WORK-DATA AT END GO TO END-FILE.                        WCOMP099
+00870      MOVE WORK-3 TO RETURN-AREA.                                  WCOMP099
+00871      GO TO COMMON-RETURN.                                         WCOMP099
+00872                                                                   WCOMP099
+00873 ****************************************************************  WCOMP099
+00874 * WORKDATA - FUNCTION 4 - WRITE                                   WCOMP099
+00875 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+00876 *********                                                         WCOMP099
+00877                                                                   WCOMP099
+00878  WRITE-3.                                                         WCOMP099
+00879      IF DID-THE-WRITE-3                                           WCOMP099
+00880          GO TO REAL-WRITE-3.                                      WCOMP099
+00881      SET S3 UP BY 1.                                              WCOMP099
+00882      IF S3 > STACK-MAX                                            WCOMP099
+00883          GO TO REAL-WRITE-F3.                                     WCOMP099
+00884      ADD 1 TO STACK-3-COUNT.                                      WCOMP099
+00885      MOVE RETURN-AREA TO ST-3 (S3).                               WCOMP099
+00886      GO TO COMMON-RETURN.                                         WCOMP099
+00887                                                                   WCOMP099
+00888 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+00889                                                                   WCOMP099
+00890  REAL-WRITE-F3.                                                   WCOMP099
+00891      IF DID-THE-WRITE-3                                           WCOMP099
+00892          GO TO REAL-WRITE-3.                                      WCOMP099
+00893      PERFORM REAL-OPEN-OUT-3.                                     WCOMP099
+00894      MOVE 1 TO WRITE-3-SW.                                        WCOMP099
+00895      SET S3 TO 1.                                                 WCOMP099
+00896                                                                   WCOMP099
+00897  WRITE-LOOP-3.                                                    WCOMP099
+00898      MOVE ST-3 (S3) TO WORK-3.                                    WCOMP099
+00899      WRITE WORK-3 INVALID KEY                                     WCOMP099
+00900          DISPLAY 'INVALID KEY ON WORK-DATA'                       WCOMP099
+00901          DISPLAY WORK-3                                           WCOMP099
+00902          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00903          MOVE 3 TO QSAM-FILE-POS                                  WCOMP099
+00904          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00905          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00906          GOBACK.                                                  WCOMP099
+00907      SET S3 UP BY 1.                                              WCOMP099
+00908                                                                   WCOMP099
+00909  LOOP-STMT-3.                                                     WCOMP099
+00910      PERFORM WRITE-LOOP-3 14 TIMES.                               WCOMP099
+00911      GO TO REAL-WRITE-3.                                          WCOMP099
+00912                                                                   WCOMP099
+00913 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+00914                                                                   WCOMP099
+00915  REAL-WRITE-3.                                                    WCOMP099
+00916      MOVE RETURN-AREA TO WORK-3.                                  WCOMP099
+00917      WRITE WORK-3 INVALID KEY                                     WCOMP099
+00918          DISPLAY 'INVALID KEY ON WORK-DATA'                       WCOMP099
+00919          DISPLAY WORK-3                                           WCOMP099
+00920          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+00921          MOVE 3 TO QSAM-FILE-POS                                  WCOMP099
+00922          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+00923          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+00924          GOBACK.                                                  WCOMP099
+00925      GO TO COMMON-RETURN.                                         WCOMP099
+00926                                                                   WCOMP099
+00927 ****************************************************************  WCOMP099
+00928 * WORKDATA - FUNCTION 8 - OPEN INPUT FILE                         WCOMP099
+00929 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00930 *********                                                         WCOMP099
+00931                                                                   WCOMP099
+00932  OPEN-IN-3.                                                       WCOMP099
+00933      IF HAVE-TO-READ-3                                            WCOMP099
+00934          GO TO REAL-OPEN-IN-3.                                    WCOMP099
+00935      SET S3 TO ZERO-VALUE.                                        WCOMP099
+00936      GOBACK.                                                      WCOMP099
+00937                                                                   WCOMP099
+00938 *********                                                         WCOMP099
+00939 * OPEN WORKDATA IF FILE ON DISK                                   WCOMP099
+00940 *********                                                         WCOMP099
+00941                                                                   WCOMP099
+00942  REAL-OPEN-IN-3.                                                  WCOMP099
+00943      IF F3-OPEN = 1                                               WCOMP099
+00944         CLOSE WORK-DATA.                                          WCOMP099
+00945      OPEN INPUT WORK-DATA.                                        WCOMP099
+00946      MOVE 1 TO F3-OPEN.                                           WCOMP099
+00947      GOBACK.                                                      WCOMP099
+00948                                                                   WCOMP099
+00949 ****************************************************************  WCOMP099
+00950 * WORKDATA - FUNCTION 12 - CLOSE FILE                             WCOMP099
+00951 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+00952 *********                                                         WCOMP099
+00953                                                                   WCOMP099
+00954  CLOSE-3.                                                         WCOMP099
+00955      IF HAVE-TO-READ-3 OR DID-THE-WRITE-3                         WCOMP099
+00956          GO TO REAL-CLOSE-3.                                      WCOMP099
+00957      SET S3 TO ZERO-VALUE.                                        WCOMP099
+00958      GOBACK.                                                      WCOMP099
+00959                                                                   WCOMP099
+00960 * CLOSE WORKDATA IF FILE ON DISK                                  WCOMP099
+00961                                                                   WCOMP099
+00962  REAL-CLOSE-3.                                                    WCOMP099
+00963                                                                   WCOMP099
+00964      IF DID-THE-WRITE-3                                           WCOMP099
+00965         MOVE 0 TO WRITE-3-SW                                      WCOMP099
+00966         MOVE 1 TO READ-3-SW.                                      WCOMP099
+00967      CLOSE WORK-DATA.                                             WCOMP099
+00968      MOVE 0 TO F3-OPEN.                                           WCOMP099
+00969      GOBACK.                                                      WCOMP099
+00970                                                                   WCOMP099
+00971 ****************************************************************  WCOMP099
+00972 * WORKDATA - FUNCTION 16 - OPEN OUTPUT FILE                       WCOMP099
+00973 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+00974 *********                                                         WCOMP099
+00975                                                                   WCOMP099
+00976  OPEN-OUT-3.                                                      WCOMP099
+00977      MOVE 0 TO STACK-3-COUNT.                                     WCOMP099
+00978      SET S3 TO ZERO-VALUE.                                        WCOMP099
+00979      MOVE 0 TO READ-3-SW.                                         WCOMP099
+00980      GOBACK.                                                      WCOMP099
+00981                                                                   WCOMP099
+00982 * OPEN WORKDATA IF FILE ON DISK                                   WCOMP099
+00983                                                                   WCOMP099
+00984  REAL-OPEN-OUT-3.                                                 WCOMP099
+00985      IF F3-OPEN = 1                                               WCOMP099
+00986         CLOSE WORK-DATA.                                          WCOMP099
+00987      OPEN OUTPUT WORK-DATA.                                       WCOMP099
+00988      MOVE 1 TO F3-OPEN.                                           WCOMP099
+00989                                                                   WCOMP099
+00990  REAL-OPEN-DONE-3.                                                WCOMP099
+00991      GOBACK.                                                      WCOMP099
+00992                                                                   WCOMP099
+00993 *****************************************************MAIN LINE**  WCOMP099
+00994 * WORKFLE1 FILE                                                   WCOMP099
+00995 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT VALUES               WCOMP099
+00996 *********                                                         WCOMP099
+00997                                                                   WCOMP099
+00998  TEST-FILE4.                                                      WCOMP099
+00999                                                                   WCOMP099
+01000      PERFORM TEST-FILE1.                                          WCOMP099
+01001                                                                   WCOMP099
+01002      IF FUNCTION-SUB = +1                                         WCOMP099
+01003          GO TO READ-4                                             WCOMP099
+01004      ELSE                                                         WCOMP099
+01005                                                                   WCOMP099
+01006      IF FUNCTION-SUB = +2                                         WCOMP099
+01007          GO TO WRITE-4                                            WCOMP099
+01008      ELSE                                                         WCOMP099
+01009                                                                   WCOMP099
+01010      IF FUNCTION-SUB = +3                                         WCOMP099
+01011          GO TO OPEN-IN-4                                          WCOMP099
+01012      ELSE                                                         WCOMP099
+01013                                                                   WCOMP099
+01014      IF FUNCTION-SUB = +4                                         WCOMP099
+01015          GO TO CLOSE-4                                            WCOMP099
+01016      ELSE                                                         WCOMP099
+01017                                                                   WCOMP099
+01018      IF FUNCTION-SUB = +5                                         WCOMP099
+01019          GO TO OPEN-OUT-4                                         WCOMP099
+01020      ELSE                                                         WCOMP099
+01021                                                                   WCOMP099
+01022      IF FUNCTION-SUB = +6                                         WCOMP099
+01023          GO TO CLEAN-UP-ALL.                                      WCOMP099
+01024                                                                   WCOMP099
+01025      GOBACK.                                                      WCOMP099
+01026                                                                   WCOMP099
+01027 ****************************************************************  WCOMP099
+01028 * WORKFLE1 - FUNCTION 0 - READ                                    WCOMP099
+01029 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+01030 *********                                                         WCOMP099
+01031                                                                   WCOMP099
+01032  READ-4.                                                          WCOMP099
+01033                                                                   WCOMP099
+01034      IF HAVE-TO-READ-4                                            WCOMP099
+01035         GO TO REAL-READ-4.                                        WCOMP099
+01036      SET S4 UP BY 1.                                              WCOMP099
+01037      IF S4 > STACK-4-COUNT                                        WCOMP099
+01038          GO TO END-FILE.                                          WCOMP099
+01039      MOVE ST-4 (S4) TO RETURN-525.                                WCOMP099
+01040      GO TO COMMON-RETURN.                                         WCOMP099
+01041                                                                   WCOMP099
+01042 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+01043                                                                   WCOMP099
+01044  REAL-READ-4.                                                     WCOMP099
+01045      READ WORK-FLE1 AT END                                        WCOMP099
+01046                 GO TO END-FILE.                                   WCOMP099
+01047      MOVE WORK-4 TO RETURN-525.                                   WCOMP099
+01048      GO TO COMMON-RETURN.                                         WCOMP099
+01049                                                                   WCOMP099
+01050 ****************************************************************  WCOMP099
+01051 * WORKFLE1 - FUNCTION 4 - WRITE                                   WCOMP099
+01052 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+01053 *********                                                         WCOMP099
+01054                                                                   WCOMP099
+01055  WRITE-4.                                                         WCOMP099
+01056      IF DID-THE-WRITE-4                                           WCOMP099
+01057          GO TO REAL-WRITE-4.                                      WCOMP099
+01058      SET S4 UP BY 1.                                              WCOMP099
+01059      IF S4 > STACK-MAX                                            WCOMP099
+01060          GO TO REAL-WRITE-F4.                                     WCOMP099
+01061      ADD 1 TO STACK-4-COUNT.                                      WCOMP099
+01062      MOVE RETURN-AREA TO ST-4 (S4).                               WCOMP099
+01063      GO TO COMMON-RETURN.                                         WCOMP099
+01064                                                                   WCOMP099
+01065 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+01066                                                                   WCOMP099
+01067  REAL-WRITE-F4.                                                   WCOMP099
+01068      IF DID-THE-WRITE-4                                           WCOMP099
+01069          GO TO REAL-WRITE-4.                                      WCOMP099
+01070      PERFORM REAL-OPEN-OUT-4.                                     WCOMP099
+01071      MOVE 1 TO WRITE-4-SW.                                        WCOMP099
+01072      SET S4 TO 1.                                                 WCOMP099
+01073                                                                   WCOMP099
+01074  WRITE-LOOP-4.                                                    WCOMP099
+01075      MOVE ST-4 (S4) TO WORK-4.                                    WCOMP099
+01076      WRITE WORK-4 INVALID KEY                                     WCOMP099
+01077          DISPLAY 'INVALID KEY ON WORK-FLE1'                       WCOMP099
+01078          DISPLAY WORK-4                                           WCOMP099
+01079          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01080          MOVE 4 TO QSAM-FILE-POS                                  WCOMP099
+01081          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01082          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01083          GOBACK.                                                  WCOMP099
+01084      SET S4 UP BY 1.                                              WCOMP099
+01085                                                                   WCOMP099
+01086  LOOP-STMT-4.                                                     WCOMP099
+01087      PERFORM WRITE-LOOP-4 14 TIMES.                               WCOMP099
+01088      GO TO REAL-WRITE-4.                                          WCOMP099
+01089                                                                   WCOMP099
+01090 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+01091                                                                   WCOMP099
+01092  REAL-WRITE-4.                                                    WCOMP099
+01093      MOVE RETURN-AREA TO WORK-4.                                  WCOMP099
+01094      WRITE WORK-4 INVALID KEY                                     WCOMP099
+01095          DISPLAY 'INVALID KEY ON WORK-FLE1'                       WCOMP099
+01096          DISPLAY WORK-4                                           WCOMP099
+01097          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01098          MOVE 4 TO QSAM-FILE-POS                                  WCOMP099
+01099          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01100          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01101          GOBACK.                                                  WCOMP099
+01102      GO TO COMMON-RETURN.                                         WCOMP099
+01103                                                                   WCOMP099
+01104 ****************************************************************  WCOMP099
+01105 * WORKFLE1 - FUNCTION 8 - OPEN INPUT FILE                         WCOMP099
+01106 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01107 *********                                                         WCOMP099
+01108                                                                   WCOMP099
+01109  OPEN-IN-4.                                                       WCOMP099
+01110      IF HAVE-TO-READ-4                                            WCOMP099
+01111          GO TO REAL-OPEN-IN-4.                                    WCOMP099
+01112      SET S4 TO ZERO-VALUE.                                        WCOMP099
+01113      GOBACK.                                                      WCOMP099
+01114                                                                   WCOMP099
+01115 * OPEN DISK2 IF FILE ON DISK                                      WCOMP099
+01116                                                                   WCOMP099
+01117  REAL-OPEN-IN-4.                                                  WCOMP099
+01118      IF F4-OPEN = 1                                               WCOMP099
+01119         CLOSE WORK-FLE1.                                          WCOMP099
+01120      OPEN INPUT WORK-FLE1.                                        WCOMP099
+01121      MOVE 1 TO F4-OPEN.                                           WCOMP099
+01122      GOBACK.                                                      WCOMP099
+01123                                                                   WCOMP099
+01124 ****************************************************************  WCOMP099
+01125 * WORKFLE1 - FUNCTION 12 - CLOSE FILE                             WCOMP099
+01126 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+01127 *********                                                         WCOMP099
+01128                                                                   WCOMP099
+01129  CLOSE-4.                                                         WCOMP099
+01130      IF HAVE-TO-READ-4 OR DID-THE-WRITE-4                         WCOMP099
+01131          GO TO REAL-CLOSE-4.                                      WCOMP099
+01132      SET S4 TO ZERO-VALUE.                                        WCOMP099
+01133      GOBACK.                                                      WCOMP099
+01134                                                                   WCOMP099
+01135 * CLOSE WORKFLE1 IF FILE ON DISK                                  WCOMP099
+01136                                                                   WCOMP099
+01137  REAL-CLOSE-4.                                                    WCOMP099
+01138      IF DID-THE-WRITE-4                                           WCOMP099
+01139         MOVE 0 TO WRITE-4-SW                                      WCOMP099
+01140         MOVE 1 TO READ-4-SW.                                      WCOMP099
+01141      CLOSE WORK-FLE1.                                             WCOMP099
+01142      MOVE 0 TO F4-OPEN.                                           WCOMP099
+01143      GOBACK.                                                      WCOMP099
+01144                                                                   WCOMP099
+01145 ****************************************************************  WCOMP099
+01146 * WORKFLE1 - FUNCTION 16 - OPEN OUTPUT FILE                       WCOMP099
+01147 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01148 *********                                                         WCOMP099
+01149                                                                   WCOMP099
+01150  OPEN-OUT-4.                                                      WCOMP099
+01151      MOVE 0 TO STACK-4-COUNT.                                     WCOMP099
+01152      SET S4 TO ZERO-VALUE.                                        WCOMP099
+01153      MOVE 0 TO READ-4-SW.                                         WCOMP099
+01154      GOBACK.                                                      WCOMP099
+01155                                                                   WCOMP099
+01156 * OPEN WORKFLE1 IF FILE ON DISK                                   WCOMP099
+01157                                                                   WCOMP099
+01158  REAL-OPEN-OUT-4.                                                 WCOMP099
+01159      IF F4-OPEN = 1                                               WCOMP099
+01160         CLOSE WORK-FLE1.                                          WCOMP099
+01161      OPEN OUTPUT WORK-FLE1.                                       WCOMP099
+01162      MOVE 1 TO F4-OPEN.                                           WCOMP099
+01163                                                                   WCOMP099
+01164  REAL-OPEN-DONE-4.                                                WCOMP099
+01165      GOBACK.                                                      WCOMP099
+01166                                                                   WCOMP099
+01167 *****************************************************MAIN LINE**  WCOMP099
+01168 * WORKFLE2 FILE                                                   WCOMP099
+01169 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT VALUE                WCOMP099
+01170 *********                                                         WCOMP099
+01171                                                                   WCOMP099
+01172  TEST-FILE5.                                                      WCOMP099
+01173                                                                   WCOMP099
+01174      PERFORM TEST-FILE1.                                          WCOMP099
+01175                                                                   WCOMP099
+01176      IF FUNCTION-SUB = +1                                         WCOMP099
+01177          GO TO READ-5                                             WCOMP099
+01178      ELSE                                                         WCOMP099
+01179                                                                   WCOMP099
+01180      IF FUNCTION-SUB = +2                                         WCOMP099
+01181          GO TO WRITE-5                                            WCOMP099
+01182      ELSE                                                         WCOMP099
+01183                                                                   WCOMP099
+01184      IF FUNCTION-SUB = +3                                         WCOMP099
+01185          GO TO OPEN-IN-5                                          WCOMP099
+01186      ELSE                                                         WCOMP099
+01187                                                                   WCOMP099
+01188      IF FUNCTION-SUB = +4                                         WCOMP099
+01189          GO TO CLOSE-5                                            WCOMP099
+01190      ELSE                                                         WCOMP099
+01191                                                                   WCOMP099
+01192      IF FUNCTION-SUB = +5                                         WCOMP099
+01193          GO TO OPEN-OUT-5                                         WCOMP099
+01194      ELSE                                                         WCOMP099
+01195                                                                   WCOMP099
+01196      IF FUNCTION-SUB = +6                                         WCOMP099
+01197          GO TO CLEAN-UP-ALL.                                      WCOMP099
+01198                                                                   WCOMP099
+01199      GOBACK.                                                      WCOMP099
+01200                                                                   WCOMP099
+01201 ****************************************************************  WCOMP099
+01202 * WORKFLE2 - FUNCTION 0 - READ                                    WCOMP099
+01203 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+01204 *********                                                         WCOMP099
+01205                                                                   WCOMP099
+01206  READ-5.                                                          WCOMP099
+01207      IF HAVE-TO-READ-5                                            WCOMP099
+01208          GO TO REAL-READ-5.                                       WCOMP099
+01209      SET S5 UP BY 1.                                              WCOMP099
+01210      IF S5 > STACK-5-COUNT                                        WCOMP099
+01211          GO TO END-FILE.                                          WCOMP099
+01212      MOVE ST-5 (S5) TO RETURN-525.                                WCOMP099
+01213      GO TO COMMON-RETURN.                                         WCOMP099
+01214                                                                   WCOMP099
+01215 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+01216                                                                   WCOMP099
+01217  REAL-READ-5.                                                     WCOMP099
+01218      READ WORK-FLE2 AT END GO TO END-FILE.                        WCOMP099
+01219      MOVE WORK-5 TO RETURN-525.                                   WCOMP099
+01220      GO TO COMMON-RETURN.                                         WCOMP099
+01221                                                                   WCOMP099
+01222 ****************************************************************  WCOMP099
+01223 * WORKFLE2 - FUNCTION 4 - WRITE                                   WCOMP099
+01224 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+01225 *********                                                         WCOMP099
+01226                                                                   WCOMP099
+01227  WRITE-5.                                                         WCOMP099
+01228      IF DID-THE-WRITE-5                                           WCOMP099
+01229          GO TO REAL-WRITE-5.                                      WCOMP099
+01230      SET S5 UP BY 1.                                              WCOMP099
+01231      IF S5 > STACK-MAX                                            WCOMP099
+01232          GO TO REAL-WRITE-F5.                                     WCOMP099
+01233      ADD 1 TO STACK-5-COUNT.                                      WCOMP099
+01234      MOVE RETURN-AREA TO ST-5 (S5).                               WCOMP099
+01235      GO TO COMMON-RETURN.                                         WCOMP099
+01236                                                                   WCOMP099
+01237 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+01238                                                                   WCOMP099
+01239  REAL-WRITE-F5.                                                   WCOMP099
+01240      IF DID-THE-WRITE-5                                           WCOMP099
+01241          GO TO REAL-WRITE-5.                                      WCOMP099
+01242      PERFORM REAL-OPEN-OUT-5.                                     WCOMP099
+01243      MOVE 1 TO WRITE-5-SW.                                        WCOMP099
+01244      SET S5 TO 1.                                                 WCOMP099
+01245                                                                   WCOMP099
+01246  WRITE-LOOP-5.                                                    WCOMP099
+01247      MOVE ST-5 (S5) TO WORK-5.                                    WCOMP099
+01248      WRITE WORK-5 INVALID KEY                                     WCOMP099
+01249          DISPLAY 'INVALID KEY ON WORK-FLE2'                       WCOMP099
+01250          DISPLAY WORK-5                                           WCOMP099
+01251          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01252          MOVE 5 TO QSAM-FILE-POS                                  WCOMP099
+01253          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01254          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01255          GOBACK.                                                  WCOMP099
+01256      SET S5 UP BY 1.                                              WCOMP099
+01257                                                                   WCOMP099
+01258  LOOP-STMT-5.                                                     WCOMP099
+01259      PERFORM WRITE-LOOP-5 14 TIMES.                               WCOMP099
+01260      GO TO REAL-WRITE-5.                                          WCOMP099
+01261                                                                   WCOMP099
+01262 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+01263                                                                   WCOMP099
+01264  REAL-WRITE-5.                                                    WCOMP099
+01265      MOVE RETURN-AREA TO WORK-5.                                  WCOMP099
+01266      WRITE WORK-5 INVALID KEY                                     WCOMP099
+01267          DISPLAY 'INVALID KEY ON WORK-FLE2'                       WCOMP099
+01268          DISPLAY WORK-5                                           WCOMP099
+01269          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01270          MOVE 5 TO QSAM-FILE-POS                                  WCOMP099
+01271          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01272          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01273          GOBACK.                                                  WCOMP099
+01274      GO TO COMMON-RETURN.                                         WCOMP099
+01275                                                                   WCOMP099
+01276 ****************************************************************  WCOMP099
+01277 * WORKFLE2 - FUNCTION 8 - OPEN INPUT FILE                         WCOMP099
+01278 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01279 *********                                                         WCOMP099
+01280                                                                   WCOMP099
+01281  OPEN-IN-5.                                                       WCOMP099
+01282      IF HAVE-TO-READ-5                                            WCOMP099
+01283          GO TO REAL-OPEN-IN-5.                                    WCOMP099
+01284      SET S5 TO ZERO-VALUE.                                        WCOMP099
+01285      GOBACK.                                                      WCOMP099
+01286                                                                   WCOMP099
+01287 * OPEN WORKFLE2 IF FILE ON DISK                                   WCOMP099
+01288                                                                   WCOMP099
+01289  REAL-OPEN-IN-5.                                                  WCOMP099
+01290                                                                   WCOMP099
+01291      IF F5-OPEN = 1                                               WCOMP099
+01292         CLOSE WORK-FLE2.                                          WCOMP099
+01293      OPEN INPUT WORK-FLE2.                                        WCOMP099
+01294      MOVE 1 TO F5-OPEN.                                           WCOMP099
+01295      GOBACK.                                                      WCOMP099
+01296                                                                   WCOMP099
+01297 *********                                                         WCOMP099
+01298 * WORKFLE2 - FUNCTION 12 - CLOSE FILE                             WCOMP099
+01299 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+01300 *********                                                         WCOMP099
+01301                                                                   WCOMP099
+01302  CLOSE-5.                                                         WCOMP099
+01303      IF HAVE-TO-READ-5 OR DID-THE-WRITE-5                         WCOMP099
+01304          GO TO REAL-CLOSE-5.                                      WCOMP099
+01305      SET S5 TO ZERO-VALUE.                                        WCOMP099
+01306      GOBACK.                                                      WCOMP099
+01307                                                                   WCOMP099
+01308 * CLOSE WORKFLE2 IF FILE ON DISK                                  WCOMP099
+01309                                                                   WCOMP099
+01310  REAL-CLOSE-5.                                                    WCOMP099
+01311      IF DID-THE-WRITE-5                                           WCOMP099
+01312         MOVE 0 TO WRITE-5-SW                                      WCOMP099
+01313         MOVE 1 TO READ-5-SW.                                      WCOMP099
+01314      CLOSE WORK-FLE2.                                             WCOMP099
+01315      MOVE 0 TO F5-OPEN.                                           WCOMP099
+01316      GOBACK.                                                      WCOMP099
+01317                                                                   WCOMP099
+01318 ****************************************************************  WCOMP099
+01319 * WORKFLE2 - FUNCTION 16 - OPEN OUTPUT FILE                       WCOMP099
+01320 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01321 ****************************************************************  WCOMP099
+01322                                                                   WCOMP099
+01323  OPEN-OUT-5.                                                      WCOMP099
+01324      MOVE 0 TO STACK-5-COUNT.                                     WCOMP099
+01325      SET S5 TO ZERO-VALUE.                                        WCOMP099
+01326      MOVE 0 TO READ-5-SW.                                         WCOMP099
+01327      GOBACK.                                                      WCOMP099
+01328                                                                   WCOMP099
+01329 * OPEN WORKFLE2 IF FILE ON DISK                                   WCOMP099
+01330                                                                   WCOMP099
+01331  REAL-OPEN-OUT-5.                                                 WCOMP099
+01332      IF F5-OPEN = 1                                               WCOMP099
+01333         CLOSE WORK-FLE2.                                          WCOMP099
+01334      OPEN OUTPUT WORK-FLE2.                                       WCOMP099
+01335      MOVE 1 TO F5-OPEN.                                           WCOMP099
+01336                                                                   WCOMP099
+01337  REAL-OPEN-DONE-5.                                                WCOMP099
+01338      GOBACK.                                                      WCOMP099
+01339                                                                   WCOMP099
+01340 *****************************************************MAIN LINE**  WCOMP099
+01341 * UPDTDATA FILE                                                   WCOMP099
+01342 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT VALUES               WCOMP099
+01343 *********                                                         WCOMP099
+01344                                                                   WCOMP099
+01345  TEST-FILE6.                                                      WCOMP099
+01346                                                                   WCOMP099
+01347      PERFORM TEST-FILE1.                                          WCOMP099
+01348                                                                   WCOMP099
+01349      IF FUNCTION-SUB = +1                                         WCOMP099
+01350          GO TO READ-6                                             WCOMP099
+01351      ELSE                                                         WCOMP099
+01352                                                                   WCOMP099
+01353      IF FUNCTION-SUB = +2                                         WCOMP099
+01354          GO TO WRITE-6                                            WCOMP099
+01355      ELSE                                                         WCOMP099
+01356                                                                   WCOMP099
+01357      IF FUNCTION-SUB = +3                                         WCOMP099
+01358          GO TO OPEN-IN-6                                          WCOMP099
+01359      ELSE                                                         WCOMP099
+01360                                                                   WCOMP099
+01361      IF FUNCTION-SUB = +4                                         WCOMP099
+01362          GO TO CLOSE-6                                            WCOMP099
+01363      ELSE                                                         WCOMP099
+01364                                                                   WCOMP099
+01365      IF FUNCTION-SUB = +5                                         WCOMP099
+01366          GO TO OPEN-OUT-6                                         WCOMP099
+01367      ELSE                                                         WCOMP099
+01368                                                                   WCOMP099
+01369      IF FUNCTION-SUB = +6                                         WCOMP099
+01370          GO TO CLEAN-UP-ALL.                                      WCOMP099
+01371                                                                   WCOMP099
+01372      GOBACK.                                                      WCOMP099
+01373                                                                   WCOMP099
+01374 ****************************************************************  WCOMP099
+01375 * UPDTDATA - FUNCTION 0 - READ                                    WCOMP099
+01376 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+01377 *********                                                         WCOMP099
+01378                                                                   WCOMP099
+01379  READ-6.                                                          WCOMP099
+01380      IF HAVE-TO-READ-6                                            WCOMP099
+01381          GO TO REAL-READ-6.                                       WCOMP099
+01382      SET S6 UP BY 1.                                              WCOMP099
+01383      IF S6 > STACK-6-COUNT                                        WCOMP099
+01384          GO TO END-FILE.                                          WCOMP099
+01385      MOVE ST-6 (S6) TO RETURN-525.                                WCOMP099
+01386      GO TO COMMON-RETURN.                                         WCOMP099
+01387                                                                   WCOMP099
+01388 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+01389                                                                   WCOMP099
+01390  REAL-READ-6.                                                     WCOMP099
+01391      READ UPDT-DATA AT END GO TO END-FILE.                        WCOMP099
+01392      MOVE WORK-6 TO RETURN-525.                                   WCOMP099
+01393      GO TO COMMON-RETURN.                                         WCOMP099
+01394                                                                   WCOMP099
+01395 ****************************************************************  WCOMP099
+01396 * UPDTDATA - FUNCTION 4 - WRITE                                   WCOMP099
+01397 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+01398 *********                                                         WCOMP099
+01399                                                                   WCOMP099
+01400  WRITE-6.                                                         WCOMP099
+01401      IF DID-THE-WRITE-6                                           WCOMP099
+01402          GO TO REAL-WRITE-6.                                      WCOMP099
+01403      SET S6 UP BY 1.                                              WCOMP099
+01404      IF S6 > STACK-MAX                                            WCOMP099
+01405          GO TO REAL-WRITE-F6.                                     WCOMP099
+01406      ADD 1 TO STACK-6-COUNT.                                      WCOMP099
+01407      MOVE RETURN-AREA TO ST-6 (S6).                               WCOMP099
+01408      GO TO COMMON-RETURN.                                         WCOMP099
+01409                                                                   WCOMP099
+01410 *********                                                         WCOMP099
+01411 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+01412 *********                                                         WCOMP099
+01413                                                                   WCOMP099
+01414  REAL-WRITE-F6.                                                   WCOMP099
+01415      IF DID-THE-WRITE-6                                           WCOMP099
+01416          GO TO REAL-WRITE-6.                                      WCOMP099
+01417      PERFORM REAL-OPEN-OUT-6.                                     WCOMP099
+01418      MOVE 1 TO WRITE-6-SW.                                        WCOMP099
+01419      SET S6 TO 1.                                                 WCOMP099
+01420                                                                   WCOMP099
+01421  WRITE-LOOP-6.                                                    WCOMP099
+01422      MOVE ST-6 (S6) TO WORK-6.                                    WCOMP099
+01423      WRITE WORK-6 INVALID KEY                                     WCOMP099
+01424          DISPLAY 'INVALID KEY ON UPDT-DATA'                       WCOMP099
+01425          DISPLAY WORK-6                                           WCOMP099
+01426          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01427          MOVE 6 TO QSAM-FILE-POS                                  WCOMP099
+01428          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01429          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01430          GOBACK.                                                  WCOMP099
+01431      SET S6 UP BY 1.                                              WCOMP099
+01432                                                                   WCOMP099
+01433  LOOP-STMT-6.                                                     WCOMP099
+01434      PERFORM WRITE-LOOP-6 14 TIMES.                               WCOMP099
+01435      GO TO REAL-WRITE-6.                                          WCOMP099
+01436                                                                   WCOMP099
+01437 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+01438                                                                   WCOMP099
+01439  REAL-WRITE-6.                                                    WCOMP099
+01440      MOVE RETURN-AREA TO WORK-6.                                  WCOMP099
+01441      WRITE WORK-6 INVALID KEY                                     WCOMP099
+01442          DISPLAY 'INVALID KEY ON UPDT-DATA'                       WCOMP099
+01443          DISPLAY WORK-6                                           WCOMP099
+01444          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01445          MOVE 6 TO QSAM-FILE-POS                                  WCOMP099
+01446          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01447          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01448          GOBACK.                                                  WCOMP099
+01449      GO TO COMMON-RETURN.                                         WCOMP099
+01450                                                                   WCOMP099
+01451 ****************************************************************  WCOMP099
+01452 * UPDTDATA - FUNCTION 8 - OPEN INPUT FILE                         WCOMP099
+01453 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01454 *********                                                         WCOMP099
+01455                                                                   WCOMP099
+01456  OPEN-IN-6.                                                       WCOMP099
+01457      IF HAVE-TO-READ-6                                            WCOMP099
+01458          GO TO REAL-OPEN-IN-6.                                    WCOMP099
+01459      SET S6 TO ZERO-VALUE.                                        WCOMP099
+01460      GOBACK.                                                      WCOMP099
+01461                                                                   WCOMP099
+01462 * OPEN UPDTDATA IF FILE ON DISK                                   WCOMP099
+01463                                                                   WCOMP099
+01464  REAL-OPEN-IN-6.                                                  WCOMP099
+01465      IF F6-OPEN = 1                                               WCOMP099
+01466         CLOSE UPDT-DATA.                                          WCOMP099
+01467      OPEN INPUT UPDT-DATA.                                        WCOMP099
+01468      MOVE 1 TO F6-OPEN.                                           WCOMP099
+01469      GOBACK.                                                      WCOMP099
+01470                                                                   WCOMP099
+01471 ****************************************************************  WCOMP099
+01472 * UPDTDATA - FUNCTION 12 - CLOSE FILE                             WCOMP099
+01473 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+01474 *********                                                         WCOMP099
+01475                                                                   WCOMP099
+01476  CLOSE-6.                                                         WCOMP099
+01477      IF HAVE-TO-READ-6 OR DID-THE-WRITE-6                         WCOMP099
+01478          GO TO REAL-CLOSE-6.                                      WCOMP099
+01479      SET S6 TO ZERO-VALUE.                                        WCOMP099
+01480      GOBACK.                                                      WCOMP099
+01481                                                                   WCOMP099
+01482 * CLOSE UPDTDATA IF FILE ON DISK                                  WCOMP099
+01483                                                                   WCOMP099
+01484  REAL-CLOSE-6.                                                    WCOMP099
+01485      IF DID-THE-WRITE-6                                           WCOMP099
+01486         MOVE 0 TO WRITE-6-SW                                      WCOMP099
+01487         MOVE 1 TO READ-6-SW.                                      WCOMP099
+01488      CLOSE UPDT-DATA.                                             WCOMP099
+01489      MOVE 0 TO F6-OPEN.                                           WCOMP099
+01490      GOBACK.                                                      WCOMP099
+01491                                                                   WCOMP099
+01492 ****************************************************************  WCOMP099
+01493 * UPDTDATA - FUNCTION 16 - OPEN OUTPUT FILE                       WCOMP099
+01494 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01495 *********                                                         WCOMP099
+01496                                                                   WCOMP099
+01497  OPEN-OUT-6.                                                      WCOMP099
+01498                                                                   WCOMP099
+01499      MOVE 0 TO STACK-6-COUNT.                                     WCOMP099
+01500      SET S6 TO ZERO-VALUE.                                        WCOMP099
+01501      MOVE 0 TO READ-6-SW.                                         WCOMP099
+01502      GOBACK.                                                      WCOMP099
+01503                                                                   WCOMP099
+01504 * OPEN UPDTDATA IF FILE ON DISK                                   WCOMP099
+01505                                                                   WCOMP099
+01506  REAL-OPEN-OUT-6.                                                 WCOMP099
+01507      IF F6-OPEN = 1                                               WCOMP099
+01508         CLOSE UPDT-DATA.                                          WCOMP099
+01509      OPEN OUTPUT UPDT-DATA.                                       WCOMP099
+01510      MOVE 1 TO F6-OPEN.                                           WCOMP099
+01511                                                                   WCOMP099
+01512  REAL-OPEN-DONE-6.                                                WCOMP099
+01513      GOBACK.                                                      WCOMP099
+01514                                                                   WCOMP099
+01515 *****************************************************MAIN LINE**  WCOMP099
+01516 * DISK3 FILE                                                      WCOMP099
+01517 * GO TO FUNCTION ROUTINES BASED ON SUBSCRIPT VALUE                WCOMP099
+01518 *********                                                         WCOMP099
+01519                                                                   WCOMP099
+01520  TEST-FILE7.                                                      WCOMP099
+01521                                                                   WCOMP099
+01522      PERFORM TEST-FILE1.                                          WCOMP099
+01523                                                                   WCOMP099
+01524      IF FUNCTION-SUB = +1                                         WCOMP099
+01525          GO TO READ-7                                             WCOMP099
+01526      ELSE                                                         WCOMP099
+01527                                                                   WCOMP099
+01528      IF FUNCTION-SUB = +2                                         WCOMP099
+01529          GO TO WRITE-7                                            WCOMP099
+01530      ELSE                                                         WCOMP099
+01531                                                                   WCOMP099
+01532      IF FUNCTION-SUB = +3                                         WCOMP099
+01533          GO TO OPEN-IN-7                                          WCOMP099
+01534      ELSE                                                         WCOMP099
+01535                                                                   WCOMP099
+01536      IF FUNCTION-SUB = +4                                         WCOMP099
+01537          GO TO CLOSE-7                                            WCOMP099
+01538      ELSE                                                         WCOMP099
+01539                                                                   WCOMP099
+01540      IF FUNCTION-SUB = +5                                         WCOMP099
+01541          GO TO OPEN-OUT-7                                         WCOMP099
+01542      ELSE                                                         WCOMP099
+01543                                                                   WCOMP099
+01544      IF FUNCTION-SUB = +6                                         WCOMP099
+01545          GO TO CLEAN-UP-ALL.                                      WCOMP099
+01546                                                                   WCOMP099
+01547      GOBACK.                                                      WCOMP099
+01548                                                                   WCOMP099
+01549 ****************************************************************  WCOMP099
+01550 * DISK3 - FUNCTION 0 - READ                                       WCOMP099
+01551 * READ FROM RETAINING AREA IF FILE CONTAINED THERE                WCOMP099
+01552 *********                                                         WCOMP099
+01553                                                                   WCOMP099
+01554  READ-7.                                                          WCOMP099
+01555      IF HAVE-TO-READ-7                                            WCOMP099
+01556          GO TO REAL-READ-7.                                       WCOMP099
+01557      SET S7 UP BY 1.                                              WCOMP099
+01558      IF S7 > STACK-7-COUNT                                        WCOMP099
+01559          GO TO END-FILE.                                          WCOMP099
+01560      MOVE ST-7 (S7) TO RETURN-525.                                WCOMP099
+01561      GO TO COMMON-RETURN.                                         WCOMP099
+01562                                                                   WCOMP099
+01563 * READ FROM DISK IF RETAINING AREA WAS EXCEEDED                   WCOMP099
+01564                                                                   WCOMP099
+01565  REAL-READ-7.                                                     WCOMP099
+01566      READ DISK-3    AT END GO TO END-FILE.                        WCOMP099
+01567      MOVE WORK-7 TO RETURN-525.                                   WCOMP099
+01568      GO TO COMMON-RETURN.                                         WCOMP099
+01569                                                                   WCOMP099
+01570 ****************************************************************  WCOMP099
+01571 * DISK3 - FUNCTION 4 - WRITE                                      WCOMP099
+01572 * WRITE RECS TO RETAINING AREA IF ROOM AVAILABLE                  WCOMP099
+01573 *********                                                         WCOMP099
+01574                                                                   WCOMP099
+01575  WRITE-7.                                                         WCOMP099
+01576      IF DID-THE-WRITE-7                                           WCOMP099
+01577          GO TO REAL-WRITE-7.                                      WCOMP099
+01578      SET S7 UP BY 1.                                              WCOMP099
+01579      IF S7 > STACK-MAX                                            WCOMP099
+01580          GO TO REAL-WRITE-F7.                                     WCOMP099
+01581      ADD 1 TO STACK-7-COUNT.                                      WCOMP099
+01582      MOVE RETURN-AREA TO ST-7 (S7).                               WCOMP099
+01583      GO TO COMMON-RETURN.                                         WCOMP099
+01584                                                                   WCOMP099
+01585 * RETAINING AREA FULL - WRITE RETAINING AREA TO DISK              WCOMP099
+01586                                                                   WCOMP099
+01587  REAL-WRITE-F7.                                                   WCOMP099
+01588      IF DID-THE-WRITE-7                                           WCOMP099
+01589          GO TO REAL-WRITE-7.                                      WCOMP099
+01590      PERFORM REAL-OPEN-OUT-7.                                     WCOMP099
+01591      MOVE 1 TO WRITE-7-SW.                                        WCOMP099
+01592      SET S7 TO 1.                                                 WCOMP099
+01593                                                                   WCOMP099
+01594  WRITE-LOOP-7.                                                    WCOMP099
+01595      MOVE ST-7 (S7) TO WORK-7.                                    WCOMP099
+01596      WRITE WORK-7 INVALID KEY                                     WCOMP099
+01597          DISPLAY 'INVALID KEY ON DISK-3'                          WCOMP099
+01598          DISPLAY WORK-7                                           WCOMP099
+01599          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01600          MOVE 7 TO QSAM-FILE-POS                                  WCOMP099
+01601          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01602          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01603          GOBACK.                                                  WCOMP099
+01604      SET S7 UP BY 1.                                              WCOMP099
+01605                                                                   WCOMP099
+01606  LOOP-STMT-7.                                                     WCOMP099
+01607      PERFORM WRITE-LOOP-7 14 TIMES.                               WCOMP099
+01608      GO TO REAL-WRITE-7.                                          WCOMP099
+01609                                                                   WCOMP099
+01610 * WRITE CURRENT REC TO DISK FILE                                  WCOMP099
+01611                                                                   WCOMP099
+01612  REAL-WRITE-7.                                                    WCOMP099
+01613      MOVE RETURN-AREA TO WORK-7.                                  WCOMP099
+01614      WRITE WORK-7 INVALID KEY                                     WCOMP099
+01615          DISPLAY 'INVALID KEY ON DISK-3'                          WCOMP099
+01616          DISPLAY WORK-7                                           WCOMP099
+01617          MOVE 24 TO QSAM-STATUS                                   WCOMP099
+01618          MOVE 7 TO QSAM-FILE-POS                                  WCOMP099
+01619          MOVE QSAM-ERROR TO LINKAGE-RETURN-CODE                   WCOMP099
+01620          PERFORM CLOSE-ALL-FILES THRU EXIT-CLOSE                  WCOMP099
+01621          GOBACK.                                                  WCOMP099
+01622      GO TO COMMON-RETURN.                                         WCOMP099
+01623                                                                   WCOMP099
+01624 ****************************************************************  WCOMP099
+01625 * DISK3 - FUNCTION 8 - OPEN INPUT FILE                            WCOMP099
+01626 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01627 *********                                                         WCOMP099
+01628                                                                   WCOMP099
+01629  OPEN-IN-7.                                                       WCOMP099
+01630      IF HAVE-TO-READ-7                                            WCOMP099
+01631          GO TO REAL-OPEN-IN-7.                                    WCOMP099
+01632      SET S7 TO ZERO-VALUE.                                        WCOMP099
+01633      GOBACK.                                                      WCOMP099
+01634                                                                   WCOMP099
+01635 * OPEN DISK3 IF FILE ON DISK                                      WCOMP099
+01636                                                                   WCOMP099
+01637  REAL-OPEN-IN-7.                                                  WCOMP099
+01638      IF F7-OPEN = 1                                               WCOMP099
+01639         CLOSE DISK-3.                                             WCOMP099
+01640      OPEN INPUT DISK-3.                                           WCOMP099
+01641      MOVE 1 TO F7-OPEN.                                           WCOMP099
+01642      GOBACK.                                                      WCOMP099
+01643                                                                   WCOMP099
+01644 ****************************************************************  WCOMP099
+01645 * DISK3 - FUNCTION 12 - CLOSE FILE                                WCOMP099
+01646 * SIMULATE CLOSE IF FILE IN RETAINING AREA                        WCOMP099
+01647 *********                                                         WCOMP099
+01648                                                                   WCOMP099
+01649  CLOSE-7.                                                         WCOMP099
+01650      IF HAVE-TO-READ-7 OR DID-THE-WRITE-7                         WCOMP099
+01651          GO TO REAL-CLOSE-7.                                      WCOMP099
+01652      SET S7 TO ZERO-VALUE.                                        WCOMP099
+01653      GOBACK.                                                      WCOMP099
+01654                                                                   WCOMP099
+01655 * CLOSE DISK3 IF FILE ON DISK                                     WCOMP099
+01656                                                                   WCOMP099
+01657  REAL-CLOSE-7.                                                    WCOMP099
+01658      IF DID-THE-WRITE-7                                           WCOMP099
+01659         MOVE 0 TO WRITE-7-SW                                      WCOMP099
+01660         MOVE 1 TO READ-7-SW.                                      WCOMP099
+01661      CLOSE DISK-3.                                                WCOMP099
+01662      MOVE 0 TO F7-OPEN.                                           WCOMP099
+01663      GOBACK.                                                      WCOMP099
+01664                                                                   WCOMP099
+01665 ****************************************************************  WCOMP099
+01666 * DISK3 - FUNCTION 16 - OPEN OUTPUT FILE                          WCOMP099
+01667 * SIMULATE OPEN IF FILE IN RETAINING AREA                         WCOMP099
+01668 *********                                                         WCOMP099
+01669                                                                   WCOMP099
+01670  OPEN-OUT-7.                                                      WCOMP099
+01671      MOVE 0 TO STACK-7-COUNT.                                     WCOMP099
+01672      SET S7 TO ZERO-VALUE.                                        WCOMP099
+01673      MOVE 0 TO READ-7-SW.                                         WCOMP099
+01674      GOBACK.                                                      WCOMP099
+01675                                                                   WCOMP099
+01676 * OPEN DISK3 IF FILE ON DISK                                      WCOMP099
+01677                                                                   WCOMP099
+01678  REAL-OPEN-OUT-7.                                                 WCOMP099
+01679      IF F7-OPEN = 1                                               WCOMP099
+01680         CLOSE DISK-3.                                             WCOMP099
+01681      OPEN OUTPUT DISK-3.                                          WCOMP099
+01682      MOVE 1 TO F7-OPEN.                                           WCOMP099
+01683                                                                   WCOMP099
+01684  REAL-OPEN-DONE-7.                                                WCOMP099
+01685      GOBACK.                                                      WCOMP099
+01686                                                                   WCOMP099
+01687 ***************************************************************** WCOMP099
+01688  CLOSE-ALL-FILES.                                                 WCOMP099
+01689      IF F1-OPEN = 1 CLOSE DISK-1.                                 WCOMP099
+01690      IF F2-OPEN = 1 CLOSE DISK-2.                                 WCOMP099
+01691      IF F3-OPEN = 1 CLOSE WORK-DATA.                              WCOMP099
+01692      IF F4-OPEN = 1 CLOSE WORK-FLE1.                              WCOMP099
+01693      IF F5-OPEN = 1 CLOSE WORK-FLE2.                              WCOMP099
+01694      IF F6-OPEN = 1 CLOSE UPDT-DATA.                              WCOMP099
+01695      IF F7-OPEN = 1 CLOSE DISK-3.                                 WCOMP099
+01696  EXIT-CLOSE.                                                      WCOMP099
+01697      EXIT.                                                        WCOMP099
+01698  LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                WCOMP099
+01699      CALL 'ILBOABN0' USING LCP-ABND-CODE.                         WCOMP099

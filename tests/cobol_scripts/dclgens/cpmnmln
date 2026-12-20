@@ -1,0 +1,35 @@
+      ******************************************************************        
+      * DCLGEN TABLE(CPM_NAMELINE)                                     *        
+      *        LIBRARY(TC1.DB2.SRCLIB(CPMNMLN))                        *        
+      *        ACTION(REPLACE)                                         *        
+      *        LANGUAGE(COBOL)                                         *        
+      *        QUOTE                                                   *        
+      * ... IS THE DCLGEN COMMAND THAT MADE THE FOLLOWING STATEMENTS   *        
+      ******************************************************************        
+           EXEC SQL DECLARE CPM_NAMELINE TABLE                                  
+           ( POL_NUM                        CHAR(10) NOT NULL,                  
+             POL_TERM                       SMALLINT NOT NULL,                  
+             TRANS_EFF_DATE                 DATE NOT NULL,                      
+             TRANS_SER_NUM                  SMALLINT NOT NULL,                  
+             OFF_TRANS_SER_NUM              SMALLINT,                           
+             SUBINSD_SEQ_NBR                CHAR(3) NOT NULL,                   
+             LINE_NBR_ID                    CHAR(3) NOT NULL,                   
+             INSD_NAME_TEXT                 VARCHAR(35) NOT NULL                
+           ) END-EXEC.                                                          
+      ******************************************************************        
+      * COBOL DECLARATION FOR TABLE CPM_NAMELINE                       *        
+      ******************************************************************        
+       01  DCLCPM-NAMELINE.                                                     
+           10 POL-NUM              PIC X(10).                                   
+           10 POL-TERM             PIC S9(4) USAGE COMP.                        
+           10 TRANS-EFF-DATE       PIC X(10).                                   
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.                        
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.                        
+           10 SUBINSD-SEQ-NBR      PIC X(3).                                    
+           10 LINE-NBR-ID          PIC X(3).                                    
+           10 INSD-NAME-TEXT.                                                   
+              49 INSD-NAME-TEXT-LEN  PIC S9(4) USAGE COMP.                      
+              49 INSD-NAME-TEXT-TEXT  PIC X(35).                                
+      ******************************************************************        
+      * THE NUMBER OF COLUMNS DESCRIBED BY THIS DECLARATION IS 8       *        
+      ******************************************************************        

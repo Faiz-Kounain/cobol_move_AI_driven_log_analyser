@@ -1,0 +1,289 @@
+00001  IDENTIFICATION DIVISION.                                         07/13/01
+00002  PROGRAM-ID.     CLSWCU90.                                        CLSWCU90
+00003  DATE-WRITTEN.   MAY 15, 2001.                                    01 LV002
+00004  DATE-COMPILED.                                                   CLSWCU90
+00005                                                                   CLSWCU90
+00006 ******************************************************************CLSWCU90
+00007 * ************************************************************** *CLSWCU90
+00008 * *                                                            * *CLSWCU90
+00009 * *                 C  L  S  W  C  U  9  0                     * *CLSWCU90
+00010 * *                                                            * *CLSWCU90
+00011 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU90
+00012 * *                                                            * *CLSWCU90
+00013 * *  >  PRODUCE TOTAL PREMIUM RECORD COUNT REPORT FROM         * *CLSWCU90
+00014 * *     ACCUMULATOR IN  CWCUSCNT                               * *CLSWCU90
+00015 * *                                                            * *CLSWCU90
+00016 * *     CALLED FROM : CLSWCU01                                 * *CLSWCU90
+00017 * *                                                            * *CLSWCU90
+00018 * *                                              DB2 : N       * *CLSWCU90
+00019 * *                                                    NCAL    * *CLSWCU90
+00020 * ************************************************************** *CLSWCU90
+00021 ******************************************************************CLSWCU90
+00022                                                                   CLSWCU90
+00023 ******************************************************************CLSWCU90
+00024 *  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *CLSWCU90
+00025 ******************************************************************CLSWCU90
+00026 *  05/01     24924 YK  NEW PROGRAM                               *CLSWCU90
+00027 *2025/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *        
+      *                 RECOMPILE MODULE AND RELINK                    *        
+00027 ******************************************************************CLSWCU90
+00028                                                                   CLSWCU90
+00029                                                                   CLSWCU90
+00030  ENVIRONMENT DIVISION.                                            CLSWCU90
+00031  CONFIGURATION SECTION.                                           CLSWCU90
+00032                                                                   CLSWCU90
+00033 *SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           CLSWCU90
+00034  SOURCE-COMPUTER.     IBM-370-3081.                               CLSWCU90
+00035  OBJECT-COMPUTER.     IBM-370-3081.                               CLSWCU90
+00036                                                                   CLSWCU90
+00037 ***----------------------------------------------------------***  CLSWCU90
+00038                                                                   CLSWCU90
+00039  INPUT-OUTPUT SECTION.                                            CLSWCU90
+00040  FILE-CONTROL.                                                    CLSWCU90
+00041                                                                   CLSWCU90
+00042      SELECT  PREMIUM-COUNT-REPORT   ASSIGN TO  COUNTRPT           CLSWCU90
+00043              FILE STATUS    IS  PREM-COUNT-STATUS.                CLSWCU90
+00044                                                                   CLSWCU90
+00045                                                                   CLSWCU90
+00046  DATA DIVISION.                                                   CLSWCU90
+00047  FILE SECTION.                                                    CLSWCU90
+00048                                                                   CLSWCU90
+00049 **************************                                        CLSWCU90
+00050 *  PREMIUM COUNT REPORT  *                                        CLSWCU90
+00051 **************************                                        CLSWCU90
+00052                                                                   CLSWCU90
+00053  FD  PREMIUM-COUNT-REPORT                                         CLSWCU90
+00054      LABEL RECORDS ARE OMITTED                                    CLSWCU90
+00055      RECORD CONTAINS 132 CHARACTERS.                              CLSWCU90
+00056                                                                   CLSWCU90
+00057  01  PREMIUM-COUNT-REC.                                           CLSWCU90
+00058      05  FILLER                       PIC X(132).                 CLSWCU90
+00059                                                                   CLSWCU90
+00060                                                              EJECTCLSWCU90
+00061 ******************************************************************CLSWCU90
+00062 ***       W O R K I N G - S T O R A G E   S E C T I O N        ***CLSWCU90
+00063 ******************************************************************CLSWCU90
+00064                                                                   CLSWCU90
+00065  WORKING-STORAGE SECTION.                                         CLSWCU90
+00066                                                                   CLSWCU90
+00067  01  WORKING-STORAGE-LABEL       PIC X(36)     VALUE              CLSWCU90
+00068      'CLSWCU90 WORKING STORAGE STARTS HERE'.                      CLSWCU90
+00069                                                                   CLSWCU90
+00070  01  MODULE-NAME                 PIC X(08)     VALUE 'CLSWCU90'.  CLSWCU90
+00071                                                                   CLSWCU90
+00072                                                                   CLSWCU90
+00073 ***------------------  EXTERNAL  FIELDS  ----------------------***CLSWCU90
+00074                                                                   CLSWCU90
+00075  01  EXTERNAL-CODES               IS EXTERNAL.                    CLSWCU90
+00076      05  EX-ERROR-CODE            PIC X(01).                      CLSWCU90
+00077          88  NO-ERRORS            VALUE 'N'.                      CLSWCU90
+00078          88  FATAL-ERROR          VALUE 'Y'.                      CLSWCU90
+00079                                                                   CLSWCU90
+00080                                                                   CLSWCU90
+00081      COPY  CWCUSDAT.                                              CLSWCU90
+00082                                                                   CLSWCU90
+00083      COPY  CWCUSERR.                                              CLSWCU90
+00084                                                                   CLSWCU90
+00085      COPY  CWCUSCNT.                                              CLSWCU90
+00086                                                                   CLSWCU90
+00087 ***------------------------------------------------------------***CLSWCU90
+00088                                                                   CLSWCU90
+00089  01  PREM-COUNT-STATUS                PIC  X(02).                 CLSWCU90
+00090  01  PREM-COUNT-STATUS-R     REDEFINES  PREM-COUNT-STATUS         CLSWCU90
+00091                                       PIC 9(02).                  CLSWCU90
+00092                                                                   CLSWCU90
+00093  01  MISC-FIELDS.                                                 CLSWCU90
+00094      05  NO-OF-LINES                  PIC  9(02) VALUE ZERO.      CLSWCU90
+00095                                                                   CLSWCU90
+00096  01  WORK-FIELDS.                                                 CLSWCU90
+00097      05  WORK-FILLER                  PIC X(136) VALUE SPACES.    CLSWCU90
+00098      05  PREMIUM-RPT                  PIC  X(19) VALUE            CLSWCU90
+00099                    'REPORT=RCLSM8101001'.                            CL**2
+00100                                                                   CLSWCU90
+00101 ******************************************************************CLSWCU90
+00102 *         R  E  P  O  R  T             L  I  N  E  S             *CLSWCU90
+00103 ******************************************************************CLSWCU90
+00104                                                                   CLSWCU90
+00105  01  HEADINGS.                                                    CLSWCU90
+00106      05  HEADING-1.                                               CLSWCU90
+00107          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU90
+00108          10  FILLER                   PIC X(17)  VALUE            CLSWCU90
+00109                    'RUN DATE.........'.                           CLSWCU90
+00110          10  HDG-RUN-DATE             PIC X(10)  VALUE SPACES.    CLSWCU90
+00111          10  FILLER                   PIC X(23)  VALUE SPACES.    CLSWCU90
+00112          10  HDG-COMPANY-NAME         PIC X(45)  VALUE            CLSWCU90
+00113              'SELECTIVE INSURANCE GROUP, INC.              '.     CLSWCU90
+00114          10  FILLER                   PIC X(17)  VALUE SPACES.    CLSWCU90
+00115          10  HDG-REPORT               PIC X(19)  VALUE SPACES.    CLSWCU90
+00116                                                                   CLSWCU90
+00117      05  HEADING-2.                                               CLSWCU90
+00118          10  FILLER                   PIC X(01)  VALUE SPACE.     CLSWCU90
+00119          10  FILLER                   PIC X(17)  VALUE            CLSWCU90
+00120                    'VALUATION DATE...'.                           CLSWCU90
+00121          10  HDG-VAL-DATE             PIC X(07)  VALUE SPACES.    CLSWCU90
+00122          10  FILLER                   PIC X(88)  VALUE SPACES.    CLSWCU90
+00123          10  FILLER                   PIC X(05)  VALUE            CLSWCU90
+00124                    'PAGE '.                                       CLSWCU90
+00125          10  HDG-PAGE                 PIC ZZ9    VALUE ZEROES.    CLSWCU90
+00126          10  FILLER                   PIC X(11)  VALUE SPACES.    CLSWCU90
+00127                                                                   CLSWCU90
+00128      05  HEADING-PREM-REC-COUNT.                                  CLSWCU90
+00129          10  FILLER                   PIC X(45)  VALUE SPACES.    CLSWCU90
+00130          10  FILLER                   PIC X(43)  VALUE            CLSWCU90
+00131                'C L A S   -   WCOMP  PREMIUM  COUNT  REPORT'.     CLSWCU90
+00132          10  FILLER                   PIC X(44)  VALUE SPACES.    CLSWCU90
+00133                                                                   CLSWCU90
+00134 ***-----------------------------------------------------------*** CLSWCU90
+00135                                                                   CLSWCU90
+00136  01  DETAIL-LINE.                                                 CLSWCU90
+00137      05  COUNT-DETAIL-LINE.                                       CLSWCU90
+00138          10  FILLER                   PIC X(20)  VALUE SPACES.    CLSWCU90
+00139          10  DETAIL-DESC              PIC X(27)  VALUE SPACES.    CLSWCU90
+00140          10  FILLER                   PIC X(09)  VALUE            CLSWCU90
+00141                    ' ....... '.                                   CLSWCU90
+00142          10  DETAIL-COUNT             PIC ZZZ,ZZZ,ZZ9.            CLSWCU90
+00143          10  FILLER                   PIC X(65)  VALUE SPACES.    CLSWCU90
+00144                                                                   CLSWCU90
+00145                                                                   CLSWCU90
+00146                                                              EJECTCLSWCU90
+00147 ******************************************************************CLSWCU90
+00148 *            ***************************************             *CLSWCU90
+00149 *            * P R O C E D U R E   D I V I S I O N *             *CLSWCU90
+00150 *            ***************************************             *CLSWCU90
+00151 ******************************************************************CLSWCU90
+00152                                                                   CLSWCU90
+00153  PROCEDURE DIVISION.                                              CLSWCU90
+00154                                                                   CLSWCU90
+00155 ******************************************************************CLSWCU90
+00156 *                   0 0 0 0 - M A I N L I N E                    *CLSWCU90
+00157 *                                                                *CLSWCU90
+00158 ******************************************************************CLSWCU90
+00159                                                                   CLSWCU90
+00160  0000-MAINLINE.                                                   CLSWCU90
+00161                                                                   CLSWCU90
+00162      PERFORM  0500-INITIALIZE.                                    CLSWCU90
+00163                                                                   CLSWCU90
+00164      PERFORM  1000-WRITE-PREM-COUNT-REPORT.                       CLSWCU90
+00165                                                                   CLSWCU90
+00166      PERFORM  3000-CLOSE-PREM-COUNT-REPORT.                       CLSWCU90
+00167                                                                   CLSWCU90
+00168      GOBACK.                                                      CLSWCU90
+00169                                                                   CLSWCU90
+00170                                                                   CLSWCU90
+00171 ******************************************************************CLSWCU90
+00172 *                   0 5 0 0 - I N I T I A L I Z E                *CLSWCU90
+00173 *                                                                *CLSWCU90
+00174 ******************************************************************CLSWCU90
+00175                                                                   CLSWCU90
+00176  0500-INITIALIZE.                                                 CLSWCU90
+00177                                                                   CLSWCU90
+00178      MOVE  CNTL-RUN-DATE                TO  HDG-RUN-DATE.         CLSWCU90
+00179                                                                   CLSWCU90
+00180      MOVE  VALUATION-DATE               TO  HDG-VAL-DATE.         CLSWCU90
+00181                                                                   CLSWCU90
+00182      OPEN OUTPUT  PREMIUM-COUNT-REPORT.                           CLSWCU90
+00183                                                                   CLSWCU90
+00184      IF  PREM-COUNT-STATUS   NOT EQUAL  ZERO                      CLSWCU90
+00185          SET  FATAL-ERROR            TO  TRUE                     CLSWCU90
+00186          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU90
+00187          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU90
+00188          MOVE  PREM-COUNT-STATUS     TO  EI-US-FILE-STATUS        CLSWCU90
+00189          MOVE  'PREMIUM-COUNT-REPT'  TO  EI-US-SQL-OPERATION      CLSWCU90
+00190          DISPLAY '***********************************'            CLSWCU90
+00191          DISPLAY 'ERROR OPENING PREMIUM-COUNT-REPORT'             CLSWCU90
+00192          DISPLAY 'FILE STATUS IS ' PREM-COUNT-STATUS              CLSWCU90
+00193          DISPLAY '***********************************'            CLSWCU90
+00194          PERFORM 9900-FILE-ERROR                                  CLSWCU90
+00195      END-IF.                                                      CLSWCU90
+00196                                                                   CLSWCU90
+00197 ***-----------------------------------------------------------*** CLSWCU90
+00198                                                                   CLSWCU90
+00199                                                                   CLSWCU90
+00200 ******************************************************************CLSWCU90
+00201 *    1 0 0 0 - W R I T E - P R E M - C O U N T - R E P O R T     *CLSWCU90
+00202 *                                                                *CLSWCU90
+00203 ******************************************************************CLSWCU90
+00204                                                                   CLSWCU90
+00205  1000-WRITE-PREM-COUNT-REPORT.                                    CLSWCU90
+00206                                                                   CLSWCU90
+00207      MOVE  PREMIUM-RPT            TO  HDG-REPORT.                 CLSWCU90
+00208      MOVE  HEADING-1              TO  PREMIUM-COUNT-REC.          CLSWCU90
+00209      PERFORM  2000-WRITE-REPORT-LINES.                            CLSWCU90
+00210                                                                   CLSWCU90
+00211      MOVE  1                      TO  HDG-PAGE.                   CLSWCU90
+00212      MOVE  HEADING-2              TO  PREMIUM-COUNT-REC.          CLSWCU90
+00213      MOVE  1                      TO  NO-OF-LINES.                CLSWCU90
+00214      PERFORM  2000-WRITE-REPORT-LINES.                            CLSWCU90
+00215                                                                   CLSWCU90
+00216      MOVE  HEADING-PREM-REC-COUNT TO  PREMIUM-COUNT-REC.          CLSWCU90
+00217      MOVE  3                      TO  NO-OF-LINES.                CLSWCU90
+00218      PERFORM  2000-WRITE-REPORT-LINES.                            CLSWCU90
+00219                                                                   CLSWCU90
+00220 ***==================                                             CLSWCU90
+00221                                                                   CLSWCU90
+00222      MOVE  'TOTAL PREMIUM RECORD COUNT '   TO  DETAIL-DESC.       CLSWCU90
+00223      MOVE  EXT-PREMIUM-REC-CNT             TO  DETAIL-COUNT.      CLSWCU90
+00224      MOVE  COUNT-DETAIL-LINE               TO  PREMIUM-COUNT-REC. CLSWCU90
+00225      MOVE  5                               TO  NO-OF-LINES.       CLSWCU90
+00226      PERFORM  2000-WRITE-REPORT-LINES.                            CLSWCU90
+00227                                                                   CLSWCU90
+00228                                                                   CLSWCU90
+00229 ******************************************************************CLSWCU90
+00230 *         2 0 0 0 - W R I T E - R E P O R T - L I N E S          *CLSWCU90
+00231 *                                                                *CLSWCU90
+00232 ******************************************************************CLSWCU90
+00233                                                                   CLSWCU90
+00234  2000-WRITE-REPORT-LINES.                                         CLSWCU90
+00235                                                                   CLSWCU90
+00236      WRITE PREMIUM-COUNT-REC    AFTER ADVANCING   NO-OF-LINES.    CLSWCU90
+00237                                                                   CLSWCU90
+00238      IF  PREM-COUNT-STATUS     NOT EQUAL   ZERO                   CLSWCU90
+00239          SET  FATAL-ERROR            TO  TRUE                     CLSWCU90
+00240          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU90
+00241          DISPLAY '==============================================' CLSWCU90
+00242          DISPLAY '==  ERROR WRITING TO PREMIUM-COUNT-REPORT   ==' CLSWCU90
+00243          DISPLAY '==  REC : '  PREMIUM-COUNT-REC                  CLSWCU90
+00244          DISPLAY '==  FILE STATUS = ' PREM-COUNT-STATUS           CLSWCU90
+00245                                      '                        ==' CLSWCU90
+00246          DISPLAY '==============================================' CLSWCU90
+00247          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU90
+00248          MOVE  PREM-COUNT-STATUS     TO  EI-US-FILE-STATUS        CLSWCU90
+00249          MOVE  'PREMIUM-COUNT-REPT'  TO  EI-US-SQL-OPERATION      CLSWCU90
+00250          PERFORM 9900-FILE-ERROR                                  CLSWCU90
+00251      END-IF.                                                      CLSWCU90
+00252                                                                   CLSWCU90
+00253                                                                   CLSWCU90
+00254 ******************************************************************CLSWCU90
+00255 *     3 0 0 0 - C L O S E - P R E M - C O U N T - R E P O R T    *CLSWCU90
+00256 *                                                                *CLSWCU90
+00257 ******************************************************************CLSWCU90
+00258                                                                   CLSWCU90
+00259  3000-CLOSE-PREM-COUNT-REPORT.                                    CLSWCU90
+00260                                                                   CLSWCU90
+00261      CLOSE  PREMIUM-COUNT-REPORT.                                 CLSWCU90
+00262                                                                   CLSWCU90
+00263      IF  PREM-COUNT-STATUS     NOT EQUAL   ZERO                   CLSWCU90
+00264          SET  FATAL-ERROR            TO  TRUE                     CLSWCU90
+00265          INITIALIZE  ERROR-INFORMATION-US-RECORD                  CLSWCU90
+00266          DISPLAY '==============================================' CLSWCU90
+00267          DISPLAY '==  ERROR  CLOSING  PREMIUM-COUNT-REPORT    ==' CLSWCU90
+00268          DISPLAY '==  FILE STATUS = ' PREM-COUNT-STATUS           CLSWCU90
+00269                                      '                        ==' CLSWCU90
+00270          DISPLAY '==============================================' CLSWCU90
+00271          MOVE  '00'                  TO  EI-US-FILLER             CLSWCU90
+00272          MOVE  PREM-COUNT-STATUS     TO  EI-US-FILE-STATUS        CLSWCU90
+00273          MOVE  'PREMIUM-COUNT-REPT'  TO  EI-US-SQL-OPERATION      CLSWCU90
+00274          PERFORM 9900-FILE-ERROR                                  CLSWCU90
+00275      END-IF.                                                      CLSWCU90
+00276                                                                   CLSWCU90
+00277 ***************************************************************** CLSWCU90
+00278 *  9 9 0 0 - F I L E - E R R O R                                * CLSWCU90
+00279 *                                                               * CLSWCU90
+00280 *        CALLED WHEN A FILE STATUS ERROR OCCURS                 * CLSWCU90
+00281 ***************************************************************** CLSWCU90
+00282                                                                   CLSWCU90
+00283  9900-FILE-ERROR.                                                 CLSWCU90
+00284                                                                   CLSWCU90
+00285      CALL 'CLSWCU99'            USING  WORK-FILLER                CLSWCU90
+00286                                        MODULE-NAME.               CLSWCU90
+00287                                                                   CLSWCU90

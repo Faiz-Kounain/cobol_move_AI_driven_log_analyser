@@ -1,0 +1,29 @@
+003230* CARRIERS                                                                
+003240 01  CARRIERS.                                                            
+003250     02  CARRIER-RECD.                                                    
+003260         05  FILLER  PIC X(28) VALUE                                      
+003270             '03SELECTIVE/S CAROLINA 23957'.                              
+003280         05  FILLER  PIC X(28) VALUE                                      
+003290             '05SELECTIVE/SOUTHEAST  20583'.                              
+003300         05  FILLER  PIC X(28) VALUE                                      
+003310             '06SELECTIVE/AMERICA    11169'.                              
+003320         05  FILLER  PIC X(28) VALUE                                      
+003330             '08SELECTIVE WAY        11606'.                              
+003331*RTS-1364060-BEG                                                          
+003332         05  FILLER  PIC X(28) VALUE                                      
+003333             '18SELECTIVE/NEW YORK   15741'.                              
+003335         05  FILLER  PIC X(28) VALUE                                      
+003336             '23SELECTIVE/N ENGLAND  59701'.                              
+003337         05  FILLER  PIC X(28) VALUE                                      
+003338             '26SELECTIVE/CASUALTY   48046'.                              
+003339         05  FILLER  PIC X(28) VALUE                                      
+003340             '27SELECTIVE/FIRE & CAS 77661'.                              
+003341*RTS-1364060-END                                                          
+003342     02  CARRIER-TBL REDEFINES CARRIER-RECD                               
+003343*RTS-1364060-BEG                                                          
+003350*        OCCURS 5 INDEXED BY CAR-IDX.                                     
+003351         OCCURS 8 INDEXED BY CAR-IDX.                                     
+003352*RTS-1364060-END                                                          
+003360         05  CARRIER-CO         PIC X(02).                                
+003370         05  CARRIER-CO-NAME    PIC X(21).                                
+003380         05  CARRIER-ID-NO      PIC X(05).                                

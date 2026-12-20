@@ -1,0 +1,51 @@
+      ******************************************************************
+      * DCLGEN TABLE(CPM_WCOMP_CL_COV)                                 *
+      ******************************************************************
+           EXEC SQL DECLARE CPM_WCOMP_CL_COV TABLE
+           ( POL_NUM                        CHAR(10) NOT NULL,
+             POL_TERM                       SMALLINT NOT NULL,
+             TRANS_EFF_DATE                 DATE NOT NULL,
+             TRANS_SER_NUM                  SMALLINT NOT NULL,
+             OFF_TRANS_SER_NUM              SMALLINT,
+             COV_STATE_CODE                 CHAR(2) NOT NULL,
+             INSD_LOC_CODE                  CHAR(3) NOT NULL,
+             INSD_SUBLOC_CODE               CHAR(3) NOT NULL,
+             CLASS_CODE                     CHAR(4) NOT NULL,
+             CLASS_CODE_SEQ_NO              SMALLINT NOT NULL,
+             PERIOD_CODE                    CHAR(1) NOT NULL,
+             PER_CAPITA_CODE                CHAR(1) NOT NULL,
+             PREMIUM_BASIS_AMT              DECIMAL(9, 0) NOT NULL,
+             RATE                           DECIMAL(6, 2) NOT NULL,
+             RATE_PER                       DECIMAL(3, 2) NOT NULL,
+             PREM_ADJ_AMT                   DECIMAL(11, 2) NOT NULL,
+             PROC_TYPE_IND                  CHAR(1) NOT NULL,
+             CLASS_USL_AND_LW               CHAR(1) NOT NULL,
+             LS_AND_HW_FACT                 DECIMAL(4, 3) NOT NULL,
+             FURLOUGHED_PAYROLL             DECIMAL(9, 0) NOT NULL,
+             FCLASS_IND                     CHAR(1) NOT NULL
+           ) END-EXEC.
+      ******************************************************************
+      * COBOL DECLARATION FOR TABLE CPM_WCOMP_CL_COV                   *
+      ******************************************************************
+       01  DCLCPM-WCOMP-CL-COV.
+           10 POL-NUM              PIC X(10).
+           10 POL-TERM             PIC S9(4) USAGE COMP.
+           10 TRANS-EFF-DATE       PIC X(10).
+           10 TRANS-SER-NUM        PIC S9(4) USAGE COMP.
+           10 OFF-TRANS-SER-NUM    PIC S9(4) USAGE COMP.
+           10 COV-STATE-CODE       PIC X(2).
+           10 INSD-LOC-CODE        PIC X(3).
+           10 INSD-SUBLOC-CODE     PIC X(3).
+           10 CLASS-CODE           PIC X(4).
+           10 CLASS-CODE-SEQ-NO    PIC S9(4) USAGE COMP.
+           10 PERIOD-CODE          PIC X(1).
+           10 PER-CAPITA-CODE      PIC X(1).
+           10 PREMIUM-BASIS-AMT    PIC S9(9)V USAGE COMP-3.
+           10 RATE                 PIC S9(4)V9(2) USAGE COMP-3.
+           10 RATE-PER             PIC S9(1)V9(2) USAGE COMP-3.
+           10 PREM-ADJ-AMT         PIC S9(9)V9(2) USAGE COMP-3.
+           10 PROC-TYPE-IND        PIC X(1).
+           10 CLASS-USL-AND-LW     PIC X(1).
+           10 LS-AND-HW-FACT       PIC S9(1)V9(3) USAGE COMP-3.
+           10 FURLOUGHED-PAYROLL   PIC S9(9)V USAGE COMP-3.
+           10 FCLASS-IND           PIC X(1).

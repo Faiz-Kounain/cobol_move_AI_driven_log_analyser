@@ -1,0 +1,1132 @@
+00001  ID DIVISION.                                                     04/27/12
+00002  PROGRAM-ID. R88284WC.                                            WCOMP084
+00003 *              PROGRAM CONVERTED BY                               11 LV019
+00004 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP084
+00005 *              CONVERSION DATE 05/28/97 01:40:47.                 WCOMP084
+00006 *AUTHOR. ROB FRANK.                                               WCOMP084
+00007 *DATE-COMPILED.                                                   WCOMP084
+00008 *REMARKS.        *****  VERSION  08  *****.                       WCOMP084
+00009 ***************************************************************** WCOMP084
+00010 *    OS CONVERSION -  10/6/83                                     WCOMP084
+00011 *    CATALOG NAME  -  WCOMP084.                                   WCOMP084
+00012 *    PROGRAM NAME  -  SORT STOCK PRINTS.                          WCOMP084
+00013 *    PROCESSING    -  THIS MODULE SORTS ALL WORKERS COMP REPORTS  WCOMP084
+00014 *                     THAT ARE PRINTED ON STOCK PAPER FOR UNIT    WCOMP084
+00015 *                     REPORTING.                                  WCOMP084
+00016 ***************************************************************** WCOMP084
+00017 *    05/16/78 - B.KISAC - SOURCE CODE DOCUMENTED.                 WCOMP084
+00018 *    08/23/78 - E.MANAK - CHUBB CHANGE.                           WCOMP084
+00019 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP084
+00020 *    06/28/79 -SPM 8/79 - E.MANAK - CHG FLAT CANC TO STOCK REPORT.WCOMP084
+00021 *    W/O 6720 - PROD 01/03/83 - PSU 01/17/83 - S. FRANEK          WCOMP084
+00022 *        STOCK REPORT - INCENTIVE DIVIDEND PLAN.                  WCOMP084
+00023 *S15756 - ADD BRANCH TO TX44 & INCENTIVE REPORTS.     M. HAMMELL  WCOMP084
+00024 *S19305 - INCENTIVE DIVIDEND POLICY ENHANCEMENTS.     M. HAMMELL  WCOMP084
+00025 *S20776 - SUPPRESS PRTING OF CHG SLIPS FOR INCENTIVE. M. HAMMELL  WCOMP084
+00026 *S20644 - ALLOW FOR ILLINOIS.                         M.P.MISHRA  WCOMP084
+00027 *S21993 - ALLOW FOR IOWA.                             K. ASHA     WCOMP084
+00028 *S21994 - ALLOW FOR INDIANA.                          M.P.MISHRA  WCOMP084
+00029 *S22486/22697 - ALLOW DIVIDEND PLANS OF A,B,E,F.      M. HAMMELL  WCOMP084
+00030 *S20302 - CHANGE BRANCH NAMES ON INCENTIVE REPORT.    Y. KANEPS      CL**2
+00031 *S23434 - MODIFY UNREPORTED CLAIMS REPORT.            Y. KANEPS      CL**3
+00032 *S22313 - EXPAND CLAIM NUMBER TO 8 POSITIONS.         Y. KANEPS      CL**4
+00033 *S24349 - REGION NAME CHANGES.                        Y. KANEPS      CL**5
+00034 *S24924 - ALLOW FOR MULTI-STATE POLICIES.             Y. KANEPS      CL**6
+00035 *S26832 - ADD RETRO IND TO INCENTIVE DIVIDEND REPORT. Y. KANEPS      CL**7
+00036 *S26886 - ALLOW FOR FLORIDA - SHRS.                   Y. KANEPS      CL**8
+00037 *S27700 - TURN OFF DISPLAY FOR PRT-REC.               Y. KANEPS      CL**9
+00038 * 04/12  1313810  11    RT   CLASS CODE SHOWING NO EXPOSURE ON UNI   CL*16
+00039                                                                      CL*16
+00040 ***************************************************************** WCOMP084
+00041  ENVIRONMENT DIVISION.                                            WCOMP084
+00042  CONFIGURATION SECTION.                                           WCOMP084
+00043  SOURCE-COMPUTER. IBM-370-3031.                                   WCOMP084
+00044  OBJECT-COMPUTER. IBM-370-3031.                                   WCOMP084
+00045  INPUT-OUTPUT SECTION.                                            WCOMP084
+00046  FILE-CONTROL.                                                    WCOMP084
+00047                                                                   WCOMP084
+00048 *    SELECT IN-FILE1 ASSIGN TO SYS023-DA-3330-S-INFILE1.          WCOMP084
+00049 *    SELECT IN-FILE2 ASSIGN TO SYS023-DA-3330-S-INFILE2.          WCOMP084
+00050 *    SELECT PRT-FILE ASSIGN TO SYS024-DA-3330-S-PRTFILE.          WCOMP084
+00051 *    SELECT SORT-FILE ASSIGN TO 3 SYS001-DA-3330-S-SORTWK1.       WCOMP084
+00052                                                                   WCOMP084
+00053      SELECT IN-FILE1   ASSIGN TO  INFILE1.                        WCOMP084
+00054      SELECT IN-FILE2   ASSIGN TO  INFILE2.                        WCOMP084
+00055      SELECT PRT-FILE   ASSIGN TO  PRTFILE.                        WCOMP084
+00056      SELECT SORT-FILE  ASSIGN TO  SORTWK01                        WCOMP084
+00057                                   SORTWK02                        WCOMP084
+00058                                   SORTWK03.                       WCOMP084
+00059 *    SELECT CHARGE-FILE  ASSIGN  TO  CHRGFLE.                     WCOMP084
+00060                                                                   WCOMP084
+00061  DATA DIVISION.                                                   WCOMP084
+00062  FILE SECTION.                                                    WCOMP084
+00063                                                                   WCOMP084
+00064 **********                                                        WCOMP084
+00065 * PRINT FILE FROM WCOMP081 - INPUT-DISK - 150 CHARACTERS          WCOMP084
+00066 **********                                                        WCOMP084
+00067  FD  IN-FILE1                                                     WCOMP084
+00068 *    BLOCK CONTAINS 20 RECORDS.                                   WCOMP084
+00069      BLOCK CONTAINS 0 RECORDS.                                    WCOMP084
+00070  01  IN-REC1                             PIC X(150).              WCOMP084
+00071                                                                   WCOMP084
+00072 **********                                                        WCOMP084
+00073 * STOCK PRINT FILE - INPUT DISK - 150 CHARACTERS                  WCOMP084
+00074 **********                                                        WCOMP084
+00075  FD  IN-FILE2                                                     WCOMP084
+00076 *    BLOCK CONTAINS 20 RECORDS.                                   WCOMP084
+00077      BLOCK CONTAINS 0 RECORDS.                                    WCOMP084
+00078  01  IN-REC2                             PIC X(150).              WCOMP084
+00079                                                                   WCOMP084
+00080 **********                                                        WCOMP084
+00081 * PRINT FORMAT FILE - OUTPUT DISK - 134 CHARACTERS                WCOMP084
+00082 **********                                                        WCOMP084
+00083  FD  PRT-FILE                                                     WCOMP084
+00084 *    BLOCK CONTAINS 20 RECORDS.                                   WCOMP084
+00085      BLOCK CONTAINS 0 RECORDS.                                    WCOMP084
+00086  01  PRT-REC                             PIC X(134).              WCOMP084
+00087                                                                   WCOMP084
+00088 **********                                                        WCOMP084
+00089 **  PRINT FILE FOR CHARGE SLIPS - INCENTIVE DIVIDEND POLICIES     WCOMP084
+00090 **********                                                        WCOMP084
+00091 *FD  CHARGE-FILE                                                  WCOMP084
+00092 *    RECORDING MODE F                                             WCOMP084
+00093 *    LABEL RECORDS ARE STANDARD                                   WCOMP084
+00094 *    BLOCK CONTAINS 0 RECORDS.                                    WCOMP084
+00095 *                                                                 WCOMP084
+00096 *01  CHARGE-REC                  PIC X(54).                       WCOMP084
+00097                                                                   WCOMP084
+00098                                                                   WCOMP084
+00099 **********                                                        WCOMP084
+00100 * SORT FILE (FOR STOCK PRINT FILE) - 150 CHARACTERS               WCOMP084
+00101 **********                                                        WCOMP084
+00102  SD  SORT-FILE                                                    WCOMP084
+00103                                .                                  WCOMP084
+00104  01  SORT-REC.                                                    WCOMP084
+00105      03  S-KEY.                                                   WCOMP084
+00106          05  S-REPORT-TYPE               PIC X.                   WCOMP084
+00107          05  S-OFFICE                    PIC X.                   WCOMP084
+00108          05  S-BRANCH                    PIC XX.                  WCOMP084
+00109          05  S-EFF-YR-MO                 PIC X(4).                WCOMP084
+00110          05  S-POLICY                    PIC X(10).               WCOMP084
+00111      03  FILLER REDEFINES S-KEY.                                  WCOMP084
+00112 *Y2K     05  S-KEY1                      PIC X(8).                WCOMP084
+00113          05  S-KEY1.                                              WCOMP084
+00114              10  S-KEY1-P1               PIC X(4).                WCOMP084
+00115              10  S-KEY1-P2               PIC X(2).                WCOMP084
+00116              10  S-KEY1-P3               PIC X(2).                WCOMP084
+00117          05  S-FILLER                    PIC X(3).                WCOMP084
+00118          05  S-KEY2                      PIC X(7).                WCOMP084
+00119      03  S-DATA                          PIC X(132).              WCOMP084
+00120 *Y2K                                                              WCOMP084
+00121      03  S-KEY1-CC                       PIC XX.                  WCOMP084
+00122                                                                   WCOMP084
+00123 ********************* WORKING STORAGE *************************** WCOMP084
+00124                                                                   WCOMP084
+00125  WORKING-STORAGE SECTION.                                         WCOMP084
+00126  01  LCP-ABND-CODE                 PIC S999 COMP VALUE +519.      WCOMP084
+00127  77  LCP-ONCTR-01                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00128  77  LCP-ONCTR-02                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00129  77  LCP-ONCTR-03                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00130  77  LCP-ONCTR-04                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00131  77  LCP-ONCTR-05                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00132  77  LCP-ONCTR-06                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00133  77  LCP-ONCTR-07                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00134  77  LCP-ONCTR-08                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00135  77  LCP-ONCTR-09                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00136  77  LCP-ONCTR-10                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00137  77  LCP-ONCTR-11                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00138  77  LCP-ONCTR-12                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00139  77  LCP-ONCTR-13                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00140  77  LCP-ONCTR-14                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00141  77  LCP-ONCTR-15                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00142  77  LCP-ONCTR-16                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00143  77  LCP-ONCTR-17                  PIC S9(8) COMP-3 VALUE ZERO.   WCOMP084
+00144  01  LCP-CURRENT-DATE-68.                                         WCOMP084
+00145      05  LCP-MONTH                 PIC X(2).                      WCOMP084
+00146      05  FILLER                    PIC X VALUE '/'.               WCOMP084
+00147      05  LCP-DAY1                  PIC X(2).                      WCOMP084
+00148      05  FILLER                    PIC X VALUE '/'.               WCOMP084
+00149      05  LCP-YEAR                  PIC X(2).                      WCOMP084
+00150  01  LCP-DATE-NEW-74.                                             WCOMP084
+00151      05  LCP-YEAR                  PIC X(2).                      WCOMP084
+00152      05  LCP-MONTH                 PIC X(2).                      WCOMP084
+00153      05  LCP-DAY1                  PIC X(2).                      WCOMP084
+00154                                                                   WCOMP084
+00155  77  PAGE-CTR                COMP-3  PIC S9(5)   VALUE +1.        WCOMP084
+00156  77  LINE-CTR                COMP-3  PIC S9(3)   VALUE +54.       WCOMP084
+00157  77  PREV-BRANCH                     PIC XX      VALUE SPACE.     WCOMP084
+00158  77  PARM-USER-CODE          COMP    PIC S9(4)   VALUE +0410.     WCOMP084
+00159  77  SORT-SIZE                       PIC S9(06)  VALUE +192000.   WCOMP084
+00160  77  PREV-PROD-BRANCH                PIC XX      VALUE SPACE.     WCOMP084
+00161                                                                   WCOMP084
+00162 *01  UNIT-STAT-CHARGE-SLIPS.                                      WCOMP084
+00163 *    05  CHARGE-SLIP-LINE-1.                                      WCOMP084
+00164 *        10  FILLER              PIC X(07)   VALUE SPACES.        WCOMP084
+00165 *        10  CS-CHARGE-DATE2.                                     WCOMP084
+00166 *            15  FILLER          PIC X(02).                       WCOMP084
+00167 *            15  CS-DATE2-H-1    PIC X(01).                       WCOMP084
+00168 *            15  FILLER          PIC X(02).                       WCOMP084
+00169 *            15  CS-DATE2-H-2    PIC X(01).                       WCOMP084
+00170 **           15  FILLER          PIC X(02).                       WCOMP084
+00171 *        10  FILLER              PIC X(5)    VALUE SPACES.        WCOMP084
+00172 *        10  CS-EXP-DATE2        PIC X(8).                        WCOMP084
+00173 *        10  FILLER              PIC X(8)    VALUE SPACES.        WCOMP084
+00174 *        10  CS-POLICY-NO2       PIC X(10).                       WCOMP084
+00175 *        10  FILLER              PIC X(2)    VALUE SPACES.        WCOMP084
+00176 *        10  CS-BRANCH2          PIC X(2).                        WCOMP084
+00177 *        10  FILLER              PIC X(4).                        WCOMP084
+00178 *    05  CHARGE-SLIP-LINE-2.                                      WCOMP084
+00179 *        10  FILLER              PIC X(05)   VALUE SPACES.        WCOMP084
+00180 *        10  CS-INSD-NAME2       PIC X(26).                       WCOMP084
+00181 *        10  FILLER              PIC X(08)   VALUE SPACES.        WCOMP084
+00182 *        10  CS-AGENT            PIC X(14).                       WCOMP084
+00183 *        10  FILLER              PIC X(01)   VALUE SPACES.        WCOMP084
+00184 *    05  CHARGE-SLIP-LINE-3.                                      WCOMP084
+00185 *        10  FILLER              PIC X(05)   VALUE SPACES.        WCOMP084
+00186 *        10  CS-FOR-WHOM2        PIC X(10).                       WCOMP084
+00187 *        10  FILLER              PIC X(14)   VALUE SPACES.        WCOMP084
+00188 *        10  CS-REASON2          PIC X(14).                       WCOMP084
+00189 ******** 10  FILLER              PIC X(11)   VALUE SPACES.        WCOMP084
+00190                                                                   WCOMP084
+00191  01  FILE-SWITCHES.                                               WCOMP084
+00192      03 INFILE1-SW                   PIC X(02)   VALUE 'CL'.      WCOMP084
+00193         88 INFILE1-CLOSED                        VALUE 'CL'.      WCOMP084
+00194         88 INFILE1-OPEN                          VALUE 'OP'.      WCOMP084
+00195      03 INFILE2-SW                   PIC X(02)   VALUE 'CL'.      WCOMP084
+00196         88 INFILE2-CLOSED                        VALUE 'CL'.      WCOMP084
+00197         88 INFILE2-OPEN                          VALUE 'OP'.      WCOMP084
+00198      03 PRTFILE                      PIC X(02)   VALUE 'CL'.      WCOMP084
+00199         88 PRTFILE-CLOSED                        VALUE 'CL'.      WCOMP084
+00200         88 PRTFILE-OPEN                          VALUE 'OP'.      WCOMP084
+00201      03 CHRGFILE                     PIC X(02)   VALUE 'CL'.      WCOMP084
+00202         88 CHRGFILE-CLOSED                       VALUE 'CL'.      WCOMP084
+00203         88 CHRGFILE-OPEN                         VALUE 'OP'.      WCOMP084
+00204                                                                   WCOMP084
+00205  01  RETURN-CODE-CONSTANTS.                                       WCOMP084
+00206      03  QSAM-ERROR-CODE.                                         WCOMP084
+00207          05  FILLER              PIC 9        VALUE 2.            WCOMP084
+00208          05  STATUS-CODE         PIC 99.                          WCOMP084
+00209          05  FILE-REL-POS        PIC 9.                           WCOMP084
+00210      03  QSAM-ERROR REDEFINES                                     WCOMP084
+00211              QSAM-ERROR-CODE     PIC S9(4).                       WCOMP084
+00212      03  SORT-ERROR              PIC S9(4)    VALUE 4841.         WCOMP084
+00213                                                                   WCOMP084
+00214 * WORK DATE                                                       WCOMP084
+00215  01  WORK-DATE.                                                   WCOMP084
+00216      03  WORK-MO                     PIC XX.                      WCOMP084
+00217      03  FILLER                      PIC X.                       WCOMP084
+00218      03  WORK-DAY                    PIC XX.                      WCOMP084
+00219      03  FILLER                      PIC X.                       WCOMP084
+00220      03  WORK-YEAR                   PIC XX.                      WCOMP084
+00221                                                                   WCOMP084
+00222  01  PREV-OFFICE                     PIC X.                       WCOMP084
+00223                                                                   WCOMP084
+00224 * 'A' REPORT HEADINGS                                             WCOMP084
+00225  01  HDR-A1.                                                      WCOMP084
+00226      02  FILLER  VALUE 'RUN DATE........'  PIC X(16).             WCOMP084
+00227      02  A1-DATE.                                                 WCOMP084
+00228          05  A1-MO                   PIC XX.                      WCOMP084
+00229          05  A1-DASH1                PIC X.                       WCOMP084
+00230          05  A1-DAY                  PIC XX.                      WCOMP084
+00231          05  A1-DASH2                PIC X.                       WCOMP084
+00232          05  A1-YR                   PIC XX.                      WCOMP084
+00233      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00234      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00235          'WORKERS COMPENSATION UNIT STAT DEPARTMEN'.              WCOMP084
+00236      02  HDR-A1-VALUE                     PIC X(40) VALUE         WCOMP084
+00237          'T  -  LOSS CORRECTION LISTING           '.              WCOMP084
+00238      02  FILLER                           PIC X(6)  VALUE SPACES. WCOMP084
+00239      02  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00240      02  A1-PAGE                     PIC ZZZZ.                    WCOMP084
+00241      02  FILLER                           PIC X(2)  VALUE SPACES. WCOMP084
+00242                                                                   WCOMP084
+00243  01  HDR-A2.                                                      WCOMP084
+00244      02  FILLER                           PIC X(47) VALUE         WCOMP084
+00245          ' DATE  POLICY             STATE                '.       WCOMP084
+00246      02  FILLER                           PIC X(85) VALUE SPACE.  WCOMP084
+00247                                                                   WCOMP084
+00248  01  HDR-A3                               PIC X(132) VALUE SPACE. WCOMP084
+00249                                                                   WCOMP084
+00250 **********                                                        WCOMP084
+00251 * 'B' REPORT HEADINGS                                             WCOMP084
+00252 **********                                                        WCOMP084
+00253  01  HDR-B1.                                                      WCOMP084
+00254      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00255      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00256          ' WORKMENS COMPENSATION LOSSES ON CANCELL'.              WCOMP084
+00257      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00258                'ED OR EXPIRED POLS. FROM  W605          '.        WCOMP084
+00259      02  B1-DATE.                                                 WCOMP084
+00260          05  B1-MO                   PIC XX.                      WCOMP084
+00261          05  B1-DASH1                PIC X.                       WCOMP084
+00262          05  B1-DAY                  PIC XX.                      WCOMP084
+00263          05  B1-DASH2                PIC X.                       WCOMP084
+00264          05  B1-YR                   PIC XX.                      WCOMP084
+00265      02  FILLER                           PIC X(2)  VALUE SPACES. WCOMP084
+00266      02  B1-OFF                       PIC X(17).                  WCOMP084
+00267      02  FILLER                           PIC X(5)  VALUE SPACES. WCOMP084
+00268      02  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00269      02  B1-PAGE                     PIC ZZZZ.                    WCOMP084
+00270                                                                   WCOMP084
+00271  01  HDR-B2.                                                      WCOMP084
+00272      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00273          '  POLICY    STATE  SETL. CLAIM    CLASS '.              WCOMP084
+00274      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00275          '  ACCIDENT   INDEMNITY   INDEMNITY      '.              WCOMP084
+00276      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00277          ' MEDICAL      MEDICAL   CLAIM     UND. R'.              WCOMP084
+00278      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00279          'PT.                                     '.              WCOMP084
+00280                                                                   WCOMP084
+00281  01  HDR-B3.                                                      WCOMP084
+00282      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00283          '    NO              OFF.   NO      CODE '.              WCOMP084
+00284      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00285          '    DATE      RESERVE      PAID         '.              WCOMP084
+00286      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00287          ' RESERVE       PAID     STATUS    YEAR D'.              WCOMP084
+00288      02  FILLER   PIC X(40)  VALUE                                WCOMP084
+00289          'UE                                      '.              WCOMP084
+00290                                                                   WCOMP084
+00291 **********                                                        WCOMP084
+00292 * 'C' REPORT HEADINGS                                             WCOMP084
+00293 **********                                                        WCOMP084
+00294  01  HDR-C1.                                                      WCOMP084
+00295      02  C1-DATE.                                                 WCOMP084
+00296          05  C1-MO                    PIC XX.                     WCOMP084
+00297          05  C1-DASH1                 PIC X.                      WCOMP084
+00298          05  C1-DAY                   PIC XX.                     WCOMP084
+00299          05  C1-DASH2                 PIC X.                      WCOMP084
+00300          05  C1-YR                    PIC XX.                     WCOMP084
+00301      02  FILLER                       PIC X(5)  VALUE SPACES.     WCOMP084
+00302      02  FILLER                            PIC X(40) VALUE        WCOMP084
+00303          '    WORKERS COMPENSATION UNIT STAT DEPAR'.              WCOMP084
+00304      02  FILLER                            PIC X(40) VALUE        WCOMP084
+00305          'TMENT  -  UNREPORTED CLAIMS REPORT      '.              WCOMP084
+00306      02  FILLER                       PIC X(3)  VALUE SPACES.     WCOMP084
+00307      02  FILLER                       PIC X(5)  VALUE 'PAGE '.    WCOMP084
+00308      02  C1-PAGE                     PIC ZZZZ.                    WCOMP084
+00309                                                                   WCOMP084
+00310  01  HDR-C2.                                                         CL**4
+00311      02  FILLER                           PIC X(40) VALUE            CL**4
+00312          '  POLICY      CLAIM      CLASS          '.                 CL**4
+00313      02  FILLER                           PIC X(40) VALUE            CL**4
+00314          ' INDEMNITY RESERVE                      '.                 CL**4
+00315      02  FILLER                           PIC X(40) VALUE            CL**4
+00316          '    INDEMNITY PAID                 MEDIC'.                 CL**4
+00317      02  FILLER                           PIC X(12) VALUE            CL**4
+00318          'AL   MEDICAL'.                                             CL**4
+00319                                                                      CL**4
+00320  01  HDR-C3.                                                         CL**4
+00321      02  FILLER                           PIC X(40) VALUE            CL**4
+00322          '  NUMBER      NUMBER  ST  CODE TEMP TOTL'.                 CL**4
+00323      02  FILLER                           PIC X(40) VALUE            CL**4
+00324          ' TEMP PART PERM TOTL PERM PART   TEMP TO'.                 CL**4
+00325      02  FILLER                           PIC X(40) VALUE            CL**4
+00326          'TL TEMP PART PERM TOTL PERM PART   RESER'.                 CL**4
+00327      02  FILLER                           PIC X(12) VALUE            CL**4
+00328          'VE     PAID '.                                             CL**4
+00329                                                                      CL**4
+00330 **********                                                        WCOMP084
+00331 * 'D' REPORT HEADINGS                                             WCOMP084
+00332 **********                                                        WCOMP084
+00333  01  HDR-D1.                                                      WCOMP084
+00334      02  FILLER   VALUE 'RUN DATE........' PIC X(16).             WCOMP084
+00335      02  D1-DATE.                                                 WCOMP084
+00336          05  D1-MO                       PIC XX.                  WCOMP084
+00337          05  D1-DASH1                    PIC X.                   WCOMP084
+00338          05  D1-DAY                      PIC XX.                  WCOMP084
+00339          05  D1-DASH2                    PIC X.                   WCOMP084
+00340          05  D1-YR                       PIC XX.                  WCOMP084
+00341      02  FILLER                          PIC X(40) VALUE          WCOMP084
+00342          '    WORKERS COMPENSATION DEPARTMENT  -  '.              WCOMP084
+00343      02  FILLER                          PIC X(40) VALUE          WCOMP084
+00344          'INDIVIDUAL LOSSES FROM W610C003         '.              WCOMP084
+00345      02  FILLER                          PIC X(03)  VALUE SPACES. WCOMP084
+00346      02  FILLER                          PIC X(5)  VALUE SPACES.  WCOMP084
+00347      02  FILLER                          PIC X(5)  VALUE 'PAGE '. WCOMP084
+00348      02  D1-PAGE                    PIC ZZZZ.                     WCOMP084
+00349                                                                   WCOMP084
+00350  01  HDR-D2.                                                      WCOMP084
+00351      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00352          ' RPT   POLICY   SETL. CLM           CLAS'.              WCOMP084
+00353      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00354          'S    INDEMNITY   INDEMNITY     MEDICAL  '.              WCOMP084
+00355      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00356          '   MEDICAL  TYPE CLAIM            ACC.  '.              WCOMP084
+00357      02  FILLER                           PIC X(11) VALUE         WCOMP084
+00358       '           '.                                              WCOMP084
+00359                                                                   WCOMP084
+00360  01  HDR-D3.                                                      WCOMP084
+00361      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00362          ' DUE   NUMBER    OFF  NO    STATE   CODE'.              WCOMP084
+00363      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00364          '      RESERVE      PAID        RESERVE  '.              WCOMP084
+00365      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00366          '    PAID    INJ.  ST. SUBROG      DATE  '.              WCOMP084
+00367      02  FILLER                           PIC X(11) VALUE         WCOMP084
+00368       '           '.                                              WCOMP084
+00369                                                                   WCOMP084
+00370 **********                                                        WCOMP084
+00371 * 'E' REPORT HEADINGS                                             WCOMP084
+00372 **********                                                        WCOMP084
+00373  01  HDR-E1.                                                      WCOMP084
+00374      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00375      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00376          ' WORKMENS COMPENSATION HOME OFFICE      '.              WCOMP084
+00377      02  HDR-E1-VALUE                     PIC X(40) VALUE         WCOMP084
+00378          '- ESTIMATED AUDIT LISTING FROM W610     '.              WCOMP084
+00379      02  E1-DATE.                                                 WCOMP084
+00380          05  E1-MO                   PIC XX.                      WCOMP084
+00381          05  E1-DASH1                PIC X.                       WCOMP084
+00382          05  E1-DAY                  PIC XX.                      WCOMP084
+00383          05  E1-DASH2                PIC X.                       WCOMP084
+00384          05  E1-YR                   PIC XX.                      WCOMP084
+00385      02  FILLER                           PIC X(2)  VALUE SPACES. WCOMP084
+00386      02  E1-OFF                      PIC X(17).                   WCOMP084
+00387      02  FILLER                           PIC X(5)  VALUE SPACES. WCOMP084
+00388      02  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00389      02  E1-PAGE                     PIC ZZZZ.                    WCOMP084
+00390                                                                   WCOMP084
+00391  01  HDR-E2.                                                      WCOMP084
+00392      02  FILLER                           PIC X(10) VALUE SPACE.  WCOMP084
+00393      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00394          'RPT.  POLICY                  NAME OF IN'.              WCOMP084
+00395      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00396          'SURED                            EFFECTI'.              WCOMP084
+00397      02  FILLER                           PIC X(25) VALUE            CL**4
+00398          'VE EXPIRATION       AGENT'.                                CL**4
+00399                                                                   WCOMP084
+00400  01  HDR-E3.                                                      WCOMP084
+00401      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00402      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00403          'DATE  NUMBER                            '.              WCOMP084
+00404      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00405          '                                    DATE'.              WCOMP084
+00406      02  FILLER                           PIC X(11) VALUE         WCOMP084
+00407          '      DATE '.                                           WCOMP084
+00408                                                                   WCOMP084
+00409 **********                                                        WCOMP084
+00410 * CHUBB CHANGE 8/23/78 - E. MANAK                                 WCOMP084
+00411 * 'F' REPORT HEADINGS                                             WCOMP084
+00412 **********                                                        WCOMP084
+00413  01  HDR-F1.                                                      WCOMP084
+00414      02  FILLER                           PIC X(20) VALUE SPACES. WCOMP084
+00415      02  FILLER                           PIC X(37) VALUE         WCOMP084
+00416          'WORKMENS COMPENSATION RISK ID LISTING'.                 WCOMP084
+00417      02  FILLER                           PIC X(20) VALUE         WCOMP084
+00418          '  FROM W600         '.                                  WCOMP084
+00419      02  F1-DATE.                                                 WCOMP084
+00420          05  F1-MO                        PIC XX.                 WCOMP084
+00421          05  F1-DASH1                     PIC X.                  WCOMP084
+00422          05  F1-DAY                       PIC XX.                 WCOMP084
+00423          05  F1-DASH2                     PIC X.                  WCOMP084
+00424          05  F1-YR                        PIC XX.                 WCOMP084
+00425      02  FILLER                           PIC XX    VALUE SPACE.  WCOMP084
+00426      02  F1-OFF                           PIC X(17).              WCOMP084
+00427      02  FILLER                           PIC X(5)  VALUE SPACES. WCOMP084
+00428      02  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00429      02  F1-PAGE                          PIC ZZZZ.               WCOMP084
+00430                                                                   WCOMP084
+00431  01  HDR-F2.                                                      WCOMP084
+00432      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00433          '  BR   POLICY    EFF DATE  EXP DATE TRM '.              WCOMP084
+00434      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00435          'ST    INSUREDS NAME                     '.              WCOMP084
+00436      02  FILLER                           PIC X(42) VALUE SPACE.  WCOMP084
+00437                                                                   WCOMP084
+00438 **********                                                        WCOMP084
+00439 * CHANGE FLAT CANC TO STOCK REPORT - 6/28/79 - E.MANAK            WCOMP084
+00440 * 'G' REPORT HEADINGS                                             WCOMP084
+00441 **********                                                        WCOMP084
+00442  01  HDR-G1.                                                      WCOMP084
+00443      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00444      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00445          ' WORKMENS COMPENSATION HOME OFFICE      '.              WCOMP084
+00446      02  HDR-G1-VALUE                     PIC X(40) VALUE         WCOMP084
+00447          '  FLAT CANCELLATION LIST FROM W610      '.              WCOMP084
+00448      02  G1-DATE.                                                 WCOMP084
+00449          05  G1-MO                   PIC XX.                      WCOMP084
+00450          05  G1-DASH1                PIC X.                       WCOMP084
+00451          05  G1-DAY                  PIC XX.                      WCOMP084
+00452          05  G1-DASH2                PIC X.                       WCOMP084
+00453          05  G1-YR                   PIC XX.                      WCOMP084
+00454      02  FILLER                           PIC X(2)  VALUE SPACES. WCOMP084
+00455      02  G1-OFF                      PIC X(17).                   WCOMP084
+00456      02  FILLER                           PIC X(5)  VALUE SPACES. WCOMP084
+00457      02  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00458      02  G1-PAGE                     PIC ZZZZ.                    WCOMP084
+00459                                                                   WCOMP084
+00460  01  HDR-G2.                                                      WCOMP084
+00461      02  FILLER                           PIC X(10) VALUE SPACE.  WCOMP084
+00462      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00463          '      POLICY                  NAME OF IN'.              WCOMP084
+00464      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00465          'SURED                            EFFECTI'.              WCOMP084
+00466      02  FILLER                           PIC X(21) VALUE         WCOMP084
+00467          'VE EXPIRATION AGENT  '.                                 WCOMP084
+00468                                                                   WCOMP084
+00469  01  HDR-G3.                                                      WCOMP084
+00470      02  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00471      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00472          '      NUMBER                            '.              WCOMP084
+00473      02  FILLER                           PIC X(40) VALUE         WCOMP084
+00474          '                                    DATE'.              WCOMP084
+00475      02  FILLER                           PIC X(11) VALUE         WCOMP084
+00476          '      DATE '.                                           WCOMP084
+00477 **********                                                        WCOMP084
+00478 *   'I' REPORT HEADINGS                                           WCOMP084
+00479 **********                                                        WCOMP084
+00480  01  HDR-I1.                                                      WCOMP084
+00481      05  FILLER                           PIC X(10) VALUE SPACES. WCOMP084
+00482      05  FILLER                           PIC X(25) VALUE         WCOMP084
+00483          ' WORKERS COMPENSATION   '.                              WCOMP084
+00484      05  I1-OFFICE                        PIC X(15).              WCOMP084
+00485      05  FILLER                           PIC X(40) VALUE         WCOMP084
+00486          '    INCENTIVE DIVIDEND PLAN POLICIES    '.              WCOMP084
+00487      05  I1-DATE                          PIC X(8).               WCOMP084
+00488      05  FILLER                           PIC X(24) VALUE SPACES. WCOMP084
+00489      05  FILLER                           PIC X(5)  VALUE 'PAGE '.WCOMP084
+00490      05  I1-PAGE                          PIC ZZZZ.               WCOMP084
+00491                                                                   WCOMP084
+00492  01  HDR-I2.                                                         CL**7
+00493      02  FILLER                           PIC X(10) VALUE SPACE.     CL**7
+00494      02  FILLER                           PIC X(40) VALUE            CL**7
+00495          ' POLICY                NAME OF INSURED  '.                 CL**7
+00496      02  FILLER                           PIC X(40) VALUE            CL**7
+00497          '            DBIL CANCEL DIV.  EFFECTIVE '.                 CL**7
+00498      02  FILLER                           PIC X(42) VALUE            CL**7
+00499          ' EXPIRATION       AGENT       STATE  RETRO'.               CL**7
+00500                                                                      CL**7
+00501  01  HDR-I3.                                                         CL**7
+00502      02  FILLER                           PIC X(10) VALUE SPACES.    CL**7
+00503      02  FILLER                           PIC X(40) VALUE            CL**7
+00504          ' NUMBER                                 '.                 CL**7
+00505      02  FILLER                           PIC X(40) VALUE            CL**7
+00506          '            IND   IND   PLAN     DATE   '.                 CL**7
+00507      02  FILLER                           PIC X(42) VALUE            CL**7
+00508          '    DATE                              IND '.               CL**7
+00509                                                                      CL**7
+00510 **********                                                        WCOMP084
+00511 * REPORT BREAK HEADING                                            WCOMP084
+00512 **********                                                        WCOMP084
+00513  01  BRK-LINE.                                                    WCOMP084
+00514      05  FILLER                           PIC X(40) VALUE ALL '*'.WCOMP084
+00515      05  FILLER                           PIC X(6)  VALUE SPACES. WCOMP084
+00516      05  BRK-FIELD                        PIC X(38).              WCOMP084
+00517      05  FILLER                           PIC X(6)  VALUE SPACES. WCOMP084
+00518      05  FILLER                           PIC X(42) VALUE ALL '*'.WCOMP084
+00519                                                                   WCOMP084
+00520  01  BRK-HDR-1                            PIC X(38).              WCOMP084
+00521  01  BRK-HDR-2                            PIC X(38).              WCOMP084
+00522  01  BRK-HDR-3           PIC X(38)  VALUE                         WCOMP084
+00523          '  DELIVER TO THE UNIT STAT DEPARTMENT '.                WCOMP084
+00524                                                                   WCOMP084
+00525 **********                                                        WCOMP084
+00526 * OFFICE NAMES                                                    WCOMP084
+00527 **********                                                        WCOMP084
+00528  01  FILLER.                                                      WCOMP084
+00529      03  OFFICE-NAMES.                                            WCOMP084
+00530        04  FILLER        PIC X(18) VALUE 'ASHORT HILLS      '.    WCOMP084
+00531        04  FILLER        PIC X(18) VALUE 'BSAN FRANCISCO    '.    WCOMP084
+00532        04  FILLER        PIC X(18) VALUE 'CMINNEAPOLIS      '.    WCOMP084
+00533        04  FILLER        PIC X(18) VALUE 'DCHICAGO          '.    WCOMP084
+00534        04  FILLER        PIC X(18) VALUE 'FEASTERN REGIONAL '.    WCOMP084
+00535        04  FILLER        PIC X(18) VALUE 'GPITTSBURGH       '.    WCOMP084
+00536        04  FILLER        PIC X(18) VALUE 'HLOS ANGELES      '.    WCOMP084
+00537        04  FILLER        PIC X(18) VALUE 'KATLANTA          '.    WCOMP084
+00538        04  FILLER        PIC X(18) VALUE 'LDALLAS           '.    WCOMP084
+00539        04  FILLER        PIC X(18) VALUE 'MMADISON AVENUE   '.    WCOMP084
+00540        04  FILLER        PIC X(18) VALUE 'NPHILADELPHIA     '.    WCOMP084
+00541        04  FILLER        PIC X(18) VALUE 'PPAYROLL DEDUCTION'.    WCOMP084
+00542        04  FILLER        PIC X(18) VALUE 'RMETRO/NYRO       '.    WCOMP084
+00543        04  FILLER        PIC X(18) VALUE 'SSEATTLE          '.    WCOMP084
+00544        04  FILLER        PIC X(18) VALUE 'ULONG ISLAND      '.    WCOMP084
+00545        04  FILLER        PIC X(18) VALUE 'VBRANCHVILLE,NJ   '.    WCOMP084
+00546      03  REDF-OFFICE-NAMES                                        WCOMP084
+00547          REDEFINES OFFICE-NAMES.                                  WCOMP084
+00548        04  OFFICE-TBL OCCURS 16 TIMES INDEXED BY X-1.             WCOMP084
+00549          05  TABLE-CODE   PIC X.                                  WCOMP084
+00550          05  TBL-OFFICE PIC X(17).                                WCOMP084
+00551                                                                   WCOMP084
+00552  01  PRINT-LINE.                                                  WCOMP084
+00553      05  P-REPORT-TYPE                    PIC X.                  WCOMP084
+00554      05  P-CARR-CTL                       PIC X.                  WCOMP084
+00555      05  P-DATA                           PIC X(132).             WCOMP084
+00556                                                                   WCOMP084
+00557  01  WS-I-PRINT-LINE.                                             WCOMP084
+00558      05  FILLER                           PIC X(15).              WCOMP084
+00559      05  WS-I-POL-NO                      PIC X(10).              WCOMP084
+00560      05  FILLER                           PIC X(01).              WCOMP084
+00561      05  WS-I-NAME                        PIC X(40).              WCOMP084
+00562      05  FILLER                           PIC X(18).              WCOMP084
+00563      05  WS-I-EFF-DATE                    PIC X(08).              WCOMP084
+00564      05  FILLER                           PIC X(02).              WCOMP084
+00565      05  WS-I-EXP-DATE                    PIC X(08).              WCOMP084
+00566      05  FILLER                           PIC X(02).              WCOMP084
+00567      05  WS-I-BRANCH                      PIC X(02).              WCOMP084
+00568      05  FILLER                           PIC X(01).              WCOMP084
+00569      05  WS-I-AGENT                       PIC X(14).              WCOMP084
+00570      EJECT                                                        WCOMP084
+00571                                                                   WCOMP084
+00572 ******************** PROCEDURE DIVISION ************************* WCOMP084
+00573                                                                   WCOMP084
+00574  PROCEDURE DIVISION.                                              WCOMP084
+00575                                                                   WCOMP084
+00576      IF PRTFILE-CLOSED                                            WCOMP084
+00577         OPEN  OUTPUT PRT-FILE                                     WCOMP084
+00578         MOVE 'OP' TO PRTFILE.                                     WCOMP084
+00579      ACCEPT  LCP-DATE-NEW-74 FROM DATE                            WCOMP084
+00580      MOVE CORRESPONDING LCP-DATE-NEW-74 TO LCP-CURRENT-DATE-68    WCOMP084
+00581 *    IF CHRGFILE-CLOSED                                           WCOMP084
+00582 *       OPEN  OUTPUT CHARGE-FILE                                  WCOMP084
+00583 *       MOVE 'OP' TO CHRGFILE.                                    WCOMP084
+00584      MOVE  LCP-CURRENT-DATE-68 TO WORK-DATE.                      WCOMP084
+00585                                                                   WCOMP084
+00586 * SORT STOCK PRINT FILE (REPORT TYPE/OFFICE/BRANCH/EFF DATE/POL)  WCOMP084
+00587      MOVE SORT-SIZE TO SORT-CORE-SIZE.                            WCOMP084
+00588      SORT SORT-FILE                                               WCOMP084
+00589 *Y2K    ASCENDING KEY S-KEY1                                      WCOMP084
+00590         ASCENDING KEY S-KEY1-P1                                   WCOMP084
+00591                       S-KEY1-CC                                   WCOMP084
+00592                       S-KEY1-P2                                   WCOMP084
+00593                       S-KEY1-P3                                   WCOMP084
+00594                       S-KEY2                                      WCOMP084
+00595         INPUT PROCEDURE 0000-INPUT-ROUTINE                        WCOMP084
+00596         OUTPUT PROCEDURE 0010-OUTPUT-ROUTINE                      WCOMP084
+00597             THRU 0080-END-OUTPUT-ROUT.                            WCOMP084
+00598                                                                   WCOMP084
+00599      IF SORT-RETURN NOT = ZERO                                    WCOMP084
+00600                  GO TO 0140-ERROR-ROUTINE.                        WCOMP084
+00601                                                                   WCOMP084
+00602      IF PRTFILE-OPEN                                              WCOMP084
+00603         CLOSE PRT-FILE                                            WCOMP084
+00604         MOVE 'CL' TO PRTFILE.                                     WCOMP084
+00605                                                                   WCOMP084
+00606 *    IF CHRGFILE-OPEN                                             WCOMP084
+00607 *       CLOSE CHARGE-FILE                                         WCOMP084
+00608 *       MOVE 'CL' TO CHRGFILE.                                    WCOMP084
+00609                                                                   WCOMP084
+00610      DISPLAY '  END   OF   JOB'.                                  WCOMP084
+00611      STOP RUN.                                                    WCOMP084
+00612                                                                   WCOMP084
+00613 ******************* SORT INPUT SECTION ***************************WCOMP084
+00614 * SORT INPUT SECTION                                              WCOMP084
+00615 **********                                                        WCOMP084
+00616  0000-INPUT-ROUTINE SECTION.                                      WCOMP084
+00617                                                                   WCOMP084
+00618  0001-OPEN-INPUT.                                                 WCOMP084
+00619      IF INFILE1-CLOSED                                            WCOMP084
+00620         OPEN INPUT IN-FILE1                                       WCOMP084
+00621         MOVE 'OP' TO INFILE1-SW.                                  WCOMP084
+00622                                                                   WCOMP084
+00623 * READ PRINT (PRINT-FILE FROM WCOMP081)                           WCOMP084
+00624  0002-READ-FIRST-FILE.                                            WCOMP084
+00625      READ IN-FILE1 AT END                                         WCOMP084
+00626          CLOSE IN-FILE1                                           WCOMP084
+00627          MOVE 'CL' TO INFILE1-SW                                  WCOMP084
+00628          OPEN INPUT IN-FILE2                                      WCOMP084
+00629          MOVE 'OP' TO INFILE2-SW                                  WCOMP084
+00630          GO TO 0003-READ-SECOND-FILE.                             WCOMP084
+00631      MOVE IN-REC1 TO SORT-REC.                                    WCOMP084
+00632 *Y2K                                                              WCOMP084
+00633      IF S-KEY1-P2  <  '49'                                        WCOMP084
+00634         MOVE '20'             TO           S-KEY1-CC              WCOMP084
+00635      ELSE                                                         WCOMP084
+00636         MOVE '19'             TO           S-KEY1-CC.             WCOMP084
+00637                                                                   WCOMP084
+00638      RELEASE SORT-REC.                                            WCOMP084
+00639      GO TO 0002-READ-FIRST-FILE.                                  WCOMP084
+00640                                                                   WCOMP084
+00641 * READ PRNT610 (PRNT-FILE FROM WCOMP071) - STOCK PRINT            WCOMP084
+00642  0003-READ-SECOND-FILE.                                           WCOMP084
+00643      READ IN-FILE2 AT END                                         WCOMP084
+00644          CLOSE IN-FILE2                                           WCOMP084
+00645          MOVE 'CL' TO INFILE2-SW                                  WCOMP084
+00646          GO TO 0004-END-INPUT-ROUT.                               WCOMP084
+00647      MOVE IN-REC2 TO SORT-REC.                                    WCOMP084
+00648 *Y2K                                                              WCOMP084
+00649      IF S-KEY1-P2  <  '49'                                        WCOMP084
+00650         MOVE '20'             TO           S-KEY1-CC              WCOMP084
+00651      ELSE                                                         WCOMP084
+00652         MOVE '19'             TO           S-KEY1-CC.             WCOMP084
+00653                                                                   WCOMP084
+00654      RELEASE SORT-REC.                                            WCOMP084
+00655      GO TO 0003-READ-SECOND-FILE.                                 WCOMP084
+00656  0004-END-INPUT-ROUT.                                             WCOMP084
+00657      EXIT.                                                        WCOMP084
+00658                                                                   WCOMP084
+00659 **************** SORT OUTPUT SECTION **************************** WCOMP084
+00660 * SORT OUTPUT SECTION                                             WCOMP084
+00661 *********                                                         WCOMP084
+00662  0010-OUTPUT-ROUTINE SECTION.                                     WCOMP084
+00663                                                                   WCOMP084
+00664      IF SORT-RETURN NOT = ZERO                                    WCOMP084
+00665          GO TO 0080-END-OUTPUT-ROUT.                              WCOMP084
+00666                                                                   WCOMP084
+00667 * GO MOVE CURRENT DATE TO ALL REPORT HEADINGS                     WCOMP084
+00668      PERFORM 0130-BUILD-WORK-DATE.                                WCOMP084
+00669                                                                   WCOMP084
+00670  0020-RETURN-SORT-FILE.                                           WCOMP084
+00671      MOVE S-OFFICE TO PREV-OFFICE.                                WCOMP084
+00672                                                                   WCOMP084
+00673 * GET REC FROM SORT                                               WCOMP084
+00674      RETURN SORT-FILE AT END GO TO 0080-END-OUTPUT-ROUT.          WCOMP084
+00675 * 1ST TIME - LOOKUP OFFICE                                        WCOMP084
+00676      IF LCP-ONCTR-01 = 0                                          WCOMP084
+00677          ADD 1 TO LCP-ONCTR-01                                    WCOMP084
+00678                                PERFORM 0110-OFFICE-LOOKUP THRU    WCOMP084
+00679                                            0120-OFFICE-END.       WCOMP084
+00680      IF S-OFFICE NOT = PREV-OFFICE                                WCOMP084
+00681        AND S-REPORT-TYPE NOT = 'D' AND 'A'                        WCOMP084
+00682          MOVE +54 TO LINE-CTR.                                    WCOMP084
+00683                                                                   WCOMP084
+00684 * GO TO PROCESSING BASED ON REPORT TYPE                           WCOMP084
+00685      IF S-REPORT-TYPE = 'A' GO TO 0030-PROCESS-A-REPORT.          WCOMP084
+00686      IF S-REPORT-TYPE = 'B' GO TO 0040-PROCESS-B-REPORT.          WCOMP084
+00687      IF S-REPORT-TYPE = 'C' GO TO 0050-PROCESS-C-REPORT.          WCOMP084
+00688      IF S-REPORT-TYPE = 'D' GO TO 0060-PROCESS-D-REPORT.          WCOMP084
+00689      IF S-REPORT-TYPE = 'E' GO TO 0065-PROCESS-E-REPORT.          WCOMP084
+00690      IF S-REPORT-TYPE = 'F' GO TO 0068-PROCESS-F-REPORT.          WCOMP084
+00691      IF S-REPORT-TYPE = 'G' GO TO 0069-PROCESS-G-REPORT.          WCOMP084
+00692      IF S-REPORT-TYPE = 'I' GO TO 0067-PROCESS-I-REPORT.          WCOMP084
+00693 *1313810-TESTING-BEG*                                                CL*16
+00694 *    DISPLAY 'INVALID REPORT TYPE'.                                  CL*12
+00695 *    DISPLAY SORT-REC.                                               CL*12
+00696 *1313810-TESTING-END*                                                CL*16
+00697      GO TO 0020-RETURN-SORT-FILE.                                 WCOMP084
+00698                                                                   WCOMP084
+00699 **********                                                        WCOMP084
+00700 * 'A' REPORT - LOSS CORRECTION LIST FROM WCOMP070                 WCOMP084
+00701 **********                                                        WCOMP084
+00702  0030-PROCESS-A-REPORT.                                           WCOMP084
+00703 * 1ST TIME - INITIALIZE COUNTERS & SETUP REPORT HEADING           WCOMP084
+00704      IF LCP-ONCTR-02 = 0                                          WCOMP084
+00705          ADD 1 TO LCP-ONCTR-02                                    WCOMP084
+00706                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00707      IF LCP-ONCTR-03 = 0                                          WCOMP084
+00708          ADD 1 TO LCP-ONCTR-03                                    WCOMP084
+00709                                MOVE                               WCOMP084
+00710                 'WORKMENS COMPENSATION UNIT STAT DEPT. ' TO       WCOMP084
+00711                  BRK-HDR-1,                                       WCOMP084
+00712          MOVE   '     LOSS CORRECTION LISTING  ' TO               WCOMP084
+00713          BRK-HDR-2,                                               WCOMP084
+00714          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00715      MOVE 'A' TO P-REPORT-TYPE.                                   WCOMP084
+00716      IF LINE-CTR NOT GREATER +50                                  WCOMP084
+00717            GO TO 0070-WRITE-DETAIL-REC.                           WCOMP084
+00718 * REPORT HEADINGS & PAGE OVERFLOW                                 WCOMP084
+00719      MOVE PAGE-CTR TO A1-PAGE.                                    WCOMP084
+00720      MOVE HDR-A1 TO P-DATA.                                       WCOMP084
+00721      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00722      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00723      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00724      MOVE HDR-A2 TO P-DATA.                                       WCOMP084
+00725      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00726      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00727      MOVE HDR-A3 TO P-DATA.                                       WCOMP084
+00728      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00729      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00730      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00731          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00732                                                                   WCOMP084
+00733 **********                                                        WCOMP084
+00734 * 'B' REPORT - LOSSES ON CANC OR EXP POLICIES FROM WCOMP083       WCOMP084
+00735 **********                                                        WCOMP084
+00736  0040-PROCESS-B-REPORT.                                           WCOMP084
+00737 * 1ST TIME - INITIALIZE COUNTERS & SETUP REPORT HEADINGS          WCOMP084
+00738      IF LCP-ONCTR-04 = 0                                          WCOMP084
+00739          ADD 1 TO LCP-ONCTR-04                                    WCOMP084
+00740                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00741      IF LCP-ONCTR-05 = 0                                          WCOMP084
+00742          ADD 1 TO LCP-ONCTR-05                                    WCOMP084
+00743                                MOVE                               WCOMP084
+00744                 'WORKMENS COMPENSATION LOSSES ON CANC. ' TO       WCOMP084
+00745                  BRK-HDR-1,                                       WCOMP084
+00746          MOVE 'OR EXP. POLICIES     FROM W605' TO BRK-HDR-2,      WCOMP084
+00747          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00748      MOVE 'B' TO P-REPORT-TYPE.                                   WCOMP084
+00749      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00750          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00751      IF S-OFFICE NOT = PREV-OFFICE                                WCOMP084
+00752          PERFORM 0110-OFFICE-LOOKUP THRU 0120-OFFICE-END.         WCOMP084
+00753 * REPORT HEADINGS & PAGE OVERFLOW                                 WCOMP084
+00754      MOVE TBL-OFFICE (X-1) TO B1-OFF.                             WCOMP084
+00755      MOVE PAGE-CTR TO B1-PAGE.                                    WCOMP084
+00756      MOVE HDR-B1 TO P-DATA.                                       WCOMP084
+00757      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00758          PERFORM 0100-WRITE-P-RECORD.                             WCOMP084
+00759      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00760      MOVE HDR-B2 TO P-DATA.                                       WCOMP084
+00761      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00762      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00763      MOVE HDR-B3 TO P-DATA.                                       WCOMP084
+00764      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00765      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00766      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00767          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00768                                                                   WCOMP084
+00769 **********                                                        WCOMP084
+00770 * 'C' REPORT - UNMATCHED LOSSES FROM WCOMP073                     WCOMP084
+00771 **********                                                        WCOMP084
+00772  0050-PROCESS-C-REPORT.                                           WCOMP084
+00773 * 1ST TIME - INITIALIZE COUNTERS & SETUP HEADINGS                 WCOMP084
+00774      IF LCP-ONCTR-06 = 0                                          WCOMP084
+00775          ADD 1 TO LCP-ONCTR-06                                    WCOMP084
+00776                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00777      IF LCP-ONCTR-07 = 0                                          WCOMP084
+00778          ADD 1 TO LCP-ONCTR-07                                    WCOMP084
+00779                                MOVE                               WCOMP084
+00780                 ' WORKERS COMPENSATION UNIT STAT DEPT. ' TO       WCOMP084
+00781                  BRK-HDR-1,                                       WCOMP084
+00782            MOVE '     - -  UNREPORTED LOSSES  - - '  TO BRK-HDR-2,WCOMP084
+00783          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00784      MOVE 'C' TO P-REPORT-TYPE.                                   WCOMP084
+00785      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00786          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00787      IF S-OFFICE NOT = PREV-OFFICE                                WCOMP084
+00788          PERFORM 0110-OFFICE-LOOKUP THRU 0120-OFFICE-END.         WCOMP084
+00789 * REPORT HEADINGS, OFFICE BREAK, OR PAGE OVERFLOW                 WCOMP084
+00790 *    MOVE S-OFFICE TO C1-E-OFF.                                   WCOMP084
+00791 *    MOVE TBL-OFFICE (X-1) TO C1-OFF.                             WCOMP084
+00792      MOVE PAGE-CTR TO C1-PAGE.                                    WCOMP084
+00793      MOVE HDR-C1 TO P-DATA.                                       WCOMP084
+00794      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00795      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00796      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00797      MOVE HDR-C2 TO P-DATA.                                       WCOMP084
+00798      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00799      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00800      MOVE HDR-C3 TO P-DATA.                                       WCOMP084
+00801      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00802      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00803      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00804          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00805                                                                   WCOMP084
+00806 **********                                                        WCOMP084
+00807 * 'D' REPORT - INDIVIDUAL LOSSES FROM WCOMP073                    WCOMP084
+00808 **********                                                        WCOMP084
+00809  0060-PROCESS-D-REPORT.                                           WCOMP084
+00810 * 1ST TIME - INITIALIZE COUNTERS & SETUP HEADINGS                 WCOMP084
+00811      IF LCP-ONCTR-08 = 0                                          WCOMP084
+00812          ADD 1 TO LCP-ONCTR-08                                    WCOMP084
+00813                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00814      IF LCP-ONCTR-09 = 0                                          WCOMP084
+00815          ADD 1 TO LCP-ONCTR-09                                    WCOMP084
+00816                                MOVE                               WCOMP084
+00817                 ' WORKERS COMPENSATION HOME OFFICE     ' TO       WCOMP084
+00818                  BRK-HDR-1,                                       WCOMP084
+00819          MOVE '   INDIVIDUAL LOSSES FROM W610C003'  TO BRK-HDR-2, WCOMP084
+00820          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00821      MOVE 'D' TO P-REPORT-TYPE.                                   WCOMP084
+00822      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00823          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00824 * REPORT HEADINGS & PAGE OVERFLOW                                 WCOMP084
+00825      MOVE PAGE-CTR TO D1-PAGE,                                    WCOMP084
+00826      MOVE HDR-D1 TO P-DATA.                                       WCOMP084
+00827      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00828      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00829      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00830      MOVE HDR-D2 TO P-DATA.                                       WCOMP084
+00831      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00832      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00833      MOVE HDR-D3 TO P-DATA.                                       WCOMP084
+00834      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00835      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00836      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00837      GO TO 0070-WRITE-DETAIL-REC.                                 WCOMP084
+00838                                                                   WCOMP084
+00839 **********                                                        WCOMP084
+00840 * 'E' REPORT - ESTIMATED AUDIT LIST FROM WCOMP070                 WCOMP084
+00841 **********                                                        WCOMP084
+00842  0065-PROCESS-E-REPORT.                                           WCOMP084
+00843 * 1ST TIME - INITIALIZE COUNTERS & SETUP REPORT HEADINGS          WCOMP084
+00844      IF LCP-ONCTR-10 = 0                                          WCOMP084
+00845          ADD 1 TO LCP-ONCTR-10                                    WCOMP084
+00846                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00847      IF LCP-ONCTR-11 = 0                                          WCOMP084
+00848          ADD 1 TO LCP-ONCTR-11                                    WCOMP084
+00849                                MOVE                               WCOMP084
+00850                 ' WORKERS COMPENSATION HOME OFFICE     ' TO       WCOMP084
+00851                  BRK-HDR-1,                                       WCOMP084
+00852          MOVE '   ESTIMATED AUDIT LIST FROM W610 '  TO BRK-HDR-2, WCOMP084
+00853          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00854      MOVE 'E' TO P-REPORT-TYPE.                                   WCOMP084
+00855      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00856        AND S-BRANCH = PREV-BRANCH                                 WCOMP084
+00857          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00858 * REPORT HEADINGS, BRANCH BREAK, OR PAGE OVERFLOW                 WCOMP084
+00859      MOVE S-BRANCH TO PREV-BRANCH.                                WCOMP084
+00860      MOVE PAGE-CTR TO E1-PAGE,                                    WCOMP084
+00861      MOVE HDR-E1 TO P-DATA.                                       WCOMP084
+00862      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00863      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00864      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00865      MOVE HDR-E2 TO P-DATA.                                       WCOMP084
+00866      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00867      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00868      MOVE HDR-E3 TO P-DATA.                                       WCOMP084
+00869      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00870      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00871      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00872      GO TO 0070-WRITE-DETAIL-REC.                                 WCOMP084
+00873                                                                   WCOMP084
+00874 **********                                                        WCOMP084
+00875 * 'I' REPORT - INCENTIVE DIVIDEND PLAN POLICIES                   WCOMP084
+00876 **********                                                        WCOMP084
+00877  0067-PROCESS-I-REPORT.                                           WCOMP084
+00878 * 1ST TIME - INITIALIZE COUNTERS & SETUP REPORT HEADINGS          WCOMP084
+00879      IF LCP-ONCTR-12 = 0                                          WCOMP084
+00880          ADD 1 TO LCP-ONCTR-12                                    WCOMP084
+00881                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00882      IF LCP-ONCTR-13 = 0                                          WCOMP084
+00883          ADD 1 TO LCP-ONCTR-13                                    WCOMP084
+00884                                MOVE                               WCOMP084
+00885                 ' WORKERS COMPENSATION HOME OFFICE     ' TO       WCOMP084
+00886                  BRK-HDR-1,                                       WCOMP084
+00887          MOVE ' INCENTIVE DIVIDEND PLAN POLICIES '  TO BRK-HDR-2, WCOMP084
+00888          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+00889      MOVE 'I' TO P-REPORT-TYPE.                                   WCOMP084
+00890      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00891        AND S-BRANCH = PREV-BRANCH                                 WCOMP084
+00892          MOVE S-DATA  TO  WS-I-PRINT-LINE                         WCOMP084
+00893 *        MOVE SPACES  TO  UNIT-STAT-CHARGE-SLIPS                  WCOMP084
+00894 *        PERFORM 0067-A-WRITE-CHARGE-SLIP                         WCOMP084
+00895          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+00896 * REPORT HEADINGS, BRANCH BREAK, OR PAGE OVERFLOW                 WCOMP084
+00897      IF  S-BRANCH  =  '01'                                        WCOMP084
+00898          MOVE  'NEW JERSEY'      TO  I1-OFFICE.                      CL**8
+00899      IF  S-BRANCH  =  '02'                                        WCOMP084
+00900          MOVE  'NEW JERSEY'      TO  I1-OFFICE.                      CL**8
+00901      IF  S-BRANCH  =  '04'                                        WCOMP084
+00902          MOVE  'CHESAPEAKE'      TO  I1-OFFICE.                      CL**2
+00903      IF  S-BRANCH  =  '09'                                        WCOMP084
+00904          MOVE  'PENNSYLVANIA'    TO  I1-OFFICE.                      CL**2
+00905      IF  S-BRANCH  =  '11'                                        WCOMP084
+00906          MOVE  'VIRGINIA'        TO  I1-OFFICE.                      CL**2
+00907      IF  S-BRANCH  =  '12'                                           CL**2
+00908          MOVE  'MIDWEST'         TO  I1-OFFICE.                      CL**2
+00909      IF  S-BRANCH  =  '15'                                        WCOMP084
+00910          MOVE  'SOUTHERN'        TO  I1-OFFICE.                      CL**2
+00911      IF  S-BRANCH  =  '18'                                        WCOMP084
+00912          MOVE  'NEW YORK'        TO  I1-OFFICE.                      CL**2
+00913      IF  S-BRANCH  =  '24'                                           CL**2
+00914          MOVE  'GREAT LAKES'     TO  I1-OFFICE.                      CL**2
+00915      IF  S-BRANCH  =  '25'                                           CL**5
+00916          MOVE  'MID-AMERICA'     TO  I1-OFFICE.                      CL**5
+00917      IF  S-BRANCH  =  '26'                                           CL**5
+00918          MOVE  'NORTHEAST'       TO  I1-OFFICE.                      CL**5
+00919      IF  S-BRANCH  =  '28'                                           CL**8
+00920          MOVE  'SRM      '       TO  I1-OFFICE.                      CL**8
+00921      IF  S-BRANCH  =  '40'                                           CL**2
+00922          MOVE  'RESIDUAL MARKET' TO  I1-OFFICE.                      CL**2
+00923      IF  S-BRANCH  =  '61'                                           CL**8
+00924          MOVE  'SHRS'            TO  I1-OFFICE.                      CL**8
+00925      MOVE S-BRANCH TO PREV-BRANCH.                                WCOMP084
+00926      MOVE PAGE-CTR TO I1-PAGE.                                    WCOMP084
+00927      MOVE HDR-I1 TO P-DATA.                                       WCOMP084
+00928      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00929      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00930      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00931      MOVE HDR-I2 TO P-DATA.                                       WCOMP084
+00932      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00933      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+00934      MOVE HDR-I3 TO P-DATA.                                       WCOMP084
+00935      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00936      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00937      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00938      MOVE  S-DATA  TO  WS-I-PRINT-LINE.                           WCOMP084
+00939 *    MOVE  SPACES  TO  UNIT-STAT-CHARGE-SLIPS.                    WCOMP084
+00940 *    PERFORM  0067-A-WRITE-CHARGE-SLIP.                           WCOMP084
+00941      GO TO 0070-WRITE-DETAIL-REC.                                 WCOMP084
+00942                                                                   WCOMP084
+00943 *0067-A-WRITE-CHARGE-SLIP.                                        WCOMP084
+00944 *    MOVE WORK-DATE           TO  CS-CHARGE-DATE2.                WCOMP084
+00945 *    MOVE '-'                 TO  CS-DATE2-H-1, CS-DATE2-H-2.     WCOMP084
+00946 *    MOVE WS-I-EXP-DATE       TO  CS-EXP-DATE2.                   WCOMP084
+00947 *    MOVE WS-I-POL-NO         TO  CS-POLICY-NO2.                  WCOMP084
+00948 *    MOVE WS-I-BRANCH         TO  CS-BRANCH2.                     WCOMP084
+00949 *    MOVE WS-I-NAME           TO  CS-INSD-NAME2.                  WCOMP084
+00950 *    MOVE WS-I-AGENT          TO  CS-AGENT.                       WCOMP084
+00951 *    MOVE 'UNIT STAT    '     TO  CS-FOR-WHOM2.                   WCOMP084
+00952 *    MOVE 'UNIT REPORTING'    TO  CS-REASON2.                     WCOMP084
+00953 *    MOVE CHARGE-SLIP-LINE-1  TO  CHARGE-REC.                     WCOMP084
+00954 *    WRITE CHARGE-REC.                                            WCOMP084
+00955 *    MOVE CHARGE-SLIP-LINE-2  TO  CHARGE-REC.                     WCOMP084
+00956 *    WRITE CHARGE-REC.                                            WCOMP084
+00957 *    MOVE CHARGE-SLIP-LINE-3  TO  CHARGE-REC.                     WCOMP084
+00958 *    WRITE CHARGE-REC.                                            WCOMP084
+00959                                                                   WCOMP084
+00960 **********                                                        WCOMP084
+00961 * 'F' REPORT - PRINTS FROM WCOMP081                               WCOMP084
+00962 * CHUBB CHANGE - 8/23/78 - E. MANAK                               WCOMP084
+00963 **********                                                        WCOMP084
+00964  0068-PROCESS-F-REPORT.                                           WCOMP084
+00965      IF LCP-ONCTR-14 = 0                                          WCOMP084
+00966          ADD 1 TO LCP-ONCTR-14                                    WCOMP084
+00967                                PERFORM 0090-INIT-CTRS.            WCOMP084
+00968      IF LCP-ONCTR-15 = 0                                          WCOMP084
+00969          ADD 1 TO LCP-ONCTR-15                                    WCOMP084
+00970                                MOVE                               WCOMP084
+00971                 ' WORKERS COMPENSATION RISK ID LISTING  ' TO      WCOMP084
+00972                  BRK-HDR-1,                                       WCOMP084
+00973      MOVE '          FROM W600                ' TO BRK-HDR-2,     WCOMP084
+00974      PERFORM 0150-HDR-BREAK 3 TIMES.                              WCOMP084
+00975      MOVE 'F' TO P-REPORT-TYPE.                                   WCOMP084
+00976      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+00977          AND S-BRANCH = PREV-PROD-BRANCH                          WCOMP084
+00978              GO TO 0070-WRITE-DETAIL-REC.                         WCOMP084
+00979      MOVE S-BRANCH TO PREV-PROD-BRANCH                            WCOMP084
+00980      MOVE PAGE-CTR TO F1-PAGE.                                    WCOMP084
+00981      MOVE HDR-F1 TO P-DATA.                                       WCOMP084
+00982      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+00983      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00984      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+00985      MOVE HDR-F2 TO P-DATA.                                       WCOMP084
+00986      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+00987      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+00988      ADD +1 TO PAGE-CTR.                                          WCOMP084
+00989      GO TO 0070-WRITE-DETAIL-REC.                                 WCOMP084
+00990                                                                   WCOMP084
+00991 **********                                                        WCOMP084
+00992 * CHANGE FLAT CANC TO STOCK REPORT - E.MANAK - 6/28/79            WCOMP084
+00993 * 'G' REPORT - FLAT CANCELLATION LIST FROM WCOMP070               WCOMP084
+00994 **********                                                        WCOMP084
+00995  0069-PROCESS-G-REPORT.                                           WCOMP084
+00996 * 1ST TIME - INITIALIZE COUNTERS & SETUP REPORT HEADINGS          WCOMP084
+00997      IF LCP-ONCTR-16 = 0                                          WCOMP084
+00998          ADD 1 TO LCP-ONCTR-16                                    WCOMP084
+00999                                PERFORM 0090-INIT-CTRS.            WCOMP084
+01000      IF LCP-ONCTR-17 = 0                                          WCOMP084
+01001          ADD 1 TO LCP-ONCTR-17                                    WCOMP084
+01002                                MOVE                               WCOMP084
+01003                 ' WORKERS COMPENSATION HOME OFFICE     ' TO       WCOMP084
+01004                  BRK-HDR-1,                                       WCOMP084
+01005          MOVE ' FLAT CANCELLATION LIST FROM W610 '  TO BRK-HDR-2, WCOMP084
+01006          PERFORM 0150-HDR-BREAK 3 TIMES.                          WCOMP084
+01007      MOVE 'G' TO P-REPORT-TYPE.                                   WCOMP084
+01008      IF LINE-CTR NOT GREATER THAN +50                             WCOMP084
+01009        AND S-BRANCH = PREV-BRANCH                                 WCOMP084
+01010          GO TO 0070-WRITE-DETAIL-REC.                             WCOMP084
+01011 * REPORT HEADINGS, BRANCH BREAK, OR PAGE OVERFLOW                 WCOMP084
+01012      MOVE S-BRANCH TO PREV-BRANCH.                                WCOMP084
+01013      MOVE SPACES TO G1-OFF.                                       WCOMP084
+01014      MOVE PAGE-CTR TO G1-PAGE,                                    WCOMP084
+01015      MOVE HDR-G1 TO P-DATA.                                       WCOMP084
+01016      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+01017      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01018      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+01019      MOVE HDR-G2 TO P-DATA.                                       WCOMP084
+01020      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01021      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+01022      MOVE HDR-G3 TO P-DATA.                                       WCOMP084
+01023      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01024      MOVE ZEROS TO LINE-CTR.                                      WCOMP084
+01025      ADD +1 TO PAGE-CTR.                                          WCOMP084
+01026      GO TO 0070-WRITE-DETAIL-REC.                                 WCOMP084
+01027 *********                                                         WCOMP084
+01028 * WRITE DETAIL PRINT LINE REC - ALL REPORTS                       WCOMP084
+01029 *********                                                         WCOMP084
+01030  0070-WRITE-DETAIL-REC.                                           WCOMP084
+01031      MOVE '0' TO P-CARR-CTL.                                      WCOMP084
+01032      MOVE S-DATA TO P-DATA.                                       WCOMP084
+01033      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01034      ADD +2 TO LINE-CTR.                                          WCOMP084
+01035      GO TO 0020-RETURN-SORT-FILE.                                 WCOMP084
+01036                                                                   WCOMP084
+01037  0080-END-OUTPUT-ROUT.                                            WCOMP084
+01038      EXIT.                                                        WCOMP084
+01039                                                                   WCOMP084
+01040 *****************************************************PERFORMED*** WCOMP084
+01041 * INITIALIZE REPORT COUNTERS                                      WCOMP084
+01042 *********                                                         WCOMP084
+01043  0090-INIT-CTRS.                                                  WCOMP084
+01044      MOVE +1 TO PAGE-CTR.                                         WCOMP084
+01045      MOVE +54 TO LINE-CTR.                                        WCOMP084
+01046                                                                   WCOMP084
+01047 *****************************************************PERFORMED*** WCOMP084
+01048 * WRITE A PRINT LINE REC                                          WCOMP084
+01049 *********                                                         WCOMP084
+01050  0100-WRITE-P-RECORD.                                             WCOMP084
+01051      MOVE PRINT-LINE TO PRT-REC.                                  WCOMP084
+01052 *YBK DISPLAY PRT-REC.                                                CL**9
+01053      WRITE PRT-REC INVALID KEY                                    WCOMP084
+01054            DISPLAY 'PRINT FILE (PRTFILE) FILLED'                  WCOMP084
+01055            MOVE 23  TO STATUS-CODE                                WCOMP084
+01056            MOVE 3   TO FILE-REL-POS                               WCOMP084
+01057            MOVE QSAM-ERROR TO RETURN-CODE                         WCOMP084
+01058            STOP RUN.                                              WCOMP084
+01059                                                                   WCOMP084
+01060 *****************************************************PERFORMED*** WCOMP084
+01061 * LOOKUP OFFICE IN TABLE                                          WCOMP084
+01062 **********                                                        WCOMP084
+01063  0110-OFFICE-LOOKUP.                                              WCOMP084
+01064      IF S-OFFICE = SPACES                                         WCOMP084
+01065         MOVE 'A' TO S-OFFICE.                                     WCOMP084
+01066      SET X-1 TO +1.                                               WCOMP084
+01067      SEARCH OFFICE-TBL                                            WCOMP084
+01068          WHEN S-OFFICE = TABLE-CODE (X-1)                         WCOMP084
+01069              NEXT SENTENCE.                                       WCOMP084
+01070  0120-OFFICE-END.                                                 WCOMP084
+01071      EXIT.                                                        WCOMP084
+01072                                                                   WCOMP084
+01073 *****************************************************PERFORMED*** WCOMP084
+01074 * MOVE CURRENT DATE TO ALL REPORT HEADINGS                        WCOMP084
+01075 **********                                                        WCOMP084
+01076  0130-BUILD-WORK-DATE.                                            WCOMP084
+01077      MOVE WORK-DATE TO A1-DATE                                    WCOMP084
+01078                        B1-DATE                                    WCOMP084
+01079                        C1-DATE                                    WCOMP084
+01080                        D1-DATE                                    WCOMP084
+01081                        E1-DATE                                    WCOMP084
+01082                        F1-DATE                                    WCOMP084
+01083                        G1-DATE                                    WCOMP084
+01084                        I1-DATE.                                   WCOMP084
+01085 *****************************************************MAIN LINE*** WCOMP084
+01086 * SORT ERROR                                                      WCOMP084
+01087 *********                                                         WCOMP084
+01088  0140-ERROR-ROUTINE.                                              WCOMP084
+01089      DISPLAY 'SORT UNSUCCESSFUL'.                                 WCOMP084
+01090      MOVE SORT-ERROR TO RETURN-CODE.                              WCOMP084
+01091      IF INFILE1-OPEN                                              WCOMP084
+01092         CLOSE IN-FILE1                                            WCOMP084
+01093         MOVE 'CL' TO INFILE1-SW.                                  WCOMP084
+01094      IF INFILE2-OPEN                                              WCOMP084
+01095         CLOSE IN-FILE2                                            WCOMP084
+01096         MOVE 'CL' TO INFILE2-SW.                                  WCOMP084
+01097      IF PRTFILE-OPEN                                              WCOMP084
+01098         CLOSE PRT-FILE                                            WCOMP084
+01099         MOVE 'CL' TO PRTFILE.                                     WCOMP084
+01100 *    IF CHRGFILE-OPEN                                             WCOMP084
+01101 *       CLOSE CHARGE-FILE                                         WCOMP084
+01102 *       MOVE 'CL' TO CHRGFILE.                                    WCOMP084
+01103      STOP RUN.                                                    WCOMP084
+01104                                                                   WCOMP084
+01105 *****************************************************PERFORMED*** WCOMP084
+01106 * WRITE BREAK HEADING PAGE                                        WCOMP084
+01107 **********                                                        WCOMP084
+01108  0150-HDR-BREAK.                                                  WCOMP084
+01109      MOVE ALL '*' TO P-DATA.                                      WCOMP084
+01110      MOVE S-REPORT-TYPE TO P-REPORT-TYPE.                         WCOMP084
+01111      MOVE '1' TO P-CARR-CTL.                                      WCOMP084
+01112      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01113      MOVE ' ' TO P-CARR-CTL.                                      WCOMP084
+01114      PERFORM 0100-WRITE-P-RECORD 24 TIMES.                        WCOMP084
+01115      MOVE BRK-HDR-1 TO BRK-FIELD.                                 WCOMP084
+01116      MOVE BRK-LINE TO P-DATA.                                     WCOMP084
+01117      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01118      MOVE SPACES TO P-DATA.                                       WCOMP084
+01119      PERFORM 0100-WRITE-P-RECORD 2 TIMES.                         WCOMP084
+01120      MOVE BRK-HDR-2 TO BRK-FIELD.                                 WCOMP084
+01121      MOVE BRK-LINE TO P-DATA.                                     WCOMP084
+01122      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01123      MOVE SPACES TO P-DATA.                                       WCOMP084
+01124      PERFORM 0100-WRITE-P-RECORD 2 TIMES                          WCOMP084
+01125      MOVE BRK-HDR-3 TO BRK-FIELD.                                 WCOMP084
+01126      MOVE BRK-LINE TO P-DATA.                                     WCOMP084
+01127      PERFORM 0100-WRITE-P-RECORD.                                 WCOMP084
+01128      MOVE ALL '*' TO P-DATA.                                      WCOMP084
+01129      PERFORM 0100-WRITE-P-RECORD 22 TIMES.                        WCOMP084
+01130  LCP-LCP-LCP-EXIT-PROGRAM SECTION.                                WCOMP084
+01131      CALL 'ILBOABN0' USING LCP-ABND-CODE.                         WCOMP084
+01132                                                                   WCOMP084

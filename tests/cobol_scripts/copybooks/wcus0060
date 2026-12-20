@@ -1,0 +1,72 @@
+000100******************************************************************00010000
+000200* THIS IS USED IN THE PROGRAMS WCOMP081.                          00020000
+000300******************************************************************00030000
+000400 01  K60-RECORD.                                                  00040000
+000500     02  K60-KEY.                                                 00050000
+000600         04  K60-POLICY-NO-DATE.                                  00060000
+000700           06  K60-POLICY-NO                         PIC X(10).   00070000
+000800           06  K60-EFF-DATE-CENTURY.                              00080000
+000900               08  K60-EFF-CENT                      PIC XX.      00090000
+001000               08  K60-EFF-DATE.                                  00100000
+001100                   10  K60-EFF-YR                    PIC XX.      00110000
+001200                   10  K60-EFF-MO                    PIC XX.      00120000
+001300                   10  K60-EFF-DAY                   PIC XX.      00130000
+001400         04  K60-STATE                               PIC 99.      00140000
+001500         04  K60-REPORT-NO                           PIC XX.      00150000
+001600         04  K60-SUB-ENTRY                           PIC X.       00160000
+001700         04  K60-FROM-DATE-CENTURY.                               00170000
+001800             06  K60-FROM-CENT                       PIC XX.      00180000
+001900             06  K60-FROM-DATE.                                   00190000
+002000                 08  K60-FROM-YR                     PIC XX.      00200000
+002100                 08  K60-FROM-MO                     PIC XX.      00210000
+002200                 08  K60-FROM-DAY                    PIC XX.      00220000
+002300         04  K60-TO-DATE-CENTURY.                                 00230000
+002400             06  K60-TO-CENT                         PIC XX.      00240000
+002500             06  K60-TO-DATE.                                     00250000
+002600                 08  K60-TO-YR                       PIC XX.      00260000
+002700                 08  K60-TO-MO                       PIC XX.      00270000
+002800                 08  K60-TO-DAY                      PIC XX.      00280000
+002900         04  K60-CARD-KIND                           PIC XX.      00290000
+003000     02  K60-ISSUE-DATE-CENTURY.                                  00300000
+003100         04  K60-ISSUE-CENT                          PIC XX.      00310000
+003200         04  K60-ISSUE-DATE                          PIC X(6).    00320000
+003300     02  K60-CARD-DATA.                                           00330000
+003400       03  K60-CLASS.                                             00340000
+003500         04  K60-LOCATOR-IND                         PIC X.       00350000
+003600         04  K60-CLASS-CODE                          PIC X(4).    00360000
+003700         04  K60-CLASS-INDICATOR                     PIC XX.      00370000
+003800     03  K60-CLASS-DATA.                                          00380000
+003900         04  K60-EXPOSURE-COV-CODE                   PIC XX.      00390000
+004000         04  K60-EXPOSURE                            PIC X(10).   00400000
+004100         04  K60-EXP-NON-PERCAP  REDEFINES K60-EXPOSURE           00410000
+004200                                                     PIC S9(10).  00420000
+004300         04  K60-EXP-PERCAP      REDEFINES K60-EXPOSURE           00430000
+004400                                                     PIC S9(9)V9. 00440000
+004500         04  K60-RATE                                PIC X(6).    00450000
+004600         04  K60-RATE-N REDEFINES                                 00460000
+004700             K60-RATE                                PIC 9999V99. 00470000
+004800         04  K60-STAT-FACTOR REDEFINES                            00480000
+004900             K60-RATE                                PIC 99V9999. 00490000
+005000         04  K60-PREMIUM                             PIC X(7).    00500000
+005100         04  K60-PREMIUM-N REDEFINES                              00510000
+005200             K60-PREMIUM                             PIC S9(7).   00520000
+005300         04  K60-PER-CAPITA-IND                      PIC X.       00530000
+005400         04  K60-F-CLASS-IND                         PIC X.       00540000
+005500         04  K60-DEDUCTIBLE                          PIC X(8).    00550000
+005600         04  K60-DEDUCTIBLE-N REDEFINES                           00560000
+005700             K60-DEDUCTIBLE                          PIC 9(8).    00570000
+005800         04  FILLER                                  PIC X(47).   00580000
+005900         04  K60-PREV-SURCHARGE-IND                  PIC X.       00590000
+006000         04  K60-SURCHARGE-SORT-BYTE                 PIC X.       00600000
+006100*RTS-1105770-B                                                            
+006200*RTS-1095130-B                                                            
+006210*RTS-1361821-B                                                            
+006300*        04  FILLER                                  PIC X(210).  00610001
+006310         04  FILLER                                  PIC X(260).          
+006320*RTS-1361821-E                                                            
+006400*        04  K60-RATE-SEQ-NO                         PIC S9(1)V.          
+006500*        04  K60-RATE-CHG-DATE                       PIC X(10).   00602001
+006600*        04  K60-RATE-EXPANDED                       PIC S9(9)V99.        
+006700*        04  FILLER                                  PIC X(188).  00610001
+006800*RTS-1095130-E                                                            
+006900*RTS-1105770-E                                                            

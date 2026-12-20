@@ -1,0 +1,406 @@
+00001  IDENTIFICATION DIVISION.                                         08/17/04
+00002  PROGRAM-ID.     CLSWCU20.                                        CLSWCU20
+00003  AUTHOR.         Y KANEPS.                                        05 LV007
+00004  DATE-WRITTEN.   MARCH, 2001.                                     CLSWCU20
+00005  DATE-COMPILED.                                                   CLSWCU20
+00006                                                                   CLSWCU20
+00007 ******************************************************************CLSWCU20
+00008 * ************************************************************** *CLSWCU20
+00009 * *                                                            * *CLSWCU20
+00010 * *                 C  L  S  W  C  U  2  0                     * *CLSWCU20
+00011 * *                                                            * *CLSWCU20
+00012 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU20
+00013 * *                                                            * *CLSWCU20
+00014 * *     BUILDS RECORD 20:  WCOMP UNIT STAT PICKOFF CYCLE        * *CLSWCU20
+00015 * *                                                            * *CLSWCU20
+00016 * *       <> BUILDS INSURED NAME RECORD K20                    * *CLSWCU20
+00017 * *                                                            * *CLSWCU20
+00018 * *                                              DB2 :  Y      * *CLSWCU20
+00019 * *                                                    NCAL    * *CLSWCU20
+00020 * ************************************************************** *CLSWCU20
+00021 ******************************************************************CLSWCU20
+00022                                                                   CLSWCU20
+00023 ******************************************************************CLSWCU20
+00024 *  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *CLSWCU20
+00025 ******************************************************************CLSWCU20
+00026 *  03/01     24924 YK  NEW PROGRAM                               *CLSWCU20
+00027 *  03/03     24898 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *   CL**3
+00028 *  08/03     24898 YK  CONNECT NAMELINE TO NAMEINFO FOR INSD 01  *   CL**4
+00029 *  08/04     26149 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *   CL**7
+00027 *2025/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *        
+      *                 RECOMPILE MODULE AND RELINK                    *        
+00030 ******************************************************************CLSWCU20
+00031                                                                   CLSWCU20
+00032                                                                   CLSWCU20
+00033                                                                   CLSWCU20
+00034  ENVIRONMENT DIVISION.                                            CLSWCU20
+00035  CONFIGURATION SECTION.                                           CLSWCU20
+00036                                                                   CLSWCU20
+00037 *SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           CLSWCU20
+00038  SOURCE-COMPUTER.     IBM-370-3081.                               CLSWCU20
+00039  OBJECT-COMPUTER.     IBM-370-3081.                               CLSWCU20
+00040                                                                   CLSWCU20
+00041 ***----------------------------------------------------------***  CLSWCU20
+00042                                                                   CLSWCU20
+00043  INPUT-OUTPUT SECTION.                                            CLSWCU20
+00044  FILE-CONTROL.                                                    CLSWCU20
+00045                                                                   CLSWCU20
+00046                                                                   CLSWCU20
+00047 ***-----------------------------------------------------------*** CLSWCU20
+00048                                                                   CLSWCU20
+00049  DATA DIVISION.                                                   CLSWCU20
+00050  FILE SECTION.                                                    CLSWCU20
+00051                                                                   CLSWCU20
+00052                                                                   CLSWCU20
+00053 ******************************************************************CLSWCU20
+00054 *****    W O R K I N G     S T O R A G E    S E C T I O N    *****CLSWCU20
+00055 ******************************************************************CLSWCU20
+00056                                                                   CLSWCU20
+00057  WORKING-STORAGE SECTION.                                         CLSWCU20
+00058                                                                   CLSWCU20
+00059  01  WORKING-STORAGE-LABEL          PIC  X(36) VALUE              CLSWCU20
+00060      'CLSWCU20 WORKING STORAGE STARTS HERE'.                      CLSWCU20
+00061                                                                   CLSWCU20
+00062  01  WS-MODULE-NAME                 PIC  X(08) VALUE 'CLSWCU20'.  CLSWCU20
+00063                                                                   CLSWCU20
+00064                                                                   CLSWCU20
+00065 ***-----------------  EXTERNAL  FIELDS  ---------------------***  CLSWCU20
+00066                                                                   CLSWCU20
+00067  01  EXTERNAL-CODES           IS  EXTERNAL.                       CLSWCU20
+00068      05  EX-ERROR-CODE             PIC  X(01).                    CLSWCU20
+00069          88  NO-ERRORS                   VALUE 'N'.               CLSWCU20
+00070          88  FATAL-ERROR                 VALUE 'Y'.               CLSWCU20
+00071                                                                   CLSWCU20
+00072                                                                   CLSWCU20
+00073 ***-----------------  COPY  STATEMENTS  ---------------------***  CLSWCU20
+00074                                                                   CLSWCU20
+00075      COPY  CWCUSTBL.                                              CLSWCU20
+00076                                                                   CLSWCU20
+00077      COPY  CWCUSCNT.                                              CLSWCU20
+00078                                                                   CLSWCU20
+00079      COPY  WCUS0020.                                              CLSWCU20
+00080                                                                   CLSWCU20
+00081      COPY  CWCUSERR.                                              CLSWCU20
+00082                                                                   CLSWCU20
+00083 ***------------------    WORK   AREA   ----------------------***  CLSWCU20
+00084                                                                   CLSWCU20
+00085  01  WS-SWITCHES.                                                 CLSWCU20
+00086      05  END-CURSOR-SW             PIC  X(01)  VALUE 'N'.         CLSWCU20
+00087          88  END-CURSOR                        VALUE 'Y'.         CLSWCU20
+00088      05  NAME-FULL-SW              PIC  X(01)  VALUE 'N'.         CLSWCU20
+00089          88  NAME-FULL                         VALUE 'Y'.         CLSWCU20
+00090                                                                   CLSWCU20
+00091  01  WORK-FILLER                   PIC  X(136) VALUE SPACES.      CLSWCU20
+00092                                                                   CLSWCU20
+00093  01  WORD-AND-NAME-FIELDS.                                        CLSWCU20
+00094      05  WORD-START                PIC S9(04)  COMP-4.            CLSWCU20
+00095      05  WORD-STOP                 PIC S9(04)  COMP-4.            CLSWCU20
+00096      05  WORD-LEN                  PIC S9(04)  COMP-4.            CLSWCU20
+00097      05  NAME-SUB                  PIC S9(04)  COMP-4.            CLSWCU20
+00098      05  NAME-LEFT                 PIC S9(04)  COMP-4.            CLSWCU20
+00099                                                                   CLSWCU20
+00100  01  WS-WORK-FIELDS.                                              CLSWCU20
+00101      05  WS-INSURED-NAME           PIC X(105).                       CL**4
+00102      05  WS-NAME-LENGTH            PIC S9(04) COMP-4.             CLSWCU20
+00103                                                                   CLSWCU20
+00104                                                                   CLSWCU20
+00105 ***-----------------  INCLUDE  STATEMENTS  ------------------***  CLSWCU20
+00106                                                                   CLSWCU20
+00107      EXEC  SQL                                                    CLSWCU20
+00108               INCLUDE  CWCUSPOL                                   CLSWCU20
+00109      END-EXEC.                                                    CLSWCU20
+00110                                                                   CLSWCU20
+00111      EXEC  SQL                                                    CLSWCU20
+00112               INCLUDE  CPMNMLN                                    CLSWCU20
+00113      END-EXEC.                                                    CLSWCU20
+00114                                                                   CLSWCU20
+00115      EXEC  SQL                                                       CL**4
+00116               INCLUDE  CPMNMIN                                       CL**4
+00117      END-EXEC.                                                       CL**4
+00118                                                                      CL**4
+00119      EXEC  SQL                                                    CLSWCU20
+00120               INCLUDE  SQLCA                                      CLSWCU20
+00121      END-EXEC.                                                    CLSWCU20
+00122                                                                   CLSWCU20
+00123 ***------------------   INSURED  CURSOR   --------------------*** CLSWCU20
+00124                                                                   CLSWCU20
+00125      EXEC  SQL                                                    CLSWCU20
+00126         DECLARE  INSD-CSR    CURSOR  FOR                          CLSWCU20
+00127            SELECT  DISTINCT                                       CLSWCU20
+00128                NL.SUBINSD_SEQ_NBR                                    CL**6
+00129               ,NL.LINE_NBR_ID                                        CL**6
+00130               ,NL.INSD_NAME_TEXT                                     CL**6
+00131               ,NI.INSD_TYPE_CODE                                     CL**6
+00132            FROM                                                   CLSWCU20
+00133                CPM_NAMELINE   NL                                     CL**4
+00134               ,CPM_NAMEINFO   NI                                     CL**4
+00135                                                                   CLSWCU20
+00136            WHERE  NL.POL_NUM                   = :EXT-POL-NUM        CL**4
+00137              AND  NL.POL_TERM                  = :EXT-POL-TERM       CL**4
+00138              AND  NI.POL_NUM                   = :EXT-POL-NUM        CL**4
+00139              AND  NI.POL_TERM                  = :EXT-POL-TERM       CL**4
+00140              AND  NL.SUBINSD_SEQ_NBR         = NI.SUBINSD_SEQ_NBR    CL**6
+00141              AND  NL.LINE_NBR_ID               <  '004'              CL**6
+00142              AND  NI.INSD_TYPE_CODE            =  '01'               CL**4
+00143              AND  (NL.TRANS_SER_NUM          = :EXT-TRANS-SER-NUM    CL**4
+00144               OR   NL.TRANS_SER_NUM         < :EXT-TRANS-SER-NUM)    CL**4
+00145              AND  (NL.OFF_TRANS_SER_NUM     > :EXT-TRANS-SER-NUM     CL**4
+00146               OR   NL.OFF_TRANS_SER_NUM  IS  NULL)                   CL**4
+00147              AND  (NI.TRANS_SER_NUM          = :EXT-TRANS-SER-NUM    CL**4
+00148               OR   NI.TRANS_SER_NUM         < :EXT-TRANS-SER-NUM)    CL**4
+00149              AND  (NI.OFF_TRANS_SER_NUM     > :EXT-TRANS-SER-NUM     CL**4
+00150               OR   NI.OFF_TRANS_SER_NUM  IS  NULL)                   CL**4
+00151                                                                   CLSWCU20
+00152          ORDER BY   NL.SUBINSD_SEQ_NBR, NL.LINE_NBR_ID               CL**6
+00153      END-EXEC.                                                    CLSWCU20
+00154                                                                   CLSWCU20
+00155                                                              EJECTCLSWCU20
+00156 ******************************************************************CLSWCU20
+00157 *****          L I N K A G E    S E C T I O N                *****CLSWCU20
+00158 ******************************************************************CLSWCU20
+00159                                                                   CLSWCU20
+00160  LINKAGE SECTION.                                                 CLSWCU20
+00161                                                                   CLSWCU20
+00162                                                              EJECTCLSWCU20
+00163 ******************************************************************CLSWCU20
+00164 *            ***************************************             *CLSWCU20
+00165 *            * P R O C E D U R E   D I V I S I O N *             *CLSWCU20
+00166 *            ***************************************             *CLSWCU20
+00167 ******************************************************************CLSWCU20
+00168                                                                   CLSWCU20
+00169  PROCEDURE DIVISION.                                              CLSWCU20
+00170                                                                   CLSWCU20
+00171                                                                   CLSWCU20
+00172 ******************************************************************CLSWCU20
+00173 *                   0 0 0 0 - M A I N L I N E                    *CLSWCU20
+00174 *                                                                *CLSWCU20
+00175 ******************************************************************CLSWCU20
+00176                                                                   CLSWCU20
+00177  0000-MAINLINE.                                                   CLSWCU20
+00178                                                                   CLSWCU20
+00179 **   DISPLAY '    '.                                              CLSWCU20
+00180 **   DISPLAY '  *********************************************'.   CLSWCU20
+00181 **   DISPLAY '  **      C  L  S  W  C  U  2  0             **'.   CLSWCU20
+00182 **   DISPLAY '  **                                         **'.   CLSWCU20
+00183 **   DISPLAY '  **  PICK-OFF INFO FOR INSURED NAME REC K20 **'.   CLSWCU20
+00184 **   DISPLAY '  ****-------------------------------------****'.   CLSWCU20
+00185 **   DISPLAY '  *********************************************'.   CLSWCU20
+00186 **   DISPLAY '    '.                                              CLSWCU20
+00187                                                                   CLSWCU20
+00188      PERFORM  0500-INITIALIZE.                                    CLSWCU20
+00189                                                                   CLSWCU20
+00190      PERFORM  1000-INSD-NAME-INFO.                                CLSWCU20
+00191                                                                   CLSWCU20
+00192      ADD  +1              TO  EXT-USTAT-SUB.                      CLSWCU20
+00193      MOVE K20-RECORD      TO  EXT-USTAT-RECORD (EXT-USTAT-SUB).   CLSWCU20
+00194                                                                   CLSWCU20
+00195  0000-EXIT.                                                       CLSWCU20
+00196                                                                   CLSWCU20
+00197      GOBACK.                                                      CLSWCU20
+00198                                                                   CLSWCU20
+00199                                                                   CLSWCU20
+00200 ******************************************************************CLSWCU20
+00201 *                 0 5 0 0 - I N I T I A L I Z E                  *CLSWCU20
+00202 *                                                                *CLSWCU20
+00203 *   -  INITIALIZE WORKING STORAGE                                *CLSWCU20
+00204 *                                                                *CLSWCU20
+00205 ******************************************************************CLSWCU20
+00206                                                                   CLSWCU20
+00207  0500-INITIALIZE.                                                 CLSWCU20
+00208                                                                   CLSWCU20
+00209      INITIALIZE  WS-WORK-FIELDS                                   CLSWCU20
+00210                  WORD-AND-NAME-FIELDS                             CLSWCU20
+00211                  WS-SWITCHES.                                     CLSWCU20
+00212                                                                   CLSWCU20
+00213      MOVE +1     TO  WS-NAME-LENGTH.                              CLSWCU20
+00214                                                                   CLSWCU20
+00215 ******************************************************************CLSWCU20
+00216 *            1 0 0 0 - I N S D - N A M E - I N F O               *CLSWCU20
+00217 *                                                                *CLSWCU20
+00218 *  -  OPEN  CURSOR  FOR  INSURED NAMES                           *CLSWCU20
+00219 *  -  PROCESS CURSOR UNTIL END                                   *CLSWCU20
+00220 *  -  CLOSE CURSOR  FOR  INSURED NAMES                           *CLSWCU20
+00221 *                                                                *CLSWCU20
+00222 *   - SELECT NEEDED DATA FROM THE NAMELINE TABLE                 *CLSWCU20
+00223 *                        INTO EXTERNAL COPYBOOK >> WCUS0020      *CLSWCU20
+00224 ******************************************************************CLSWCU20
+00225                                                                   CLSWCU20
+00226  1000-INSD-NAME-INFO.                                             CLSWCU20
+00227                                                                   CLSWCU20
+00228      INITIALIZE  END-CURSOR-SW.                                   CLSWCU20
+00229                                                                   CLSWCU20
+00230      PERFORM  1020-OPEN-INSD-CURSOR.                              CLSWCU20
+00231                                                                   CLSWCU20
+00232      IF  NO-ERRORS                                                CLSWCU20
+00233          PERFORM  1040-FETCH-INSD-DATA                            CLSWCU20
+00234             UNTIL  END-CURSOR  OR  FATAL-ERROR                       CL**2
+00235      END-IF.                                                      CLSWCU20
+00236                                                                   CLSWCU20
+00237      IF  NO-ERRORS                                                CLSWCU20
+00238          PERFORM  2000-BUILD-K20-RECORD                           CLSWCU20
+00239      END-IF.                                                      CLSWCU20
+00240                                                                   CLSWCU20
+00241      PERFORM  1060-CLOSE-INSD-CURSOR.                             CLSWCU20
+00242                                                                   CLSWCU20
+00243                                                                   CLSWCU20
+00244                                                             EJECT CLSWCU20
+00245 ******************************************************************CLSWCU20
+00246 *           1 0 2 0 - O P E N - I N S D - C U R S O R            *CLSWCU20
+00247 *                                                                *CLSWCU20
+00248 *  -  OPEN  CURSOR FOR  INSURED  NAMES                           *CLSWCU20
+00249 *                                                                *CLSWCU20
+00250 ******************************************************************CLSWCU20
+00251                                                                   CLSWCU20
+00252  1020-OPEN-INSD-CURSOR.                                           CLSWCU20
+00253                                                                   CLSWCU20
+00254      EXEC  SQL                                                    CLSWCU20
+00255              OPEN  INSD-CSR                                       CLSWCU20
+00256      END-EXEC.                                                    CLSWCU20
+00257                                                                   CLSWCU20
+00258      EVALUATE  SQLCODE                                            CLSWCU20
+00259         WHEN  0                                                   CLSWCU20
+00260            CONTINUE                                               CLSWCU20
+00261         WHEN  OTHER                                               CLSWCU20
+00262            SET  FATAL-ERROR             TO  TRUE                  CLSWCU20
+00263            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU20
+00264            MOVE  '1005'                 TO  EI-US-MSG-CODE        CLSWCU20
+00265            MOVE  'INSD-CSR / OPEN'      TO  EI-US-SQL-OPERATION   CLSWCU20
+00266            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU20
+00267            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU20
+00268            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU20
+00269            PERFORM  9999-DB2-ERROR                                CLSWCU20
+00270      END-EVALUATE.                                                CLSWCU20
+00271                                                                   CLSWCU20
+00272                                                             EJECT CLSWCU20
+00273 ******************************************************************CLSWCU20
+00274 *              1 0 4 0 - F E T C H - I N S D - D A T A           *CLSWCU20
+00275 *                                                                *CLSWCU20
+00276 *  -  FETCH  INSURED NAMES  INTO DCLGEN                          *CLSWCU20
+00277 *  -  BUILD  NAME FIELD FROM RETRIEVED DATA                      *CLSWCU20
+00278 *                                                                *CLSWCU20
+00279 ******************************************************************CLSWCU20
+00280                                                                   CLSWCU20
+00281  1040-FETCH-INSD-DATA.                                            CLSWCU20
+00282                                                                   CLSWCU20
+00283      INITIALIZE  DCLCPM-NAMELINE.                                 CLSWCU20
+00284      INITIALIZE  DCLCPM-NAMEINFO.                                    CL**4
+00285                                                                   CLSWCU20
+00286      EXEC  SQL                                                    CLSWCU20
+00287         FETCH  INSD-CSR                                           CLSWCU20
+00288            INTO                                                   CLSWCU20
+00289                :DCLCPM-NAMELINE.SUBINSD-SEQ-NBR,                     CL**5
+00290                :DCLCPM-NAMELINE.LINE-NBR-ID,                         CL**5
+00291                :DCLCPM-NAMELINE.INSD-NAME-TEXT,                      CL**4
+00292                :DCLCPM-NAMEINFO.INSD-TYPE-CODE                       CL**4
+00293      END-EXEC.                                                    CLSWCU20
+00294                                                                   CLSWCU20
+00295      EVALUATE  SQLCODE                                            CLSWCU20
+00296         WHEN  0                                                   CLSWCU20
+00297            PERFORM   1500-PROCESS-INSD-NAME                       CLSWCU20
+00298         WHEN  100                                                 CLSWCU20
+00299            SET  END-CURSOR         TO  TRUE                       CLSWCU20
+00300         WHEN  OTHER                                               CLSWCU20
+00301            SET  FATAL-ERROR        TO  TRUE                       CLSWCU20
+00302            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU20
+00303            MOVE  '1001'                 TO  EI-US-MSG-CODE        CLSWCU20
+00304            MOVE  'INSD-CSR / FETCH'     TO  EI-US-SQL-OPERATION   CLSWCU20
+00305            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU20
+00306            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU20
+00307            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU20
+00308            PERFORM  9999-DB2-ERROR                                CLSWCU20
+00309      END-EVALUATE.                                                CLSWCU20
+00310                                                                   CLSWCU20
+00311                                                             EJECT CLSWCU20
+00312 ******************************************************************CLSWCU20
+00313 *           1 0 6 0 - C L O S E - I N S D - C U R S O R          *CLSWCU20
+00314 *                                                                *CLSWCU20
+00315 *  -  CLOSE CURSOR FOR  INSURED  NAMES                           *CLSWCU20
+00316 *                                                                *CLSWCU20
+00317 ******************************************************************CLSWCU20
+00318                                                                   CLSWCU20
+00319  1060-CLOSE-INSD-CURSOR.                                          CLSWCU20
+00320                                                                   CLSWCU20
+00321      EXEC  SQL                                                    CLSWCU20
+00322              CLOSE  INSD-CSR                                      CLSWCU20
+00323      END-EXEC.                                                    CLSWCU20
+00324                                                                   CLSWCU20
+00325      EVALUATE  SQLCODE                                            CLSWCU20
+00326         WHEN  0                                                   CLSWCU20
+00327         WHEN  -501                                                CLSWCU20
+00328            CONTINUE                                               CLSWCU20
+00329         WHEN  OTHER                                               CLSWCU20
+00330            SET  FATAL-ERROR             TO  TRUE                  CLSWCU20
+00331            INITIALIZE  ERROR-INFORMATION-US-RECORD                CLSWCU20
+00332            MOVE  '1006'                 TO  EI-US-MSG-CODE        CLSWCU20
+00333            MOVE  'INSD-CSR / CLOSE'     TO  EI-US-SQL-OPERATION   CLSWCU20
+00334            MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         CLSWCU20
+00335            MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        CLSWCU20
+00336            MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   CLSWCU20
+00337            PERFORM  9999-DB2-ERROR                                CLSWCU20
+00338      END-EVALUATE.                                                CLSWCU20
+00339                                                                   CLSWCU20
+00340                                                             EJECT CLSWCU20
+00341 ******************************************************************CLSWCU20
+00342 *         1 5 0 0 - P R O C E S S - I N S D - N A M E            *CLSWCU20
+00343 *                                                                *CLSWCU20
+00344 *                                                                *CLSWCU20
+00345 ******************************************************************CLSWCU20
+00346                                                                   CLSWCU20
+00347  1500-PROCESS-INSD-NAME.                                          CLSWCU20
+00348                                                                   CLSWCU20
+00349      IF  INSD-NAME-TEXT-TEXT  NOT   EQUAL   SPACES                CLSWCU20
+00350                                                                   CLSWCU20
+00351          MOVE  INSD-NAME-TEXT-TEXT (1:INSD-NAME-TEXT-LEN)         CLSWCU20
+00352            TO WS-INSURED-NAME (WS-NAME-LENGTH:INSD-NAME-TEXT-LEN) CLSWCU20
+00353                                                                   CLSWCU20
+00354          COMPUTE  WS-NAME-LENGTH  =                               CLSWCU20
+00355                   WS-NAME-LENGTH  +  INSD-NAME-TEXT-LEN + 1       CLSWCU20
+00356          END-COMPUTE                                              CLSWCU20
+00357                                                                   CLSWCU20
+00358      END-IF.                                                      CLSWCU20
+00359                                                                   CLSWCU20
+00360                                                            EJECT  CLSWCU20
+00361 ******************************************************************CLSWCU20
+00362 *      2 0 0 0 - B U I L D - K 2 0 - R E C O R D                 *CLSWCU20
+00363 *                                                                *CLSWCU20
+00364 *   -  MOVE INSURED NAME INFORMATION TO K20-RECORD FIELDS        *CLSWCU20
+00365 *                                                                *CLSWCU20
+00366 ******************************************************************CLSWCU20
+00367                                                                   CLSWCU20
+00368  2000-BUILD-K20-RECORD.                                           CLSWCU20
+00369                                                                   CLSWCU20
+00370      MOVE  SPACES                     TO  K20-RECORD.             CLSWCU20
+00371                                                                   CLSWCU20
+00372      MOVE '20'                        TO  K20-CARD-KIND.          CLSWCU20
+00373      MOVE EXT-POL-NUM                 TO  K20-POLICY-NO.          CLSWCU20
+00374      MOVE EXT-NUM-COV-STATE           TO  K20-STATE.              CLSWCU20
+00375                                                                   CLSWCU20
+00376      MOVE EXT-POL-EFF-DATE            TO  K20-EFF-DATE-CENTURY.   CLSWCU20
+00377                                                                   CLSWCU20
+00378      MOVE WS-INSURED-NAME             TO  K20-INSURED-NAME.       CLSWCU20
+00379                                                                   CLSWCU20
+00380                                                                   CLSWCU20
+00381                                                             EJECT CLSWCU20
+00382 ***************************************************************** CLSWCU20
+00383 *  9 9 0 0 - F I L E - E R R O R                                * CLSWCU20
+00384 *                                                               * CLSWCU20
+00385 *     CLSWCU99 IS CALLED WHEN A FILE STATUS ERROR OCCURS.       * CLSWCU20
+00386 ***************************************************************** CLSWCU20
+00387                                                                   CLSWCU20
+00388  9900-FILE-ERROR.                                                 CLSWCU20
+00389                                                                   CLSWCU20
+00390      CALL 'CLSWCU99'            USING  WORK-FILLER                CLSWCU20
+00391                                        WS-MODULE-NAME.            CLSWCU20
+00392                                                                   CLSWCU20
+00393 ******************************************************************CLSWCU20
+00394 *                9 9 9 9 - D B 2 - E R R O R                     *CLSWCU20
+00395 *                                                                *CLSWCU20
+00396 *   -  CALL  CLSWCU99  FOR DB2 ERROR PROCESSING                  *CLSWCU20
+00397 *                                                                *CLSWCU20
+00398 ******************************************************************CLSWCU20
+00399                                                                   CLSWCU20
+00400  9999-DB2-ERROR.                                                  CLSWCU20
+00401                                                                   CLSWCU20
+00402      CALL 'CLSWCU99'     USING   SQLCA                            CLSWCU20
+00403                                  WS-MODULE-NAME.                  CLSWCU20
+00404                                                                   CLSWCU20

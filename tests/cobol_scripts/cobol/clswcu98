@@ -1,0 +1,358 @@
+00001  IDENTIFICATION DIVISION.                                         07/17/01
+00002  PROGRAM-ID.     CLSWCU98.                                        CLSWCU98
+00003  AUTHOR.         Y KANEPS.                                        02 LV002
+00004  DATE-WRITTEN.   MAY, 2001.                                       CLSWCU98
+00005  DATE-COMPILED.                                                   CLSWCU98
+00006                                                                   CLSWCU98
+00007 ******************************************************************CLSWCU98
+00008 * ************************************************************** *CLSWCU98
+00009 * *                                                            * *CLSWCU98
+00010 * *                 C  L  S  W  C  U  9  8                     * *CLSWCU98
+00011 * *                                                            * *CLSWCU98
+00012 * *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *CLSWCU98
+00013 * *                                                            * *CLSWCU98
+00014 * *       MERGE MODULE :  WCOMP UNIT STAT PICKOFF CYCLE        * *CLSWCU98
+00015 * *                                                            * *CLSWCU98
+00016 * *     <> SORTS AND MERGES 350 POSITION PREMIUM FILES FROM:   * *CLSWCU98
+00017 * *        1. WORKERS COMP SYSTEM - OUTPUT FROM JOB PWCPM081   * *CLSWCU98
+00018 * *        2. CLAS SYSTEM         - OUTPUT FROM JOB PCLSM???   * *CLSWCU98
+00019 * *                                                            * *CLSWCU98
+00020 * *                                              DB2 : N       * *CLSWCU98
+00021 * *                                                    CALL    * *CLSWCU98
+00022 * ************************************************************** *CLSWCU98
+00023 ******************************************************************CLSWCU98
+00024                                                                   CLSWCU98
+00025 ******************************************************************CLSWCU98
+00026 *  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *CLSWCU98
+00027 ******************************************************************CLSWCU98
+00028 *  05/01     24924 YK  NEW PROGRAM                               *CLSWCU98
+00029 ******************************************************************CLSWCU98
+00030                                                                   CLSWCU98
+00031                                                                   CLSWCU98
+00032  ENVIRONMENT DIVISION.                                            CLSWCU98
+00033  CONFIGURATION SECTION.                                           CLSWCU98
+00034                                                                   CLSWCU98
+00035 *SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           CLSWCU98
+00036  SOURCE-COMPUTER.     IBM-370-3081.                               CLSWCU98
+00037  OBJECT-COMPUTER.     IBM-370-3081.                               CLSWCU98
+00038                                                                   CLSWCU98
+00039 ***----------------------------------------------------------***  CLSWCU98
+00040                                                                   CLSWCU98
+00041  INPUT-OUTPUT SECTION.                                            CLSWCU98
+00042  FILE-CONTROL.                                                    CLSWCU98
+00043                                                                   CLSWCU98
+00044       SELECT IN-FILE1    ASSIGN INFILE1.                          CLSWCU98
+00045                                                                   CLSWCU98
+00046       SELECT IN-FILE2    ASSIGN INFILE2.                          CLSWCU98
+00047                                                                   CLSWCU98
+00048       SELECT OUT-FILE    ASSIGN OUTFILE.                          CLSWCU98
+00049                                                                   CLSWCU98
+00050       SELECT SORT-FILE   ASSIGN SORTWK01                          CLSWCU98
+00051                                 SORTWK02                          CLSWCU98
+00052                                 SORTWK03.                         CLSWCU98
+00053                                                                   CLSWCU98
+00054 ***----------------------------------------------------------***  CLSWCU98
+00055                                                                   CLSWCU98
+00056  DATA DIVISION.                                                   CLSWCU98
+00057  FILE SECTION.                                                    CLSWCU98
+00058                                                                   CLSWCU98
+00059  FD  IN-FILE1                                                     CLSWCU98
+00060      RECORD CONTAINS 350 CHARACTERS                               CLSWCU98
+00061      BLOCK CONTAINS 0 RECORDS.                                    CLSWCU98
+00062  01  INREC1                          PIC X(350).                  CLSWCU98
+00063                                                                   CLSWCU98
+00064                                                                   CLSWCU98
+00065  FD  IN-FILE2                                                     CLSWCU98
+00066      RECORD CONTAINS 350 CHARACTERS                               CLSWCU98
+00067      BLOCK CONTAINS 0 RECORDS.                                    CLSWCU98
+00068  01  INREC2                          PIC X(350).                  CLSWCU98
+00069                                                                   CLSWCU98
+00070                                                                   CLSWCU98
+00071  FD  OUT-FILE                                                     CLSWCU98
+00072      RECORD CONTAINS 350 CHARACTERS                               CLSWCU98
+00073      BLOCK CONTAINS 0 RECORDS.                                    CLSWCU98
+00074  01  OUTREC                          PIC X(350).                  CLSWCU98
+00075                                                                   CLSWCU98
+00076                                                                   CLSWCU98
+00077  SD  SORT-FILE.                                                   CLSWCU98
+00078                                                                   CLSWCU98
+00079  COPY WCUSCORR.                                                   CLSWCU98
+00080                                                                   CLSWCU98
+00081                                                                   CLSWCU98
+00082                                                              EJECTCLSWCU98
+00083 ******************************************************************CLSWCU98
+00084 *****    W O R K I N G     S T O R A G E    S E C T I O N    *****CLSWCU98
+00085 ******************************************************************CLSWCU98
+00086                                                                   CLSWCU98
+00087  WORKING-STORAGE SECTION.                                         CLSWCU98
+00088                                                                   CLSWCU98
+00089  01  WORKING-STORAGE-LABEL          PIC  X(36) VALUE              CLSWCU98
+00090      'CLSWCU98 WORKING STORAGE STARTS HERE'.                      CLSWCU98
+00091                                                                   CLSWCU98
+00092  01  WS-SWITCHES.                                                 CLSWCU98
+00093      05  EOF-INFILE-1-SW             PIC X(01)   VALUE 'N'.       CLSWCU98
+00094          88 END-OF-FILE1                         VALUE 'Y'.       CLSWCU98
+00095      05  EOF-INFILE-2-SW             PIC X(01)   VALUE 'N'.       CLSWCU98
+00096          88 END-OF-FILE2                         VALUE 'Y'.       CLSWCU98
+00097      05  EOF-SORTFILE-SW             PIC X(01)   VALUE 'N'.       CLSWCU98
+00098          88 END-OF-SORTFILE                      VALUE 'Y'.       CLSWCU98
+00099                                                                   CLSWCU98
+00100  01  WS-COUNTERS.                                                 CLSWCU98
+00101      05  WS-INFILE-1-CNT             PIC S9(06)  VALUE +0.        CLSWCU98
+00102      05  WS-INFILE-1-CNT-DISP        PIC ------9.                 CLSWCU98
+00103      05  WS-INFILE-2-CNT             PIC S9(06)  VALUE +0.        CLSWCU98
+00104      05  WS-INFILE-2-CNT-DISP        PIC ------9.                 CLSWCU98
+00105      05  WS-PREMIUM-REC-CNT          PIC S9(06)  VALUE +0.        CLSWCU98
+00106      05  WS-PREMIUM-REC-CNT-DISP     PIC ------9.                 CLSWCU98
+00107                                                                   CLSWCU98
+00108  01  RETURN-CODE-CONSTANTS.                                       CLSWCU98
+00109      03  SORT-ERROR                  PIC S9(4)   VALUE +4160.     CLSWCU98
+00110                                                                   CLSWCU98
+00111                                                              EJECTCLSWCU98
+00112 ******************************************************************CLSWCU98
+00113 *            ***************************************             *CLSWCU98
+00114 *            * P R O C E D U R E   D I V I S I O N *             *CLSWCU98
+00115 *            ***************************************             *CLSWCU98
+00116 ******************************************************************CLSWCU98
+00117                                                                   CLSWCU98
+00118  PROCEDURE DIVISION.                                              CLSWCU98
+00119                                                                   CLSWCU98
+00120                                                                   CLSWCU98
+00121 ******************************************************************CLSWCU98
+00122 *                   0 0 0 0 - M A I N L I N E                    *CLSWCU98
+00123 *                                                                *CLSWCU98
+00124 ******************************************************************CLSWCU98
+00125                                                                   CLSWCU98
+00126  0000-MAINLINE.                                                   CLSWCU98
+00127                                                                   CLSWCU98
+00128 **   DISPLAY '    '.                                              CLSWCU98
+00129 **   DISPLAY '  *********************************************'.   CLSWCU98
+00130 **   DISPLAY '  **      C  L  S  W  C  U  9  8             **'.   CLSWCU98
+00131 **   DISPLAY '  **                                         **'.   CLSWCU98
+00132 **   DISPLAY '  ** SORT/MERGE MODULE FOR UNIT STAT PICKOFF **'.   CLSWCU98
+00133 **   DISPLAY '  ****-------------------------------------****'.   CLSWCU98
+00134 **   DISPLAY '  *********************************************'.   CLSWCU98
+00135 **   DISPLAY '    '.                                              CLSWCU98
+00136                                                                   CLSWCU98
+00137                                                                   CLSWCU98
+00138      PERFORM  0500-OPEN-FILES.                                    CLSWCU98
+00139                                                                   CLSWCU98
+00140      PERFORM  1000-PROCESS-FILES.                                 CLSWCU98
+00141                                                                   CLSWCU98
+00142      PERFORM  4000-CLOSE-FILES.                                   CLSWCU98
+00143                                                                   CLSWCU98
+00144      PERFORM  5000-DISPLAY-PREMIUM-REC-COUNT.                     CLSWCU98
+00145                                                                   CLSWCU98
+00146  0000-EXIT.                                                       CLSWCU98
+00147                                                                   CLSWCU98
+00148      STOP RUN.                                                    CLSWCU98
+00149                                                                   CLSWCU98
+00150                                                              EJECTCLSWCU98
+00151 ******************************************************************CLSWCU98
+00152 *                 0 5 0 0 - O P E N - F I L E S                  *CLSWCU98
+00153 *                                                                *CLSWCU98
+00154 *   -  OPEN IN-FILE1  -  PREMIUM FILE FROM CLAS  JOB PCLSM???    *CLSWCU98
+00155 *           IN-FILE2  -  PREMIUM FILE FROM WCOMP JOB PWCPM081    *CLSWCU98
+00156 *                                                                *CLSWCU98
+00157 *   -  OPEN OUT-FILE  -  MERGED FILE USED AS INPUT IN MONTHLY    *CLSWCU98
+00158 *                        UNIT STAT JOB PWCPM070                  *CLSWCU98
+00159 *                                                                *CLSWCU98
+00160 ******************************************************************CLSWCU98
+00161                                                                   CLSWCU98
+00162  0500-OPEN-FILES.                                                 CLSWCU98
+00163                                                                   CLSWCU98
+00164      OPEN INPUT IN-FILE1                                          CLSWCU98
+00165                 IN-FILE2                                          CLSWCU98
+00166          OUTPUT OUT-FILE.                                         CLSWCU98
+00167                                                                   CLSWCU98
+00168                                                                   CLSWCU98
+00169                                                              EJECTCLSWCU98
+00170 ******************************************************************CLSWCU98
+00171 *              1 0 0 0 - P R O C E S S - F I L E S               *CLSWCU98
+00172 *                                                                *CLSWCU98
+00173 *   -  SORT INPUT AND OUTPUT PROCEDURES                          *CLSWCU98
+00174 *                                                                *CLSWCU98
+00175 ******************************************************************CLSWCU98
+00176                                                                   CLSWCU98
+00177  1000-PROCESS-FILES.                                              CLSWCU98
+00178                                                                   CLSWCU98
+00179      SORT  SORT-FILE  ON ASCENDING KEY                            CLSWCU98
+00180                CORR-KEY                                           CLSWCU98
+00181                C60-SURCHARGE-SORT-BYTE                            CLSWCU98
+00182                C60-CLASS                                          CLSWCU98
+00183           INPUT  PROCEDURE  2000-BUILD-SORT-FILE                  CLSWCU98
+00184           OUTPUT PROCEDURE  3000-RETURN-SORT-FILE.                CLSWCU98
+00185                                                                   CLSWCU98
+00186      IF SORT-RETURN NOT = ZERO                                    CLSWCU98
+00187         DISPLAY 'SORT UNSUCCESSFUL  CLSWCU98'                     CLSWCU98
+00188         IF RETURN-CODE EQUAL TO ZERO                              CLSWCU98
+00189             MOVE SORT-ERROR TO RETURN-CODE.                       CLSWCU98
+00190                                                                   CLSWCU98
+00191                                                                   CLSWCU98
+00192                                                              EJECTCLSWCU98
+00193 ******************************************************************CLSWCU98
+00194 *             2 0 0 0 - B U I L D - S O R T - F I L E            *CLSWCU98
+00195 *                                                                *CLSWCU98
+00196 *   -  READ INPUT FILES IN-FILE1 AND IN-FILE2                    *CLSWCU98
+00197 *   -  RELEASE RECORDS TO SORT                                   *CLSWCU98
+00198 *                                                                *CLSWCU98
+00199 ******************************************************************CLSWCU98
+00200                                                                   CLSWCU98
+00201  2000-BUILD-SORT-FILE      SECTION.                               CLSWCU98
+00202                                                                   CLSWCU98
+00203      READ  IN-FILE1                                               CLSWCU98
+00204          AT END                                                   CLSWCU98
+00205              MOVE 'Y'   TO   EOF-INFILE-1-SW.                     CLSWCU98
+00206                                                                   CLSWCU98
+00207      PERFORM  2200-RELEASE-SORT-RECORD                            CLSWCU98
+00208          UNTIL  END-OF-FILE1.                                     CLSWCU98
+00209                                                                   CLSWCU98
+00210      READ  IN-FILE2                                               CLSWCU98
+00211          AT END                                                   CLSWCU98
+00212              MOVE 'Y'   TO   EOF-INFILE-2-SW.                     CLSWCU98
+00213                                                                   CLSWCU98
+00214      PERFORM  2400-RELEASE-SORT-RECORD                            CLSWCU98
+00215          UNTIL  END-OF-FILE2.                                     CLSWCU98
+00216                                                                   CLSWCU98
+00217                                                                   CLSWCU98
+00218                                                              EJECTCLSWCU98
+00219 ******************************************************************CLSWCU98
+00220 *         2 2 0 0 - R E L E A S E - S O R T - R E C O R D        *CLSWCU98
+00221 *                                                                *CLSWCU98
+00222 *   -  READ INPUT FILE IN-FILE1 UNTIL END-OF-FILE                *CLSWCU98
+00223 *   -  RELEASE RECORDS TO SORT                                   *CLSWCU98
+00224 *                                                                *CLSWCU98
+00225 ******************************************************************CLSWCU98
+00226                                                                   CLSWCU98
+00227  2200-RELEASE-SORT-RECORD       SECTION.                          CLSWCU98
+00228                                                                   CLSWCU98
+00229      ADD  +1                 TO   WS-INFILE-1-CNT.                CLSWCU98
+00230                                                                   CLSWCU98
+00231      MOVE INREC1             TO   SORT-RECORD.                    CLSWCU98
+00232                                                                   CLSWCU98
+00233      RELEASE  SORT-RECORD.                                        CLSWCU98
+00234                                                                   CLSWCU98
+00235      READ  IN-FILE1                                               CLSWCU98
+00236          AT END                                                   CLSWCU98
+00237              MOVE 'Y'   TO   EOF-INFILE-1-SW.                     CLSWCU98
+00238                                                                   CLSWCU98
+00239                                                                   CLSWCU98
+00240                                                              EJECTCLSWCU98
+00241 ******************************************************************CLSWCU98
+00242 *         2 4 0 0 - R E L E A S E - S O R T - R E C O R D        *CLSWCU98
+00243 *                                                                *CLSWCU98
+00244 *   -  READ INPUT FILE IN-FILE2 UNTIL END-OF-FILE                *CLSWCU98
+00245 *   -  RELEASE RECORDS TO SORT                                   *CLSWCU98
+00246 *                                                                *CLSWCU98
+00247 ******************************************************************CLSWCU98
+00248                                                                   CLSWCU98
+00249  2400-RELEASE-SORT-RECORD       SECTION.                          CLSWCU98
+00250                                                                   CLSWCU98
+00251      ADD  +1                 TO   WS-INFILE-2-CNT.                CLSWCU98
+00252                                                                   CLSWCU98
+00253      MOVE INREC2             TO   SORT-RECORD.                    CLSWCU98
+00254                                                                   CLSWCU98
+00255      IF C-FROM-YR NUMERIC                                            CL**2
+00256          IF C-FROM-YR    >  '49'                                     CL**2
+00257              MOVE '19'       TO   C-FROM-CENT                        CL**2
+00258          ELSE                                                        CL**2
+00259              MOVE '20'       TO   C-FROM-CENT                        CL**2
+00260          END-IF                                                      CL**2
+00261      END-IF.                                                         CL**2
+00262                                                                      CL**2
+00263      IF C-TO-YR NUMERIC                                              CL**2
+00264          IF C-TO-YR    >  '49'                                       CL**2
+00265              MOVE '19'       TO   C-TO-CENT                          CL**2
+00266          ELSE                                                        CL**2
+00267              MOVE '20'       TO   C-TO-CENT                          CL**2
+00268          END-IF                                                      CL**2
+00269      END-IF.                                                         CL**2
+00270                                                                      CL**2
+00271      RELEASE  SORT-RECORD.                                        CLSWCU98
+00272                                                                   CLSWCU98
+00273      READ  IN-FILE2                                               CLSWCU98
+00274          AT END                                                   CLSWCU98
+00275              MOVE 'Y'   TO   EOF-INFILE-2-SW.                     CLSWCU98
+00276                                                                   CLSWCU98
+00277                                                                   CLSWCU98
+00278                                                              EJECTCLSWCU98
+00279 ******************************************************************CLSWCU98
+00280 *         3 0 0 0 - R E T U R N - S O R T - F I L E              *CLSWCU98
+00281 *                                                                *CLSWCU98
+00282 *   -  RETURN SORT FILE                                          *CLSWCU98
+00283 *                                                                *CLSWCU98
+00284 ******************************************************************CLSWCU98
+00285                                                                   CLSWCU98
+00286  3000-RETURN-SORT-FILE          SECTION.                          CLSWCU98
+00287                                                                   CLSWCU98
+00288      RETURN  SORT-FILE                                            CLSWCU98
+00289          AT END                                                   CLSWCU98
+00290              MOVE  'Y'       TO   EOF-SORTFILE-SW.                CLSWCU98
+00291                                                                   CLSWCU98
+00292      PERFORM  3500-WRITE-OUTFILE                                  CLSWCU98
+00293          UNTIL  END-OF-SORTFILE.                                  CLSWCU98
+00294                                                                   CLSWCU98
+00295                                                                   CLSWCU98
+00296                                                              EJECTCLSWCU98
+00297 ******************************************************************CLSWCU98
+00298 *         3 5 0 0 - W R I T E - O U T F I L E                    *CLSWCU98
+00299 *                                                                *CLSWCU98
+00300 *   -  MOVE SORT-REC  TO  OUTREC                                 *CLSWCU98
+00301 *                                                                *CLSWCU98
+00302 ******************************************************************CLSWCU98
+00303                                                                   CLSWCU98
+00304  3500-WRITE-OUTFILE             SECTION.                          CLSWCU98
+00305                                                                   CLSWCU98
+00306      ADD  +1                 TO   WS-PREMIUM-REC-CNT.             CLSWCU98
+00307                                                                   CLSWCU98
+00308      WRITE  OUTREC           FROM   SORT-RECORD.                  CLSWCU98
+00309                                                                   CLSWCU98
+00310      RETURN  SORT-FILE                                            CLSWCU98
+00311          AT END                                                   CLSWCU98
+00312              MOVE  'Y'       TO   EOF-SORTFILE-SW.                CLSWCU98
+00313                                                                   CLSWCU98
+00314                                                                   CLSWCU98
+00315                                                              EJECTCLSWCU98
+00316 ******************************************************************CLSWCU98
+00317 *             4 0 0 0 - C L O S E - F I L E S                    *CLSWCU98
+00318 *                                                                *CLSWCU98
+00319 *   - CLOSE IN-FILE1                                             *CLSWCU98
+00320 *           IN-FILE2                                             *CLSWCU98
+00321 *                                                                *CLSWCU98
+00322 *   - CLOSE OUT-FILE                                             *CLSWCU98
+00323 *                                                                *CLSWCU98
+00324 ******************************************************************CLSWCU98
+00325                                                                   CLSWCU98
+00326  4000-CLOSE-FILES      SECTION.                                   CLSWCU98
+00327                                                                   CLSWCU98
+00328      CLOSE IN-FILE1                                               CLSWCU98
+00329            IN-FILE2                                               CLSWCU98
+00330            OUT-FILE.                                              CLSWCU98
+00331                                                                   CLSWCU98
+00332                                                                   CLSWCU98
+00333                                                              EJECTCLSWCU98
+00334 ******************************************************************CLSWCU98
+00335 *  5 0 0 0 - D I S P L A Y - P R E M I U M - R E C - C O U N T   *CLSWCU98
+00336 *                                                                *CLSWCU98
+00337 *   - DISPLAY TOTAL PREMIUM RECORDS                              *CLSWCU98
+00338 *           IN-FILE2                                             *CLSWCU98
+00339 ******************************************************************CLSWCU98
+00340                                                                   CLSWCU98
+00341  5000-DISPLAY-PREMIUM-REC-COUNT     SECTION.                      CLSWCU98
+00342                                                                   CLSWCU98
+00343      MOVE  WS-INFILE-1-CNT      TO  WS-INFILE-1-CNT-DISP.         CLSWCU98
+00344      MOVE  WS-INFILE-2-CNT      TO  WS-INFILE-2-CNT-DISP.         CLSWCU98
+00345      MOVE  WS-PREMIUM-REC-CNT   TO  WS-PREMIUM-REC-CNT-DISP.      CLSWCU98
+00346                                                                   CLSWCU98
+00347      DISPLAY ' '.                                                 CLSWCU98
+00348      DISPLAY ' '.                                                 CLSWCU98
+00349      DISPLAY ' '.                                                 CLSWCU98
+00350      DISPLAY 'INPUT RECORDS FROM CLAS = ' WS-INFILE-1-CNT-DISP.   CLSWCU98
+00351      DISPLAY ' '.                                                 CLSWCU98
+00352      DISPLAY 'INPUT RECORDS FROM WCMP = ' WS-INFILE-2-CNT-DISP.   CLSWCU98
+00353      DISPLAY ' '.                                                 CLSWCU98
+00354      DISPLAY 'PREMIUM RECORDS OUTPUT  = ' WS-PREMIUM-REC-CNT-DISP.CLSWCU98
+00355      DISPLAY ' '.                                                 CLSWCU98
+00356      DISPLAY ' '.                                                 CLSWCU98
+00357      DISPLAY ' '.                                                 CLSWCU98
+00358                                                                   CLSWCU98

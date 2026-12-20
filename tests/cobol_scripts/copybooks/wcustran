@@ -1,0 +1,36 @@
+000010 01  TRANSMITTAL-TOTALS.                                                  
+000020*+   03  TRANSMITTAL-TBL OCCURS 682 TIMES INDEXED BY TRN.         WCUSTRAN
+000021*+   03  TRANSMITTAL-TBL OCCURS 672 TIMES INDEXED BY TRN.         WCUSTRAN
+000022*+   03  TRANSMITTAL-TBL OCCURS 400 TIMES INDEXED BY TRN.         WCUSTRAN
+000023*    03  TRANSMITTAL-TBL OCCURS 1150 TIMES INDEXED BY TRN.        WCUSTRAN
+      *RTS-1138800-PWCPM070-S0C7 AND OUT OF BALANCE IN WCOMP086*********        
+      *INCREASED THE SIZE FROM 1150 TO 2050                    *********        
+      *RTS-2464950-PWCPM061-S0C7 AND OUT OF BALANCE IN WCOMP086*********        
+      *INCREASED THE SIZE FROM 2050 TO 5050                    *********        
+000024*    03  TRANSMITTAL-TBL OCCURS 2050 TIMES INDEXED BY TRN.        WCUSTRAN
+000024     03  TRANSMITTAL-TBL OCCURS 5050 TIMES INDEXED BY TRN.        WCUSTRAN
+000030         05  TRN-KEY.                                                     
+000040             07  TRN-TYPE                       PIC X.                    
+000050*+           07  TRN-COMPANY                    PIC X.                    
+000051             07  TRN-COMPANY                    PIC XX.                   
+000060             07  TRN-STATE                      PIC XX.                   
+000061             07  TRN-DATE-CENTURY.                                        
+000062                 09  TRN-CENT                   PIC XX.                   
+000070                 09  TRN-YR                     PIC XX.                   
+000080                 09  TRN-MO                     PIC XX.                   
+000081                 09  TRN-DAY                    PIC XX.                   
+000090             07  TRN-TYPE-TRANSMITTAL           PIC XX.                   
+000100         05  TRN-TOTALS.                                                  
+000110           06  TRN-TOTAL-TBL OCCURS 2 INDEXED BY TRN-T.                   
+000120             07  TRN-PAYROLL-TOT                PIC S9(13).               
+000130             07  TRN-OT-PAYROLL-TOT             PIC S9(12)V9.             
+000140             07  TRN-PREMIUM-TOT                PIC S9(13).               
+000150             07  TRN-DISCOUNT-TOT               PIC S9(13).               
+000160             07  TRN-INDEMNITY-TOT              PIC S9(13).               
+000170             07  TRN-MEDICAL-TOT                PIC S9(13).               
+000180             07  TRN-NO-CLAIMS-TOT              PIC S9(13).               
+000181             07  TRN-INDEMNITY-PAID-TOT         PIC S9(13).               
+000182             07  TRN-MEDICAL-PAID-TOT           PIC S9(13).               
+000183             07  TRN-EMP-ATTY-FEE-TOT           PIC S9(13).               
+000184             07  TRN-ALAE-PAID-TOT              PIC S9(13).               
+000185             07  TRN-ALAE-INCURRED-TOT          PIC S9(13).               

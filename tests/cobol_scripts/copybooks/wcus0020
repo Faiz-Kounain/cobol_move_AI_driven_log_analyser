@@ -1,0 +1,36 @@
+000100******************************************************************00001005
+000200* THIS IS USED IN THE PROGRAMS WCOMP070,72,73,74,75,76,81.        00002005
+000300******************************************************************00003005
+000400 01  K20-RECORD.                                                  00010004
+000500     02  K20-KEY.                                                 00020004
+000600         04  K20-POLICY-NO-DATE.                                  00030004
+000700           06  K20-POLICY-NO                         PIC X(10).   00040004
+000800           06  K20-EFF-DATE-CENTURY.                              00050004
+000900               08  K20-EFF-CENT                      PIC XX.      00060004
+001000               08  K20-EFF-DATE.                                  00070004
+001100                   10  K20-EFF-YR                    PIC XX.      00080004
+001200                   10  K20-EFF-MO                    PIC XX.      00090004
+001300                   10  K20-EFF-DAY                   PIC XX.      00100004
+001400         04  K20-STATE                               PIC XX.      00110004
+001500         04  K20-REPORT-NO                           PIC XX.      00120004
+001600         04  K20-SUB-ENTRY                           PIC X.       00130004
+001700         04  K20-FROM-DATE-CENTURY.                               00140004
+001800             06  K20-FROM-CENT                       PIC XX.      00150004
+001900             06  K20-FROM-DATE                       PIC X(6).    00160004
+002000         04  K20-TO-DATE-CENTURY.                                 00170004
+002100             06  K20-TO-CENT                         PIC XX.      00180004
+002200             06  K20-TO-DATE                         PIC X(6).    00190004
+002300         04  K20-CARD-KIND                           PIC XX.      00200004
+002400     02  K20-ISSUE-DATE-CENTURY.                                  00210004
+002500         04  K20-ISSUE-CENT                          PIC XX.      00220004
+002600         04  K20-ISSUE-DATE                          PIC X(6).    00230004
+002700     02  K20-INSURED-NAME.                                        00240004
+002800         03  K20-INSURED-NAME1                       PIC X(48).   00250004
+002900         03  K20-INSURED-NAME2                       PIC X(38).   00260004
+003000     02  K20-LONG-NAME-IND                           PIC X.       00270004
+003100     02  FILLER                                      PIC X(03).   00280004
+003200     02  K20-SURCHARGE-SORT-BYTE                     PIC X.       00280107
+003210*RTS-1361821-B                                                            
+003300*    02  FILLER                                      PIC X(210).  00281008
+003310     02  FILLER                                      PIC X(260).          
+003400*RTS-1361821-E                                                            

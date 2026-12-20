@@ -1,0 +1,257 @@
+00001  ID DIVISION.                                                     07/26/12
+00002                                                                   WCOMP077
+00003  PROGRAM-ID. WCOMP077.                                            13 LV055
+00004 *              YEAR 2000 CONVERSION 06/1997.                      WCOMP077
+00005 *              PROGRAM CONVERTED BY                               WCOMP077
+00006 *              COBOL CONVERSION AID PO 5785-ABJ                   WCOMP077
+00007 *              CONVERSION DATE 05/28/97 01:34:35.                 WCOMP077
+00008                                                                   WCOMP077
+00009 *REMARKS.                                                         WCOMP077
+00010 ****************************************************************  WCOMP077
+00011 *    CATALOG NAME  -  WCOMP077.                                   WCOMP077
+00012 *    PROGRAM NAME  -  BUILD GROUPED LOSS TABLE AND CATR. TABLE.   WCOMP077
+00013 *    OS CONVERSION -  06/83.                                      WCOMP077
+00014 *    BUILD GROUPED LOSS TABLE AND CATR. TABLE.                    WCOMP077
+00015 ****************************************************************  WCOMP077
+00016 *    05/19/78 - SOURCE CODE DOCUMENTED.                           WCOMP077
+00017 *    05/16/79 - E.MANAK - ORIGINAL SPM.                           WCOMP077
+00018 *    WO 6685 - PROD 01/03/83 - PSU - 01/17/83 - S. FRANEK         WCOMP077
+00019 *       RECOMPILE FOR NEW K10 COPYBOOK (K10-DIVD-PLAN)            WCOMP077
+00020 *S11894 - NY STATE. STANDARDIZE COPYBOOKS.               A. PEROSIWCOMP077
+00021 *  REVISED 06/07/1997  -BY 78 VIJAY PRASAD -Y2K CONVERSION.       WCOMP077
+00022 *S20302 - BUREAU REPORT FORM CHANGES  EFF 01/01/96       RAO         CL*11
+00023 *S20302 - SUBTRACT SUBROGATION FROM PAID INDEM/MEDICAL.  Y. KANEPS   CL*11
+00024 *S23434 - RECOMPILE FOR COPYBOOKS - PREM/LOSS REC - 350. Y. KANEPS   CL*12
+00025 *S22313 - EXPAND CLAIM NUMBER TO 8 POSITIONS.            Y. KANEPS   CL*13
+00026 *S24924 - RECOMPILE FOR COPYBOOKS - MULTI-STATE IND.     Y. KANEPS   CL*15
+00027 ************************************                                 CL*18
+00028 * DATE    RTS     VER   BY   DESCRIPTION                             CL*18
+00029 *          #       #                                                 CL*18
+00030 * 08/05  PROD FIX 09    TJ   0C7 IN JAN 04 DATA RUN                  CL*18
+00031 * 05/11  1143150  10    DP   WCUSREDF COPY BOOK CHANGE FOR NY        CL*21
+00032 * 08/11  1274720  11    DP   WCUS0010 COPY BOOK CHANGE FOR WI        CL*24
+00033 * 04/12  1313810  12    RT   CLASS CODE SHOWING NO EXPOSURE ON UNI   CL*45
+00034 * 07/12  1361821  13    RT   NEED TO ADD BYTES ON 80 REC-AQC BAL     CL*53
+00035 *                            COPYBOOK CHANGES ONLY                   CL*54
+00051 * 12/23  2344222  14    NS   RECOMPILE FOR COPYBOOK WCUSREDF.             
+00051 * 10/24  2474170  15    NS   RECOMPILE FOR COPYBOOK WCUSREDF.             
+00036 ******************************************************************WCOMP077
+00037                                                                   WCOMP077
+00038  ENVIRONMENT DIVISION.                                            WCOMP077
+00039                                                                   WCOMP077
+00040  CONFIGURATION SECTION.                                           WCOMP077
+00041                                                                   WCOMP077
+00042  SOURCE-COMPUTER. IBM-370-3084.                                   WCOMP077
+00043  OBJECT-COMPUTER. IBM-370-3084.                                   WCOMP077
+00044                                                                   WCOMP077
+00045  DATA DIVISION.                                                   WCOMP077
+00046                                                              EJECTWCOMP077
+00047 ******************************************************************WCOMP077
+00048  WORKING-STORAGE SECTION.                                         WCOMP077
+00049 ******************************************************************WCOMP077
+00050                                                                   WCOMP077
+00051  01  FILLER                      PIC  X(36)  VALUE                WCOMP077
+00052      'WCOMP077 WORKING STORAGE STARTS HERE'.                      WCOMP077
+00053                                                                   WCOMP077
+00054  01  WK-L80-CLASS-INJ.                                            WCOMP077
+00055     05  WK-CLASS              PIC XXXX.                           WCOMP077
+00056     05  WK-INJ                PIC X.                              WCOMP077
+00057     05  WK-COV                PIC XX.                             WCOMP077
+00058                                                                      CL*19
+00059  01 WK-GRP                PIC 9999   VALUE ZERO.                     CL*19
+00060  01 WK-PREV-CURR          PIC 9999   VALUE ZERO.                     CL*19
+00061                                                              EJECTWCOMP077
+00062 ******************************************************************WCOMP077
+00063  LINKAGE SECTION.                                                 WCOMP077
+00064 ******************************************************************WCOMP077
+00065                                                                   WCOMP077
+00066  01  GROUPED-LOSS-IND                      PIC 9.                 WCOMP077
+00067                                                              EJECTWCOMP077
+00068  01  GROUPED-LOSSES. COPY WCUSLOSS REPLACING                         CL*53
+00069                                 ==01  GROUPED-LOSSES.== BY ====.     CL**7
+00070                                                              EJECTWCOMP077
+00071  01  CATR-RECD. COPY WCUSCATR REPLACING                           WCOMP077
+00072                                      ==01  CATR-RECD.== BY ====.  WCOMP077
+00073                                                              EJECTWCOMP077
+00074                                                                      CL*25
+00075 *RTS-1274720-B                                                       CL*25
+00076  01  K10-RECORD. COPY WCUS0010 REPLACING                             CL*53
+00077                                     ==01  K10-RECORD.== BY ====.     CL*28
+00078                                                              EJECT   CL*28
+00079 *RTS-1274720-E                                                       CL*26
+00080                                                                      CL*26
+00081 *RTS-1143150-B                                                       CL*45
+00082  01  LINK-RECORD. COPY WCUSREDF REPLACING                            CL*53
+00083 *01  LINK-RECORD. COPY WCUSD1DF REPLACING                            CL*23
+00084 *RTS-1143150-E                                                       CL*20
+00085                                    ==01  LINK-RECORD.== BY ====.     CL**7
+00086                                                              EJECTWCOMP077
+00087 ******************************************************************WCOMP077
+00088  PROCEDURE DIVISION.                                              WCOMP077
+00089 ******************************************************************WCOMP077
+00090                                                                   WCOMP077
+00091 *********                                                         WCOMP077
+00092 * ENTRY 'W610C007' - LOAD GROUP LOSS TABLE                        WCOMP077
+00093 *********                                                         WCOMP077
+00094                                                                   WCOMP077
+00095      ENTRY 'W610C007' USING GROUPED-LOSS-IND                      WCOMP077
+00096                             GROUPED-LOSSES                        WCOMP077
+00097                             LINK-RECORD.                          WCOMP077
+00098                                                                   WCOMP077
+00099                                                                   WCOMP077
+00100 *********                                                         WCOMP077
+00101 * SEARCH GROUP LOSS TABLE                                         WCOMP077
+00102 *********                                                         WCOMP077
+00103      IF L-CARD-KIND NOT EQUAL '80'                                WCOMP077
+00104          GOBACK.                                                  WCOMP077
+00105                                                                   WCOMP077
+00106      MOVE L80-CLASS-CODE      TO WK-CLASS.                        WCOMP077
+00107      MOVE L80-INJURY-CODE     TO WK-INJ.                          WCOMP077
+00108      MOVE L80-LOSS-COVER-CODE TO WK-COV.                          WCOMP077
+00109      SET GRP TO 1.                                                WCOMP077
+00110      SET PREV-CURR TO GROUPED-LOSS-IND.                           WCOMP077
+00111                                                                   WCOMP077
+00112 * TABLE EXCEEDED                                                  WCOMP077
+00113      SEARCH GRP-LOSS-TBL AT END DISPLAY '***BLEW GROUPED LOSS***' WCOMP077
+00114          K10-RECORD                                               WCOMP077
+00115          DISPLAY LINK-RECORD DISPLAY '*IND*' GROUPED-LOSS-IND     WCOMP077
+00116          GOBACK                                                   WCOMP077
+00117                                                                   WCOMP077
+00118 * NO MATCH - LOAD GROUP KEY TO TABLE                              WCOMP077
+00119        WHEN GRP-LOSS-KEY (GRP) = SPACE                            WCOMP077
+00120          MOVE WK-L80-CLASS-INJ TO GRP-LOSS-KEY (GRP)              WCOMP077
+00121          PERFORM 0010-INITAIL-LOAD                                WCOMP077
+00122          GOBACK                                                   WCOMP077
+00123                                                                   WCOMP077
+00124 * MATCHED KEY - UPDATE INFO                                       WCOMP077
+00125        WHEN GRP-LOSS-KEY (GRP) = WK-L80-CLASS-INJ NEXT SENTENCE.  WCOMP077
+00126      IF GRP-LOSS-DATA (GRP PREV-CURR) = SPACE                     WCOMP077
+00127          PERFORM 0010-INITAIL-LOAD                                WCOMP077
+00128        ELSE ADD +1 TO GRP-NO-CLAIMS (GRP PREV-CURR)               WCOMP077
+00129          ADD L80-INDEMNITY-RPTD-N TO GRP-IND-RPTD (GRP PREV-CURR) WCOMP077
+00130          ADD L80-MEDICAL-RPTD-N TO GRP-MED-RPTD (GRP PREV-CURR)      CL**2
+00131 **** W.O 20302                                                       CL**2
+00132          ADD L80-INDEMNITY-PAID-N TO                                 CL**2
+00133                                GRP-INDEMNITY-PAID (GRP PREV-CURR)    CL**2
+00134          SUBTRACT L80-INDEMNITY-SUBROG-N FROM                        CL*11
+00135                                GRP-INDEMNITY-PAID (GRP PREV-CURR)    CL*11
+00136          ADD L80-MEDICAL-PAID-N   TO                                 CL**2
+00137                                GRP-MEDICAL-PAID   (GRP PREV-CURR)    CL**2
+00138          SUBTRACT L80-MEDICAL-SUBROG-N FROM                          CL*11
+00139                                GRP-MEDICAL-PAID (GRP PREV-CURR)      CL*11
+00140          ADD L80-ATTY-FEES        TO                                 CL**2
+00141                                GRP-EMP-ATTY-FEE   (GRP PREV-CURR)    CL**2
+00142          ADD L80-ALAE-INCURRED    TO                                 CL**2
+00143                                GRP-ALAE-INCURRED  (GRP PREV-CURR)    CL**2
+00144          ADD L80-ALAE-PAID        TO                                 CL**2
+00145                                GRP-ALAE-PAID      (GRP PREV-CURR).   CL**2
+00146 **** W.O 20302                                                       CL**2
+00147                                                                   WCOMP077
+00148 *********                                                         WCOMP077
+00149 * RETURN TO CALLING PROGRAM                                       WCOMP077
+00150 *********                                                         WCOMP077
+00151                                                                   WCOMP077
+00152      GOBACK.                                                      WCOMP077
+00153                                                              EJECTWCOMP077
+00154 ******************************************************PERFORMED*  WCOMP077
+00155 * INITIAL LOAD                                                    WCOMP077
+00156 **********                                                        WCOMP077
+00157                                                                   WCOMP077
+00158  0010-INITAIL-LOAD.                                                  CL*19
+00159                                                                   WCOMP077
+00160 *1313810-TESTING-BEG*                                                CL*42
+00161 *    DISPLAY 'LINK-RECORD = ' LINK-RECORD.                           CL*35
+00162 *1313810-TESTING-END*                                                CL*42
+00163      SET WK-GRP       TO GRP.                                        CL*19
+00164      SET WK-PREV-CURR TO PREV-CURR.                                  CL*19
+00165 *1313810-TESTING-BEG*                                                CL*42
+00166 *    DISPLAY 'WK-GRP       = ' WK-GRP.                               CL*35
+00167 *    DISPLAY 'WK-PREV-CURR = ' WK-PREV-CURR.                         CL*35
+00168 *1313810-TESTING-END*                                                CL*42
+00169                                                                      CL*16
+00170      MOVE +1 TO GRP-NO-CLAIMS (GRP PREV-CURR).                    WCOMP077
+00171      MOVE L80-INDEMNITY-RPTD-N TO GRP-IND-RPTD (GRP PREV-CURR).   WCOMP077
+00172      MOVE L80-MEDICAL-RPTD-N TO GRP-MED-RPTD (GRP PREV-CURR).     WCOMP077
+00173      MOVE L80-ACCIDENT-CENT TO GRP-ACC-CENT (GRP PREV-CURR).      WCOMP077
+00174      MOVE L80-ACCIDENT-DATE TO GRP-ACC-DATE (GRP PREV-CURR).      WCOMP077
+00175      MOVE L80-NEW-CLAIM-NO TO GRP-CLAIM-NO (GRP PREV-CURR).          CL*13
+00176      MOVE L80-LOSS-COVER-CODE TO GRP-LOSS-COV-CODE (GRP).         WCOMP077
+00177 **** W.O  S-20302  BEGIN.                                            CL**3
+00178      MOVE L80-CLAIM-STATUS  TO GRP-CLAIM-STATUS   (GRP PREV-CURR).   CL**3
+00179      MOVE L80-JURISDICTION-STATE  TO                                 CL**3
+00180                            GRP-JURISDICTION-STATE (GRP PREV-CURR).   CL**3
+00181      MOVE L80-MANAGED-CARE-ORG-TYPE  TO                              CL**3
+00182                         GRP-MANAGED-CARE-ORG-TYPE (GRP PREV-CURR).   CL**3
+00183      MOVE L80-OCCUPATION    TO GRP-OCCUPATION     (GRP PREV-CURR).   CL**3
+00184      MOVE L80-CAT-NUMBER    TO GRP-CAT-NUMBER     (GRP PREV-CURR).   CL**3
+00185      MOVE L80-FRAUD         TO GRP-FRAUD          (GRP PREV-CURR).   CL**3
+00186      MOVE L80-INDEMNITY-PAID-N  TO                                   CL**3
+00187                             GRP-INDEMNITY-PAID   (GRP PREV-CURR).    CL**3
+00188      IF  L80-INDEMNITY-SUBROG-N  NUMERIC                             CL*17
+00189          SUBTRACT L80-INDEMNITY-SUBROG-N FROM                        CL*17
+00190                             GRP-INDEMNITY-PAID   (GRP PREV-CURR).    CL*11
+00191      MOVE L80-MEDICAL-PAID-N  TO                                     CL**3
+00192                             GRP-MEDICAL-PAID   (GRP PREV-CURR).      CL**3
+00193      IF  L80-MEDICAL-SUBROG-N  NUMERIC                               CL*17
+00194          SUBTRACT L80-MEDICAL-SUBROG-N FROM                          CL*17
+00195                             GRP-MEDICAL-PAID     (GRP PREV-CURR).    CL*11
+00196      MOVE L80-ATTY-FEES   TO GRP-EMP-ATTY-FEE    (GRP PREV-CURR).    CL**3
+00197      MOVE L80-ALAE-PAID   TO GRP-ALAE-PAID       (GRP PREV-CURR).    CL**3
+00198      MOVE L80-ALAE-INCURRED TO                                       CL**3
+00199                              GRP-ALAE-INCURRED   (GRP PREV-CURR).    CL**3
+00200      MOVE L80-SETTLE-TYPE-CODE TO                                    CL**5
+00201                       GRP-SETTLE-TYPE-CODE       (GRP PREV-CURR).    CL**5
+00202      MOVE L80-INJURY-DESC-CODE TO                                    CL**9
+00203                       GRP-INJURY-CODE            (GRP PREV-CURR).    CL**9
+00204 **** W.O  S-20302  END.                                              CL**3
+00205                                                                   WCOMP077
+00206 ****************************************************************  WCOMP077
+00207 * STATE CLAIM TABLE ENTRY                                         WCOMP077
+00208 **********                                                        WCOMP077
+00209  0020-CATR-ENTRY.                                                 WCOMP077
+00210                                                                   WCOMP077
+00211 *********                                                         WCOMP077
+00212 * ENTRY 'W610L001' - LOAD CATR TABLE                              WCOMP077
+00213 *********                                                         WCOMP077
+00214                                                                   WCOMP077
+00215      ENTRY  'W610L001'  USING  CATR-RECD                          WCOMP077
+00216                                K10-RECORD                         WCOMP077
+00217                                LINK-RECORD.                       WCOMP077
+00218                                                                   WCOMP077
+00219 *********                                                         WCOMP077
+00220 * SEARCH STATE CLAIM TABLE                                        WCOMP077
+00221 *********                                                         WCOMP077
+00222                                                                   WCOMP077
+00223      SET CT TO 1.                                                 WCOMP077
+00224                                                                   WCOMP077
+00225 * TABLE EXCEEDED                                                  WCOMP077
+00226                                                                   WCOMP077
+00227      SEARCH CATR-TBL AT END DISPLAY '**BLEW CATR**' K10-RECORD    WCOMP077
+00228            GOBACK                                                 WCOMP077
+00229                                                                   WCOMP077
+00230 * NO MATCH - LOAD INFO TO TABLE                                   WCOMP077
+00231        WHEN CATR-TBL (CT) = SPACE                                 WCOMP077
+00232          MOVE L-STATE TO CATR-STATE (CT)                          WCOMP077
+00233          MOVE +1 TO CATR-NO-OF-CLAIMS (CT)                        WCOMP077
+00234          MOVE L80-CAT-NUMBER TO CATR-NO (CT)                      WCOMP077
+00235          COMPUTE CATR-TOTAL-CLAIM (CT) =                          WCOMP077
+00236            L80-INDEMNITY-RPTD-N + L80-MEDICAL-RPTD-N              WCOMP077
+00237          MOVE L80-CAT-DATA TO CATR-DATA (CT)                      WCOMP077
+00238                                                                   WCOMP077
+00239 * MATCH - UPDATE INFO                                             WCOMP077
+00240        WHEN CATR-STATE (CT) = L-STATE AND                         WCOMP077
+00241          CATR-DATA (CT) = L80-CAT-DATA                            WCOMP077
+00242            ADD +1 TO CATR-NO-OF-CLAIMS (CT)                       WCOMP077
+00243            COMPUTE CATR-TOTAL-CLAIM (CT) = CATR-TOTAL-CLAIM (CT)  WCOMP077
+00244              + L80-INDEMNITY-RPTD-N + L80-MEDICAL-RPTD-N.         WCOMP077
+00245 *    IF CATR-NO (CT) = SPACE AND                                  WCOMP077
+00246 *       CATR-NO-OF-CLAIMS (CT) GREATER +1 AND                     WCOMP077
+00247 *       CATR-TOTAL-CLAIM (CT) GREATER +10000                      WCOMP077
+00248 *          ADD 1 TO K10-HIGHEST-CAT-NO-N                          WCOMP077
+00249 *          MOVE K10-HIGHEST-CAT-NO TO CATR-NO (CT).               WCOMP077
+00250                                                                   WCOMP077
+00251 * TABLE MAXIMUM                                                   WCOMP077
+00252      IF K10-HIGHEST-CAT-NO = '99'                                 WCOMP077
+00253        DISPLAY 'CATR. NUM. = 99 ' K10-RECORD.                     WCOMP077
+00254                                                                   WCOMP077
+00255      GOBACK.                                                      WCOMP077

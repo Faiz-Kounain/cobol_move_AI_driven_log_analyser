@@ -1,0 +1,276 @@
+      ******************************************************************
+      *       CREATED:  11/11/96                                       *
+      *                                                                *
+      *          COPY:  Y2KFLDS                                        *
+      *                                                                *
+      *       THIS COPYBOOK CONTAINS ALL THE WORKING-STORAGE FIELDS    *
+      *       USED BY THE STANDARD YEAR-2000 DATE CONVERSION ROUTINE.  *
+      *                                                                *
+      * 04/12/99  ADDED STORAGE FIELDS FOR COMMON DATES FREQUENTLY     *
+      *           CONVERTED BY ACS.                                 AP.*
+      *                                                                *
+      ******************************************************************
+
+       01  Y2K-FIELDS.
+
+           05  Y2K-REQUEST.
+
+               10  DATE-1              PIC X(10).
+               10  DATE-1-FORMAT-IND   PIC 9(02).
+                  88  DATE-1-IS-NOT-DECLARED VALUE 0.
+                  88  DATE-1-IS-CCYY-MM-DD VALUE 1.
+                  88  DATE-1-IS-MM-DD-CCYY VALUE 2.
+                  88  DATE-1-IS-MMDDYY VALUE 3.
+                  88  DATE-1-IS-YYMMDD VALUE 4.
+                  88  DATE-1-IS-YY-MM-DD VALUE 5.
+                  88  DATE-1-IS-MMDDCCYY VALUE 6.
+                  88  DATE-1-IS-YYMM   VALUE 7.
+                  88  DATE-1-IS-YY     VALUE 8.
+                  88  DATE-1-IS-NOT-RECOGNIZED VALUE 9.
+
+               10  DATE-2              PIC X(10).
+               10  DATE-2-FORMAT-IND   PIC 9(02).
+                  88  DATE-2-IS-NOT-DECLARED VALUE 0.
+                  88  DATE-2-IS-CCYY-MM-DD VALUE 1.
+                  88  DATE-2-IS-MM-DD-CCYY VALUE 2.
+                  88  DATE-2-IS-MMDDYY VALUE 3.
+                  88  DATE-2-IS-YYMMDD VALUE 4.
+                  88  DATE-2-IS-YY-MM-DD VALUE 5.
+                  88  DATE-2-IS-MMDDCCYY VALUE 6.
+                  88  DATE-2-IS-YYMM   VALUE 7.
+                  88  DATE-2-IS-YY     VALUE 8.
+                  88  DATE-2-IS-NOT-RECOGNIZED VALUE 9.
+
+               10  DATE-3              PIC X(10).
+               10  DATE-3-FORMAT-IND   PIC 9(02).
+                  88  DATE-3-IS-NOT-DECLARED VALUE 0.
+                  88  DATE-3-IS-CCYY-MM-DD VALUE 1.
+                  88  DATE-3-IS-MM-DD-CCYY VALUE 2.
+                  88  DATE-3-IS-MMDDYY VALUE 3.
+                  88  DATE-3-IS-YYMMDD VALUE 4.
+                  88  DATE-3-IS-YY-MM-DD VALUE 5.
+                  88  DATE-3-IS-MMDDCCYY VALUE 6.
+                  88  DATE-3-IS-YYMM   VALUE 7.
+                  88  DATE-3-IS-YY     VALUE 8.
+                  88  DATE-3-IS-NOT-RECOGNIZED VALUE 9.
+
+           05  Y2K-RETURN-AREA.
+
+               10  DATE-1-RETURN.
+                  15  DATE-1-RETURN-CC PIC X(02).
+                  15  DATE-1-RETURN-YY PIC X(02).
+                  15  DATE-1-RETURN-DASH-1 PIC X(01).
+                  15  DATE-1-RETURN-MM PIC X(02).
+                  15  DATE-1-RETURN-DASH-2 PIC X(01).
+                  15  DATE-1-RETURN-DD PIC X(02).
+               10  FILLER REDEFINES DATE-1-RETURN.
+                  15  DATE-1-RETURN-CCYYMM.
+                     20  DATE-1N-RETURN-CC PIC 9(02).
+                     20  DATE-1N-RETURN-YY PIC 9(02).
+                     20  DATE-1N-RETURN-MM PIC 9(02).
+                  15  FILLER           PIC X(04).
+               10  FILLER REDEFINES DATE-1-RETURN.
+                  15  DATE-1-RETURN-CCYY.
+                     20  DATE-1N-RETURN-CCYY PIC 9(04).
+                  15  FILLER           PIC X(06).
+               10  FILLER REDEFINES DATE-1-RETURN.
+                  15  DATE-1N-RETURN-CCYYMM PIC 9(06).
+                  15  FILLER           PIC X(04).
+               10  DATE-1-RETURN-DB2  REDEFINES DATE-1-RETURN
+                                       PIC X(10).
+               10  DATE-1-SYNTAX-IND   PIC 9(01).
+                  88  DATE-1-IS-BAD    VALUE 0.
+                  88  DATE-1-IS-OK     VALUE 1.
+
+               10  DATE-2-RETURN.
+                  15  DATE-2-RETURN-CC PIC X(02).
+                  15  DATE-2-RETURN-YY PIC X(02).
+                  15  DATE-2-RETURN-DASH-1 PIC X(01).
+                  15  DATE-2-RETURN-MM PIC X(02).
+                  15  DATE-2-RETURN-DASH-2 PIC X(01).
+                  15  DATE-2-RETURN-DD PIC X(02).
+               10  FILLER REDEFINES DATE-2-RETURN.
+                  15  DATE-2-RETURN-CCYYMM.
+                     20  DATE-2N-RETURN-CC PIC 9(02).
+                     20  DATE-2N-RETURN-YY PIC 9(02).
+                     20  DATE-2N-RETURN-MM PIC 9(02).
+                  15  FILLER           PIC X(04).
+               10  FILLER REDEFINES DATE-2-RETURN.
+                  15  DATE-2-RETURN-CCYY.
+                     20  DATE-2N-RETURN-CCYY PIC 9(04).
+                  15  FILLER           PIC X(06).
+               10  FILLER REDEFINES DATE-2-RETURN.
+                  15  DATE-2N-RETURN-CCYYMM PIC 9(06).
+                  15  FILLER           PIC X(04).
+               10  DATE-2-RETURN-DB2  REDEFINES DATE-2-RETURN
+                                       PIC X(10).
+               10  DATE-2-SYNTAX-IND   PIC 9(01).
+                  88  DATE-2-IS-BAD    VALUE 0.
+                  88  DATE-2-IS-OK     VALUE 1.
+
+               10  DATE-3-RETURN.
+                  15  DATE-3-RETURN-CC PIC X(02).
+                  15  DATE-3-RETURN-YY PIC X(02).
+                  15  DATE-3-RETURN-DASH-1 PIC X(01).
+                  15  DATE-3-RETURN-MM PIC X(02).
+                  15  DATE-3-RETURN-DASH-2 PIC X(01).
+                  15  DATE-3-RETURN-DD PIC X(02).
+               10  FILLER REDEFINES DATE-3-RETURN.
+                  15  DATE-3-RETURN-CCYYMM.
+                     20  DATE-3N-RETURN-CC PIC 9(02).
+                     20  DATE-3N-RETURN-YY PIC 9(02).
+                     20  DATE-3N-RETURN-MM PIC 9(02).
+                  15  FILLER           PIC X(04).
+               10  FILLER REDEFINES DATE-3-RETURN.
+                  15  DATE-3-RETURN-CCYY.
+                     20  DATE-3N-RETURN-CCYY PIC 9(04).
+                  15  FILLER           PIC X(06).
+               10  FILLER REDEFINES DATE-3-RETURN.
+                  15  DATE-3N-RETURN-CCYYMM PIC 9(06).
+                  15  FILLER           PIC X(04).
+               10  DATE-3-RETURN-DB2  REDEFINES DATE-3-RETURN
+                                       PIC X(10).
+               10  DATE-3-SYNTAX-IND   PIC 9(01).
+                  88  DATE-3-IS-BAD    VALUE 0.
+                  88  DATE-3-IS-OK     VALUE 1.
+
+       01  GENERIC-DATE-STUFF.
+           05  GENERIC-DATE.
+               10  GENERIC-R1-CC       PIC X(02).
+               10  GENERIC-R1-YY       PIC X(02).
+               10  GENERIC-R1-DASH-1   PIC X(01).
+               10  GENERIC-R1-MM       PIC 9(02).
+               10  GENERIC-R1-DASH-2   PIC X(01).
+               10  GENERIC-R1-DD       PIC 9(02).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R2-MM       PIC X(02).
+               10  GENERIC-R2-DASH-1   PIC X(01).
+               10  GENERIC-R2-DD       PIC X(02).
+               10  GENERIC-R2-DASH-2   PIC X(01).
+               10  GENERIC-R2-CC       PIC X(02).
+               10  GENERIC-R2-YY       PIC X(02).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R3-MM       PIC X(02).
+               10  GENERIC-R3-DD       PIC X(02).
+               10  GENERIC-R3-YY       PIC X(02).
+               10  GENERIC-R3-FILLER   PIC X(04).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R4-YY       PIC X(02).
+               10  GENERIC-R4-MM       PIC X(02).
+               10  GENERIC-R4-DD       PIC X(02).
+               10  GENERIC-R4-FILLER   PIC X(04).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R5-YY       PIC X(02).
+               10  GENERIC-R5-DASH-1   PIC X(01).
+               10  GENERIC-R5-MM       PIC X(02).
+               10  GENERIC-R5-DASH-2   PIC X(01).
+               10  GENERIC-R5-DD       PIC X(02).
+               10  GENERIC-R5-FILLER   PIC X(02).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R6-MM       PIC X(02).
+               10  GENERIC-R6-DD       PIC X(02).
+               10  GENERIC-R6-CC       PIC X(02).
+               10  GENERIC-R6-YY       PIC X(02).
+               10  GENERIC-R6-FILLER   PIC X(02).
+           05  FILLER REDEFINES GENERIC-DATE.
+               10  GENERIC-R7-YY       PIC X(02).
+               10  GENERIC-R7-MM       PIC X(02).
+               10  GENERIC-R7-FILLER   PIC X(06).
+           05  GENERIC-FORMAT-IND      PIC 9(02).
+                  88  GENERIC-IS-NOT-DECLARED VALUE 0.
+                  88  GENERIC-IS-CCYY-MM-DD VALUE 1.
+                  88  GENERIC-IS-MM-DD-CCYY VALUE 2.
+                  88  GENERIC-IS-MMDDYY VALUE 3.
+                  88  GENERIC-IS-YYMMDD VALUE 4.
+                  88  GENERIC-IS-YY-MM-DD VALUE 5.
+                  88  GENERIC-IS-MMDDCCYY VALUE 6.
+                  88  GENERIC-IS-YYMM  VALUE 7.
+                  88  GENERIC-IS-YY    VALUE 8.
+                  88  GENERIC-IS-NOT-RECOGNIZED VALUE 9.
+           05  GENERIC-SYNTAX-IND      PIC 9(01).
+                  88  GENERIC-IS-BAD   VALUE 0.
+                  88  GENERIC-IS-OK    VALUE 1.
+
+           05  GENERIC-DATE-RETURN.
+               10  GENERIC-RETURN-CCYY.
+                  15  GENERIC-RETURN-CC PIC X(02).
+                  15  GENERIC-RETURN-YY PIC X(02).
+                  88  VALID-Y2K-YY     VALUE '00' THRU '99'.
+               10  GENERIC-RETURN-CCYY-NUMERIC REDEFINES
+               GENERIC-RETURN-CCYY     PIC 9(04).
+               10  GENERIC-RETURN-DASH-1 PIC X(01).
+               10  GENERIC-RETURN-MM-N PIC 9(02).
+               10  GENERIC-RETURN-MM REDEFINES
+               GENERIC-RETURN-MM-N     PIC X(02).
+                  88  VALID-Y2K-MM     VALUE '01' THRU '12'.
+                  88  FEBRUARY         VALUE '02'.
+               10  GENERIC-RETURN-DASH-2 PIC X(01).
+               10  GENERIC-RETURN-DD   PIC X(02).
+           05  FILLER REDEFINES GENERIC-DATE-RETURN.
+               10  FILLER.
+                  15  GENERIC-RETURN-CCYYMM.
+                     20  GENERIC-N-RETURN-CC PIC 9(02).
+                     20  GENERIC-N-RETURN-YY PIC 9(02).
+                     20  GENERIC-N-RETURN-MM PIC 9(02).
+                  15  GENERIC-RETURN-CCYYMM-FILLER PIC X(04).
+           05  FILLER REDEFINES GENERIC-DATE-RETURN.
+               10  FILLER.
+                  15  GENERIC-RETURN-CCYY.
+                     20  GENERIC-N-RETURN-CCYY PIC 9(04).
+                  15  GENERIC-RETURN-CCYY-FILLER PIC X(06).
+           05  FILLER REDEFINES GENERIC-DATE-RETURN.
+               10  FILLER.
+                  15  GENERIC-N-RETURN-CCYYMM PIC 9(06).
+                  15  FILLER           PIC X(04).
+
+       01  Y2K-MISCELLANEA.
+           05  Y2K-JUNK            COMP-3   PIC 9(05)   VALUE ZERO.
+           05  Y2K-REMAIN          COMP-3   PIC 9(05)   VALUE ZERO.
+           05  Y2K-DIVIDE-FIELD    COMP-3   PIC 9(05)   VALUE ZERO.
+           05  Y2K-DASH                     PIC X(01)   VALUE '-'.
+           05  Y2K-LEAP-YEAR-SW             PIC X(01)   VALUE 'N'.
+                  88  ITS-LEAP-YEAR    VALUE 'Y'.
+                  88  ITS-NOT-LEAP-YEAR VALUE 'N'.
+
+      *----------------------------------------------------------------*
+      * THIS TABLE IS SET TO THE MAXIMUM NUMBER OF DAYS THAT EACH MONTH*
+      * CAN HAVE. THIS SIMPLIFIES THE DATE CHECK ROUTINE               *
+      * BECAUSE WE DON'T HAVE TO CHECK FOR 'LESS THAN OR EQUAL TO';    *
+      * JUST GREATER THAN WILL DO (OR JUST LESS THAN).                 *
+      *                                                                *
+      * DB2 ONLY ALLOWS 28 DAYS IN FEBRUARY IF NOT A LEAP YEAR, BUT 29 *
+      * DAYS IF IN A LEAP YEAR.                                        *
+      *----------------------------------------------------------------*
+       01  Y2K-MAX-DAYS-PER-MONTH.
+           05  Y2K-MAX-DAYS-PER-MONTH-FILLER.
+               10  FILLER              PIC X(8) VALUE '01 31 31'.
+               10  FILLER              PIC X(8) VALUE '02 28 29'.
+               10  FILLER              PIC X(8) VALUE '03 31 31'.
+               10  FILLER              PIC X(8) VALUE '04 30 30'.
+               10  FILLER              PIC X(8) VALUE '05 31 31'.
+               10  FILLER              PIC X(8) VALUE '06 30 30'.
+               10  FILLER              PIC X(8) VALUE '07 31 31'.
+               10  FILLER              PIC X(8) VALUE '08 31 31'.
+               10  FILLER              PIC X(8) VALUE '09 30 30'.
+               10  FILLER              PIC X(8) VALUE '10 31 31'.
+               10  FILLER              PIC X(8) VALUE '11 30 30'.
+               10  FILLER              PIC X(8) VALUE '12 31 31'.
+           05  FILLER REDEFINES Y2K-MAX-DAYS-PER-MONTH-FILLER.
+               10  Y2K-MAX-DAYS-PER-MONTH-TBL OCCURS 12 TIMES
+               INDEXED BY Y2K-INDX.
+                  15  Y2K-MONTH        PIC X(2).
+                  15  FILLER           PIC X(1).
+                  15  Y2K-MAX-DAYS     PIC X(2).
+                  15  FILLER           PIC X(1).
+                  15  Y2K-MAX-DAYS-LEAP PIC X(2).
+
+       01  Y2K-DATES-FOR-ACS.
+           05  Y2K-CM-EFF-DATE         PIC X(10).
+           05  Y2K-CM-ACC-DATE         PIC X(10).
+           05  Y2K-CM-EXP-DATE         PIC X(10).
+
+           05  Y2K-MAP-EFF-DATE        PIC X(10).
+           05  Y2K-MAP-ACC-DATE        PIC X(10).
+           05  Y2K-MAP-EXP-DATE        PIC X(10).
+
+           05  Y2K-TODAY               PIC X(10).

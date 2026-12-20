@@ -1,0 +1,9 @@
+      ****************************************************************          
+      *    W C O M P     P R E M I U M     F I L E                   *          
+      *                                                              *          
+      *    CLSWCU01, CLSWCU10, CLSWCU20, CLSWCU30, CLSWCU40,         *          
+      *    CLSWCU50                                                  *          
+      *                                                              *          
+      ****************************************************************          
+           SELECT  WC-PREMIUM-FILE   ASSIGN  TO  PREMFILE                       
+                   FILE STATUS  IS  PREM-FILE-STATUS.                           

@@ -1,0 +1,56 @@
+000100******************************************************************        
+000200* THIS IS USED IN THE PROGRAMS WCOMP072,74,76,77.                         
+000300******************************************************************        
+000400 01  GROUPED-LOSSES.                                                      
+000500     02  FILLER.                                                          
+000600         03  GRP-LOSS-RECD.                                               
+000700             04  GRP-LOSS-TBL OCCURS 500 INDEXED BY GRP.                  
+000800                 05  GRP-LOSS-KEY.                                        
+000900                     06  GRP-CLASS                   PIC X(4).            
+001000                     06  GRP-INJ-CODE                PIC X.               
+001100                     06  GRP-LOSS-COV-CODE           PIC XX.              
+001200                 05  GRP-LOSS-DATA OCCURS 2 TIMES                         
+001300                     INDEXED BY PREV-CURR.                                
+001400                     06  GRP-NO-CLAIMS       COMP-3  PIC S9(4).           
+001410*RTS-1361821-B                                                            
+001500*                    06  GRP-IND-RPTD        COMP-3  PIC S9(7).           
+001510                     06  GRP-IND-RPTD        COMP-3  PIC S9(9).           
+001600*                    06  GRP-MED-RPTD        COMP-3  PIC S9(7).           
+001601                     06  GRP-MED-RPTD        COMP-3  PIC S9(9).           
+001610*RTS-1361821-E                                                            
+001700                     06  GRP-ACC-DATE-CENTURY.                            
+001800                         07  GRP-ACC-CENT            PIC XX.              
+001900                         07  GRP-ACC-DATE.                                
+002000                             09  GRP-ACC-YR          PIC XX.              
+002100                             09  GRP-ACC-MO          PIC XX.              
+002200                             09  GRP-ACC-DY          PIC XX.              
+002300                     06  GRP-CLAIM-NO.                                    
+002400                         07  GRP-SET-OFF             PIC XXX.             
+002500                         07  GRP-OCC-NO              PIC XXX.             
+002600                         07  GRP-CLMNT-NO            PIC XX.              
+002700                     06  GRP-CLAIM-STATUS            PIC X.               
+002800                     06  GRP-JURISDICTION-STATE      PIC 99.              
+002900                     06  GRP-CAT-NUMBER              PIC 99.              
+003000                     06  GRP-MANAGED-CARE-ORG-TYPE   PIC 99.              
+003100                     06  GRP-INJURY-CODE.                                 
+003200                         07 GRP-INJURY-PART          PIC 99.              
+003300                         07 GRP-INJURY-NATURE        PIC 99.              
+003400                         07 GRP-INJURY-CAUSE         PIC 99.              
+003500                     06  GRP-OCCUPATION              PIC X(18).           
+003600                     06  GRP-FRAUD                   PIC 99.              
+003700                     06  GRP-DEDUCT-CODE             PIC 99.              
+003710*RTS-1361821-B                                                            
+003800*                    06  GRP-INDEMNITY-PAID  COMP-3  PIC S9(7).           
+003810                     06  GRP-INDEMNITY-PAID  COMP-3  PIC S9(9).           
+003900*                    06  GRP-MEDICAL-PAID    COMP-3  PIC S9(7).           
+003910                     06  GRP-MEDICAL-PAID    COMP-3  PIC S9(9).           
+004000*                    06  GRP-INDEMNITY-SUBR  COMP-3  PIC S9(7).           
+004010                     06  GRP-INDEMNITY-SUBR  COMP-3  PIC S9(9).           
+004100*                    06  GRP-MEDICAL-SUBR    COMP-3  PIC S9(7).           
+004101                     06  GRP-MEDICAL-SUBR    COMP-3  PIC S9(9).           
+004110*RTS-1361821-E                                                            
+004200                     06  GRP-EMP-ATTY-FEE            PIC 9(9).            
+004300                     06  GRP-ALAE-PAID               PIC 9(9).            
+004400                     06  GRP-ALAE-INCURRED           PIC 9(9).            
+004500                     06  GRP-SETTLE-TYPE-CODE        PIC X.               
+004600                 05  GRP-CHG-IND                     PIC X.               

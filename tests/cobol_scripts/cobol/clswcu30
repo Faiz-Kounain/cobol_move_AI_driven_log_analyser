@@ -1,0 +1,881 @@
+000100 IDENTIFICATION DIVISION.                                         00000100
+000200 PROGRAM-ID.     CLSWCU30.                                        00000200
+000300 AUTHOR.         Y KANEPS.                                        00000300
+000400 DATE-WRITTEN.   MARCH, 2001.                                     00000400
+000500 DATE-COMPILED.                                                   00000500
+000600                                                                  00000600
+000700******************************************************************00000700
+000800* ************************************************************** *00000800
+000900* *                                                            * *00000900
+001000* *                 C  L  S  W  C  U  3  0                     * *00001000
+001100* *                                                            * *00001100
+001200* *  W O R K E R S  C O M P  U N I T  S T A T  P I C K O F F   * *00001200
+001300* *                                                            * *00001300
+001400* *    BUILDS RECORD 40:  WCOMP UNIT STAT PICKOFF CYCLE        * *00001400
+001500* *                                                            * *00001500
+001600* *       <> BUILDS STATE RECORD K40                           * *00001600
+001700* *                                                            * *00001700
+001800* *                                              DB2 :  Y      * *00001800
+001900* *                                                    NCAL    * *00001900
+002000* ************************************************************** *00002000
+002100******************************************************************00002100
+002200                                                                  00002200
+002300******************************************************************00002300
+002400*  DATE  LVL SYS#  BY  ------------  DESCRIPTION  ------------   *00002400
+002500******************************************************************00002500
+002600*  03/01     24924 YK  NEW PROGRAM                               *00002600
+002700*  03/03     24898 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *00002700
+002800*  08/04     26149 YK  RECOMPILE FOR COPYBOOK CWCUSTBL           *00002800
+002900*  07/13   1436520 RT  CHANGE CODE FOR GOVN CLASS FOR NJ NO EXP  *00002900
+003000*  02/14   1436520  REBASELINED TO CHANGEMAN                      00003000
+003100*  09/14  1472330 RT  NJ CAN'T USE PERCAPITA CLASS FOR GOVNCLASS  00003100
+003200*  06/22  2254810 FS  SPLIT POLICY DATE ERRORS ON UNIT REPORTS.  *00003200
+00027 *2025/06 2577900  NO CODE CHANGES.PROMOTING THIS MODULE TO       *00003210
+      *                 RECOMPILE MODULE AND RELINK                    *00003220
+003300******************************************************************00003300
+003400                                                                  00003400
+003500                                                                  00003500
+003600                                                                  00003600
+003700 ENVIRONMENT DIVISION.                                            00003700
+003800 CONFIGURATION SECTION.                                           00003800
+003900                                                                  00003900
+004000*SOURCE-COMPUTER.     IBM-370-3081 WITH DEBUGGING MODE.           00004000
+004100 SOURCE-COMPUTER.     IBM-370-3081.                               00004100
+004200 OBJECT-COMPUTER.     IBM-370-3081.                               00004200
+004300                                                                  00004300
+004400***----------------------------------------------------------***  00004400
+004500                                                                  00004500
+004600 INPUT-OUTPUT SECTION.                                            00004600
+004700 FILE-CONTROL.                                                    00004700
+004800                                                                  00004800
+004900                                                                  00004900
+005000***-----------------------------------------------------------*** 00005000
+005100                                                                  00005100
+005200 DATA DIVISION.                                                   00005200
+005300 FILE SECTION.                                                    00005300
+005400                                                                  00005400
+005500                                                                  00005500
+005600******************************************************************00005600
+005700*****    W O R K I N G     S T O R A G E    S E C T I O N    *****00005700
+005800******************************************************************00005800
+005900                                                                  00005900
+006000 WORKING-STORAGE SECTION.                                         00006000
+006100                                                                  00006100
+006200 01  WORKING-STORAGE-LABEL          PIC  X(36) VALUE              00006200
+006300     'CLSWCU30 WORKING STORAGE STARTS HERE'.                      00006300
+006400                                                                  00006400
+006500 01  WS-MODULE-NAME                 PIC  X(08) VALUE 'CLSWCU30'.  00006500
+006600                                                                  00006600
+006700***-----------------  EXTERNAL  FIELDS  ---------------------***  00006700
+006800                                                                  00006800
+006900 01  EXTERNAL-CODES           IS  EXTERNAL.                       00006900
+007000     05  EX-ERROR-CODE             PIC  X(01).                    00007000
+007100         88  NO-ERRORS                   VALUE 'N'.               00007100
+007200         88  FATAL-ERROR                 VALUE 'Y'.               00007200
+007300                                                                  00007300
+007400 01  EXT-ANNIV-RATE-DT        IS  EXTERNAL.                       00007400
+007500     05  EXT-ANNIV-RATE-DATE       PIC  9(08).                    00007500
+007600*RTS-2254810-BEG                                                  00007600
+007700 01  EXT-EXP-MOD-RATE-DT      IS  EXTERNAL.                       00007700
+007800     05  EXT-EXP-MOD-RATE-DATE     PIC  9(08).                    00007800
+007900*RTS-2254810-END                                                  00007900
+008000                                                                  00008000
+008100 01  EXT-EXP-MOD-INDICATORS   IS  EXTERNAL.                       00008100
+008200     05  EXT-EXP-MOD-PERIOD-1      PIC  X(01).                    00008200
+008300     05  EXT-EXP-MOD-PERIOD-2      PIC  X(01).                    00008300
+008400                                                                  00008400
+008500                                                                  00008500
+008600***-----------------  COPY  STATEMENTS  ---------------------***  00008600
+008700                                                                  00008700
+008800     COPY  CWCUSTBL.                                              00008800
+008900                                                                  00008900
+009000     COPY  CWCUSCNT.                                              00009000
+009100                                                                  00009100
+009200     COPY  WCUS0040.                                              00009200
+009300                                                                  00009300
+009400     COPY  CWCUSERR.                                              00009400
+009500                                                                  00009500
+009600                                                                  00009600
+009700***------------------     WORK   AREA     -------------------***  00009700
+009800                                                                  00009800
+009900 01  WS-SWITCHES.                                                 00009900
+010000     05  END-STATE-CURSOR-SW          PIC  X(01)  VALUE 'N'.      00010000
+010100         88  END-STATE-CURSOR                     VALUE 'Y'.      00010100
+010200     05  END-ST-COV-CURSOR-SW         PIC  X(01)  VALUE 'N'.      00010200
+010300         88  END-ST-COV-CURSOR                    VALUE 'Y'.      00010300
+010400     05  END-CL-COV-CURSOR-SW         PIC  X(01)  VALUE 'N'.      00010400
+010500         88  END-CL-COV-CURSOR                    VALUE 'Y'.      00010500
+010600                                                                  00010600
+010700 01  WORK-FILLER                      PIC  X(136) VALUE SPACES.   00010700
+010800                                                                  00010800
+010900 01  WS-WORK-FIELDS.                                              00010900
+011000     05  WS-GOV-CLASS.                                            00011000
+011100         10  WS-EXPOSURE              PIC  9(10).                 00011100
+011200         10  WS-CLASS                 PIC  X(04).                 00011200
+011300         10  WS-EXCEPTION-EXPOSURE    PIC  9(10).                 00011300
+011400         10  WS-EXCEPTION-CLASS       PIC  X(04).                 00011400
+011500         10  WS-GOVERNING-CLASS       PIC  X(04).                 00011500
+011600*RTS-1436520-BEG                                                  00011600
+011700         10  WS-STATE                 PIC  X(02).                 00011700
+011800         10  WS-RATE                  PIC  9(06)V99.              00011800
+011900         10  WS-EXCEPTION-RATE        PIC  9(06)V99.              00011900
+012000*RTS-1436520-END                                                  00012000
+012100     05  WS-ANNIV-RATE-DATE.                                      00012100
+012200         10  WS-ANNIV-RATE-YEAR       PIC  X(04).                 00012200
+012300         10  FILLER                   PIC  X(01).                 00012300
+012400         10  WS-ANNIV-RATE-MONTH      PIC  X(02).                 00012400
+012500         10  FILLER                   PIC  X(01).                 00012500
+012600         10  WS-ANNIV-RATE-DAY        PIC  X(02).                 00012600
+012700     05  WS-ANNIV-DATE.                                           00012700
+012800         10  WS-ANNIV-RATE-CCYY       PIC  9(04).                 00012800
+012900         10  WS-ANNIV-RATE-MM         PIC  9(02).                 00012900
+013000         10  WS-ANNIV-RATE-DD         PIC  9(02).                 00013000
+013100*RTS-2254810-BEG                                                  00013100
+013200     05  WS-EXP-MOD-RATE-DATE.                                    00013200
+013300         10  WS-EXP-MOD-RATE-YEAR     PIC  X(04).                 00013300
+013400         10  FILLER                   PIC  X(01).                 00013400
+013500         10  WS-EXP-MOD-RATE-MONTH    PIC  X(02).                 00013500
+013600         10  FILLER                   PIC  X(01).                 00013600
+013700         10  WS-EXP-MOD-RATE-DAY      PIC  X(02).                 00013700
+013800     05  WS-EXP-MOD-DATE.                                         00013800
+013900         10  WS-EXP-MOD-RATE-CCYY     PIC  9(04).                 00013900
+014000         10  WS-EXP-MOD-RATE-MM       PIC  9(02).                 00014000
+014100         10  WS-EXP-MOD-RATE-DD       PIC  9(02).                 00014100
+014200*RTS-2254810-END                                                  00014200
+014300                                                                  00014300
+014400***-----------------  INCLUDE  STATEMENTS  ------------------***  00014400
+014500                                                                  00014500
+014600     EXEC  SQL                                                    00014600
+014700              INCLUDE  CWCUSPOL                                   00014700
+014800     END-EXEC.                                                    00014800
+014900                                                                  00014900
+015000     EXEC  SQL                                                    00015000
+015100              INCLUDE  CPMWST                                     00015100
+015200     END-EXEC.                                                    00015200
+015300                                                                  00015300
+015400     EXEC  SQL                                                    00015400
+015500              INCLUDE  CPMWSTCV                                   00015500
+015600     END-EXEC.                                                    00015600
+015700                                                                  00015700
+015800     EXEC  SQL                                                    00015800
+015900              INCLUDE  CPMWCLCV                                   00015900
+016000     END-EXEC.                                                    00016000
+016100                                                                  00016100
+016200     EXEC  SQL                                                    00016200
+016300              INCLUDE  SQLCA                                      00016300
+016400     END-EXEC.                                                    00016400
+016500                                                                  00016500
+016600***-----------------  STATE  CURSOR  -----------------***         00016600
+016700                                                                  00016700
+016800     EXEC  SQL                                                    00016800
+016900        DECLARE  STATE-CSR  CURSOR FOR                            00016900
+017000          SELECT  DISTINCT                                        00017000
+017100                COV_STATE_CODE,                                   00017100
+017200*RTS-2254810-BEG                                                  00017200
+017300                EXP_MOD_RATE_DATE,                                00017300
+017400*RTS-2254810-END                                                  00017400
+017500                ANNIV_RATE_DATE                                   00017500
+017600                                                                  00017600
+017700          FROM   CPM_WCOMP_STATE                                  00017700
+017800                                                                  00017800
+017900         WHERE  POL_NUM                     = :EXT-POL-NUM        00017900
+018000           AND  POL_TERM                    = :EXT-POL-TERM       00018000
+018100           AND  COV_STATE_CODE              = :EXT-COV-STATE-CODE 00018100
+018200           AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM  00018200
+018300            OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM) 00018300
+018400           AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM  00018400
+018500            OR   OFF_TRANS_SER_NUM  IS  NULL)                     00018500
+018600                                                                  00018600
+018700         ORDER BY 2                                               00018700
+018800     END-EXEC.                                                    00018800
+018900                                                                  00018900
+019000***--------------  STATE COVERAGE CURSOR  ------------***         00019000
+019100                                                                  00019100
+019200     EXEC  SQL                                                    00019200
+019300        DECLARE  ST-COV-CSR  CURSOR FOR                           00019300
+019400          SELECT  DISTINCT                                        00019400
+019500                SPECIAL_STAT_CODE,                                00019500
+019600                PERIOD_CODE,                                      00019600
+019700                STAT_CODE_FACTOR                                  00019700
+019800                                                                  00019800
+019900          FROM   CPM_WCOMP_ST_COV                                 00019900
+020000                                                                  00020000
+020100         WHERE  POL_NUM                     = :EXT-POL-NUM        00020100
+020200           AND  POL_TERM                    = :EXT-POL-TERM       00020200
+020300           AND  COV_STATE_CODE              = :EXT-COV-STATE-CODE 00020300
+020400           AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM  00020400
+020500            OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM) 00020500
+020600           AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM  00020600
+020700            OR   OFF_TRANS_SER_NUM  IS  NULL)                     00020700
+020800                                                                  00020800
+020900         ORDER BY  2                                              00020900
+021000     END-EXEC.                                                    00021000
+021100                                                                  00021100
+021200***--------------  CLASS COVERAGE CURSOR  ------------***         00021200
+021300                                                                  00021300
+021400     EXEC  SQL                                                    00021400
+021500        DECLARE  CL-COV-CSR  CURSOR FOR                           00021500
+021600          SELECT  DISTINCT                                        00021600
+021700                CLASS_CODE,                                       00021700
+021800                PERIOD_CODE,                                      00021800
+021900                PER_CAPITA_CODE,                                  00021900
+022000*RTS-1436520-BEG                                                  00022000
+022100*               PREMIUM_BASIS_AMT                                 00022100
+022200                PREMIUM_BASIS_AMT,                                00022200
+022300                RATE,                                             00022300
+022400                COV_STATE_CODE                                    00022400
+022500*RTS-1436520-END                                                  00022500
+022600                                                                  00022600
+022700          FROM   CPM_WCOMP_CL_COV                                 00022700
+022800                                                                  00022800
+022900         WHERE  POL_NUM                     = :EXT-POL-NUM        00022900
+023000           AND  POL_TERM                    = :EXT-POL-TERM       00023000
+023100           AND  COV_STATE_CODE              = :EXT-COV-STATE-CODE 00023100
+023200           AND  (TRANS_SER_NUM              = :EXT-TRANS-SER-NUM  00023200
+023300            OR   TRANS_SER_NUM              < :EXT-TRANS-SER-NUM) 00023300
+023400           AND  (OFF_TRANS_SER_NUM          > :EXT-TRANS-SER-NUM  00023400
+023500            OR   OFF_TRANS_SER_NUM  IS  NULL)                     00023500
+023600                                                                  00023600
+023700         ORDER BY  2                                              00023700
+023800     END-EXEC.                                                    00023800
+023900                                                                  00023900
+024000                                                             EJECT00024000
+024100******************************************************************00024100
+024200*****          L I N K A G E    S E C T I O N                *****00024200
+024300******************************************************************00024300
+024400                                                                  00024400
+024500 LINKAGE SECTION.                                                 00024500
+024600                                                                  00024600
+024700                                                             EJECT00024700
+024800******************************************************************00024800
+024900*            ***************************************             *00024900
+025000*            * P R O C E D U R E   D I V I S I O N *             *00025000
+025100*            ***************************************             *00025100
+025200******************************************************************00025200
+025300                                                                  00025300
+025400 PROCEDURE DIVISION.                                              00025400
+025500                                                                  00025500
+025600                                                                  00025600
+025700******************************************************************00025700
+025800*                   0 0 0 0 - M A I N L I N E                    *00025800
+025900*                                                                *00025900
+026000******************************************************************00026000
+026100                                                                  00026100
+026200 0000-MAINLINE.                                                   00026200
+026300                                                                  00026300
+026400**   DISPLAY '    '.                                              00026400
+026500**   DISPLAY '  *********************************************'.   00026500
+026600**   DISPLAY '  **      C  L  S  W  C  U  3  0             **'.   00026600
+026700**   DISPLAY '  **                                         **'.   00026700
+026800**   DISPLAY '  **   PICK-OFF INFO FOR STATE RECORD K40    **'.   00026800
+026900**   DISPLAY '  ****-------------------------------------****'.   00026900
+027000**   DISPLAY '  *********************************************'.   00027000
+027100**   DISPLAY '    '.                                              00027100
+027200                                                                  00027200
+027300     PERFORM  0500-INITIALIZE.                                    00027300
+027400                                                                  00027400
+027500     PERFORM  1000-GET-STATE-INFO.                                00027500
+027600                                                                  00027600
+027700     ADD  +1              TO  EXT-USTAT-SUB.                      00027700
+027800     MOVE K40-RECORD      TO  EXT-USTAT-RECORD (EXT-USTAT-SUB).   00027800
+027900                                                                  00027900
+028000 0000-EXIT.                                                       00028000
+028100                                                                  00028100
+028200     GOBACK.                                                      00028200
+028300                                                                  00028300
+028400                                                                  00028400
+028500******************************************************************00028500
+028600*                 0 5 0 0 - I N I T I A L I Z E                  *00028600
+028700*                                                                *00028700
+028800*   -  INITIALIZE WORKING STORAGE                                *00028800
+028900*                                                                *00028900
+029000******************************************************************00029000
+029100                                                                  00029100
+029200 0500-INITIALIZE.                                                 00029200
+029300                                                                  00029300
+029400     INITIALIZE  WS-WORK-FIELDS                                   00029400
+029500                 WS-SWITCHES                                      00029500
+029600                 EXT-EXP-MOD-INDICATORS.                          00029600
+029700                                                                  00029700
+029800                                                                  00029800
+029900******************************************************************00029900
+030000*            1 0 0 0 - G E T - S T A T E - I N F O               *00030000
+030100*                                                                *00030100
+030200*   - SELECT NEEDED DATA FROM THE CLAS TABLES                    *00030200
+030300*                        INTO EXTERNAL COPYBOOK >> WCUS0040      *00030300
+030400******************************************************************00030400
+030500                                                                  00030500
+030600 1000-GET-STATE-INFO.                                             00030600
+030700                                                                  00030700
+030800     MOVE  'N'     TO  END-STATE-CURSOR-SW.                       00030800
+030900                                                                  00030900
+031000     PERFORM  1020-OPEN-STATE-CSR.                                00031000
+031100                                                                  00031100
+031200     IF NO-ERRORS                                                 00031200
+031300         PERFORM  1040-FETCH-STATE-CSR                            00031300
+031400           UNTIL  END-STATE-CURSOR  OR  FATAL-ERROR               00031400
+031500     END-IF.                                                      00031500
+031600                                                                  00031600
+031700     PERFORM  1060-CLOSE-STATE-CSR.                               00031700
+031800                                                                  00031800
+031900                                                                  00031900
+032000******************************************************************00032000
+032100*             1 0 2 0 - O P E N - S T A T E - C S R              *00032100
+032200*                                                                *00032200
+032300*   - OPEN  STATE-CSR                                            *00032300
+032400*                                                                *00032400
+032500******************************************************************00032500
+032600                                                                  00032600
+032700 1020-OPEN-STATE-CSR.                                             00032700
+032800                                                                  00032800
+032900     EXEC  SQL                                                    00032900
+033000             OPEN  STATE-CSR                                      00033000
+033100     END-EXEC.                                                    00033100
+033200                                                                  00033200
+033300     EVALUATE  SQLCODE                                            00033300
+033400        WHEN  0                                                   00033400
+033500           CONTINUE                                               00033500
+033600        WHEN  OTHER                                               00033600
+033700           SET  FATAL-ERROR             TO  TRUE                  00033700
+033800           INITIALIZE  ERROR-INFORMATION-US-RECORD                00033800
+033900           MOVE  '1005'                 TO  EI-US-MSG-CODE        00033900
+034000           MOVE  'STATE-CSR/OPEN'       TO  EI-US-SQL-OPERATION   00034000
+034100           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00034100
+034200           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00034200
+034300           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00034300
+034400           PERFORM  9999-DB2-ERROR                                00034400
+034500     END-EVALUATE.                                                00034500
+034600                                                                  00034600
+034700                                                                  00034700
+034800******************************************************************00034800
+034900*              1 0 4 0 - F E T C H - S T A T E - C S R           *00034900
+035000*                                                                *00035000
+035100*  -  FETCH WCOMP STATE DATA                                 \   *00035100
+035200*                                                                *00035200
+035300******************************************************************00035300
+035400                                                                  00035400
+035500 1040-FETCH-STATE-CSR.                                            00035500
+035600                                                                  00035600
+035700     INITIALIZE  DCLCPM-WCOMP-STATE.                              00035700
+035800                                                                  00035800
+035900     EXEC  SQL                                                    00035900
+036000        FETCH  STATE-CSR                                          00036000
+036100          INTO                                                    00036100
+036200                :DCLCPM-WCOMP-STATE.COV-STATE-CODE,               00036200
+036300*RTS-2254810-BEG                                                  00036300
+036400                :DCLCPM-WCOMP-STATE.EXP-MOD-RATE-DATE,            00036400
+036500*RTS-2254810-END                                                  00036500
+036600                :DCLCPM-WCOMP-STATE.ANNIV-RATE-DATE               00036600
+036700     END-EXEC.                                                    00036700
+036800                                                                  00036800
+036900     EVALUATE  SQLCODE                                            00036900
+037000        WHEN  0                                                   00037000
+037100           PERFORM  2000-GET-ST-COV-INFO                          00037100
+037200           PERFORM  3000-GET-CL-COV-INFO                          00037200
+037300           PERFORM  4000-MOVE-ANNIV-RATE-DATE                     00037300
+037400*RTS-2254810-BEG                                                  00037400
+037500           PERFORM  4500-MOVE-EXP-MOD-RATE-DATE                   00037500
+037600*RTS-2254810-END                                                  00037600
+037700           PERFORM  5000-BUILD-K40-RECORD                         00037700
+037800        WHEN  100                                                 00037800
+037900           SET  END-STATE-CURSOR        TO  TRUE                  00037900
+038000        WHEN  OTHER                                               00038000
+038100           SET  FATAL-ERROR             TO  TRUE                  00038100
+038200           INITIALIZE  ERROR-INFORMATION-US-RECORD                00038200
+038300           MOVE  '1001'                 TO  EI-US-MSG-CODE        00038300
+038400           MOVE  'STATE-CSR/ FETCH'     TO  EI-US-SQL-OPERATION   00038400
+038500           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00038500
+038600           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00038600
+038700           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00038700
+038800           PERFORM  9999-DB2-ERROR                                00038800
+038900     END-EVALUATE.                                                00038900
+039000                                                                  00039000
+039100                                                            EJECT 00039100
+039200******************************************************************00039200
+039300*           1 0 6 0 - C L O S E - S T A T E - C S R              *00039300
+039400*                                                                *00039400
+039500*  -  CLOSE   STATE-CSR                                          *00039500
+039600*                                                                *00039600
+039700******************************************************************00039700
+039800                                                                  00039800
+039900 1060-CLOSE-STATE-CSR.                                            00039900
+040000                                                                  00040000
+040100     EXEC  SQL                                                    00040100
+040200             CLOSE  STATE-CSR                                     00040200
+040300     END-EXEC.                                                    00040300
+040400                                                                  00040400
+040500     EVALUATE  SQLCODE                                            00040500
+040600        WHEN  0                                                   00040600
+040700        WHEN  -501                                                00040700
+040800           CONTINUE                                               00040800
+040900        WHEN  OTHER                                               00040900
+041000           SET  FATAL-ERROR             TO  TRUE                  00041000
+041100           INITIALIZE  ERROR-INFORMATION-US-RECORD                00041100
+041200           MOVE  '1006'                 TO  EI-US-MSG-CODE        00041200
+041300           MOVE  'STATE-CSR/CLOSE'      TO  EI-US-SQL-OPERATION   00041300
+041400           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00041400
+041500           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00041500
+041600           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00041600
+041700           PERFORM  9999-DB2-ERROR                                00041700
+041800     END-EVALUATE.                                                00041800
+041900                                                                  00041900
+042000                                                            EJECT 00042000
+042100******************************************************************00042100
+042200*            2 0 0 0 - G E T - S T - C O V - I N F O             *00042200
+042300*                                                                *00042300
+042400*   - SELECT NEEDED DATA FROM THE WCOMP_ST_COV TABLE             *00042400
+042500*                                                                *00042500
+042600******************************************************************00042600
+042700                                                                  00042700
+042800 2000-GET-ST-COV-INFO.                                            00042800
+042900                                                                  00042900
+043000     MOVE  'N'     TO  END-ST-COV-CURSOR-SW.                      00043000
+043100                                                                  00043100
+043200     PERFORM  2020-OPEN-ST-COV-CSR.                               00043200
+043300                                                                  00043300
+043400     IF NO-ERRORS                                                 00043400
+043500         PERFORM  2040-FETCH-ST-COV-CSR                           00043500
+043600           UNTIL  END-ST-COV-CURSOR  OR  FATAL-ERROR              00043600
+043700     END-IF.                                                      00043700
+043800                                                                  00043800
+043900     PERFORM  2060-CLOSE-ST-COV-CSR.                              00043900
+044000                                                                  00044000
+044100                                                                  00044100
+044200******************************************************************00044200
+044300*             2 0 2 0 - O P E N - S T - C O V - C S R            *00044300
+044400*                                                                *00044400
+044500*   - OPEN  ST-COV-CSR                                           *00044500
+044600*                                                                *00044600
+044700******************************************************************00044700
+044800                                                                  00044800
+044900 2020-OPEN-ST-COV-CSR.                                            00044900
+045000                                                                  00045000
+045100     EXEC  SQL                                                    00045100
+045200             OPEN  ST-COV-CSR                                     00045200
+045300     END-EXEC.                                                    00045300
+045400                                                                  00045400
+045500     EVALUATE  SQLCODE                                            00045500
+045600        WHEN  0                                                   00045600
+045700           CONTINUE                                               00045700
+045800        WHEN  OTHER                                               00045800
+045900           SET  FATAL-ERROR             TO  TRUE                  00045900
+046000           INITIALIZE  ERROR-INFORMATION-US-RECORD                00046000
+046100           MOVE  '1005'                 TO  EI-US-MSG-CODE        00046100
+046200           MOVE  'ST-COV-CSR/OPEN'      TO  EI-US-SQL-OPERATION   00046200
+046300           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00046300
+046400           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00046400
+046500           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00046500
+046600           PERFORM  9999-DB2-ERROR                                00046600
+046700     END-EVALUATE.                                                00046700
+046800                                                                  00046800
+046900                                                                  00046900
+047000******************************************************************00047000
+047100*              2 0 4 0 - F E T C H - S T - C O V - C S R         *00047100
+047200*                                                                *00047200
+047300*  -  FETCH WCOMP STATE COVERAGE DATA                        \   *00047300
+047400*                                                                *00047400
+047500******************************************************************00047500
+047600                                                                  00047600
+047700 2040-FETCH-ST-COV-CSR.                                           00047700
+047800                                                                  00047800
+047900     INITIALIZE  DCLCPM-WCOMP-ST-COV.                             00047900
+048000                                                                  00048000
+048100     EXEC  SQL                                                    00048100
+048200        FETCH  ST-COV-CSR                                         00048200
+048300          INTO                                                    00048300
+048400                :DCLCPM-WCOMP-ST-COV.SPECIAL-STAT-CODE,           00048400
+048500                :DCLCPM-WCOMP-ST-COV.PERIOD-CODE,                 00048500
+048600                :DCLCPM-WCOMP-ST-COV.STAT-CODE-FACTOR             00048600
+048700     END-EXEC.                                                    00048700
+048800                                                                  00048800
+048900     EVALUATE  SQLCODE                                            00048900
+049000        WHEN  0                                                   00049000
+049100           PERFORM  2080-DETERMINE-IF-EXP-MOD                     00049100
+049200        WHEN  100                                                 00049200
+049300           SET  END-ST-COV-CURSOR       TO  TRUE                  00049300
+049400        WHEN  OTHER                                               00049400
+049500           SET  FATAL-ERROR             TO  TRUE                  00049500
+049600           INITIALIZE  ERROR-INFORMATION-US-RECORD                00049600
+049700           MOVE  '1001'                 TO  EI-US-MSG-CODE        00049700
+049800           MOVE  'ST-COV-CSR/FETCH'     TO  EI-US-SQL-OPERATION   00049800
+049900           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00049900
+050000           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00050000
+050100           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00050100
+050200           PERFORM  9999-DB2-ERROR                                00050200
+050300     END-EVALUATE.                                                00050300
+050400                                                                  00050400
+050500                                                            EJECT 00050500
+050600******************************************************************00050600
+050700*           2 0 6 0 - C L O S E - S T - C O V - C S R            *00050700
+050800*                                                                *00050800
+050900*  -  CLOSE   ST-COV-CSR                                         *00050900
+051000*                                                                *00051000
+051100******************************************************************00051100
+051200                                                                  00051200
+051300 2060-CLOSE-ST-COV-CSR.                                           00051300
+051400                                                                  00051400
+051500     EXEC  SQL                                                    00051500
+051600             CLOSE  ST-COV-CSR                                    00051600
+051700     END-EXEC.                                                    00051700
+051800                                                                  00051800
+051900     EVALUATE  SQLCODE                                            00051900
+052000        WHEN  0                                                   00052000
+052100        WHEN  -501                                                00052100
+052200           CONTINUE                                               00052200
+052300        WHEN  OTHER                                               00052300
+052400           SET  FATAL-ERROR             TO  TRUE                  00052400
+052500           INITIALIZE  ERROR-INFORMATION-US-RECORD                00052500
+052600           MOVE  '1006'                 TO  EI-US-MSG-CODE        00052600
+052700           MOVE  'ST-COV-CSR/CLOSE'     TO  EI-US-SQL-OPERATION   00052700
+052800           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00052800
+052900           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00052900
+053000           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00053000
+053100           PERFORM  9999-DB2-ERROR                                00053100
+053200     END-EVALUATE.                                                00053200
+053300                                                                  00053300
+053400                                                            EJECT 00053400
+053500******************************************************************00053500
+053600*      2 0 8 0 - D E T E R M I N E - I F - E X P - M O D         *00053600
+053700*                                                                *00053700
+053800*   -  CHECK IF EXPERIENCE MODIFICATION ON POLICY -              *00053800
+053900*      FOR PERIOD 1 AND PERIOD 2                                 *00053900
+054000*   -  MOVE TO EXTERNAL FIELDS:   EXT-EXP-MOD-PERIOD-1           *00054000
+054100*                                 EXT-EXP-MOD-PERIOD-1           *00054100
+054200*   -  USE TO POPULATE K40-EXP-MOD-IND                           *00054200
+054300*   -  PASS EXTERNAL FIELDS  TO   MODULE  CLSWCU40               *00054300
+054400*                                                                *00054400
+054500******************************************************************00054500
+054600                                                                  00054600
+054700 2080-DETERMINE-IF-EXP-MOD.                                       00054700
+054800                                                                  00054800
+054900     IF SPECIAL-STAT-CODE  =   '9898'                             00054900
+055000         IF PERIOD-CODE OF DCLCPM-WCOMP-ST-COV   =  '1'           00055000
+055100             MOVE  'Y'           TO     EXT-EXP-MOD-PERIOD-1      00055100
+055200         ELSE                                                     00055200
+055300         IF PERIOD-CODE OF DCLCPM-WCOMP-ST-COV   =  '2'           00055300
+055400             MOVE  'Y'           TO     EXT-EXP-MOD-PERIOD-2      00055400
+055500         END-IF                                                   00055500
+055600         END-IF                                                   00055600
+055700     END-IF.                                                      00055700
+055800                                                                  00055800
+055900                                                            EJECT 00055900
+056000******************************************************************00056000
+056100*            3 0 0 0 - G E T - C L - C O V - I N F O             *00056100
+056200*                                                                *00056200
+056300*   - SELECT NEEDED DATA FROM THE WCOMP_CL_COV TABLE             *00056300
+056400*                                                                *00056400
+056500******************************************************************00056500
+056600                                                                  00056600
+056700 3000-GET-CL-COV-INFO.                                            00056700
+056800                                                                  00056800
+056900     MOVE  'N'     TO  END-CL-COV-CURSOR-SW.                      00056900
+057000                                                                  00057000
+057100     PERFORM  3020-OPEN-CL-COV-CSR.                               00057100
+057200                                                                  00057200
+057300     IF NO-ERRORS                                                 00057300
+057400         PERFORM  3040-FETCH-CL-COV-CSR                           00057400
+057500           UNTIL  END-CL-COV-CURSOR  OR  FATAL-ERROR              00057500
+057600     END-IF.                                                      00057600
+057700                                                                  00057700
+057800     IF NO-ERRORS                                                 00057800
+057900         PERFORM  3090-MOVE-GOVERNING-CLASS                       00057900
+058000     END-IF.                                                      00058000
+058100                                                                  00058100
+058200     PERFORM  3060-CLOSE-CL-COV-CSR.                              00058200
+058300                                                                  00058300
+058400                                                                  00058400
+058500******************************************************************00058500
+058600*             3 0 2 0 - O P E N - C L - C O V - C S R            *00058600
+058700*                                                                *00058700
+058800*   - OPEN  CL-COV-CSR                                           *00058800
+058900*                                                                *00058900
+059000******************************************************************00059000
+059100                                                                  00059100
+059200 3020-OPEN-CL-COV-CSR.                                            00059200
+059300                                                                  00059300
+059400     EXEC  SQL                                                    00059400
+059500             OPEN  CL-COV-CSR                                     00059500
+059600     END-EXEC.                                                    00059600
+059700                                                                  00059700
+059800     EVALUATE  SQLCODE                                            00059800
+059900        WHEN  0                                                   00059900
+060000           CONTINUE                                               00060000
+060100        WHEN  OTHER                                               00060100
+060200           SET  FATAL-ERROR             TO  TRUE                  00060200
+060300           INITIALIZE  ERROR-INFORMATION-US-RECORD                00060300
+060400           MOVE  '1005'                 TO  EI-US-MSG-CODE        00060400
+060500           MOVE  'CL-COV-CSR/OPEN'      TO  EI-US-SQL-OPERATION   00060500
+060600           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00060600
+060700           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00060700
+060800           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00060800
+060900           PERFORM  9999-DB2-ERROR                                00060900
+061000     END-EVALUATE.                                                00061000
+061100                                                                  00061100
+061200                                                                  00061200
+061300******************************************************************00061300
+061400*              3 0 4 0 - F E T C H - C L - C O V - C S R         *00061400
+061500*                                                                *00061500
+061600*  -  FETCH WCOMP CLASS DATA                                     *00061600
+061700*                                                                *00061700
+061800******************************************************************00061800
+061900                                                                  00061900
+062000 3040-FETCH-CL-COV-CSR.                                           00062000
+062100                                                                  00062100
+062200     INITIALIZE  DCLCPM-WCOMP-CL-COV.                             00062200
+062300                                                                  00062300
+062400     EXEC  SQL                                                    00062400
+062500        FETCH  CL-COV-CSR                                         00062500
+062600          INTO                                                    00062600
+062700                :DCLCPM-WCOMP-CL-COV.CLASS-CODE,                  00062700
+062800                :DCLCPM-WCOMP-CL-COV.PERIOD-CODE,                 00062800
+062900                :DCLCPM-WCOMP-CL-COV.PER-CAPITA-CODE,             00062900
+063000*RTS-1436520-BEG                                                  00063000
+063100*               :DCLCPM-WCOMP-CL-COV.PREMIUM-BASIS-AMT            00063100
+063200                :DCLCPM-WCOMP-CL-COV.PREMIUM-BASIS-AMT,           00063200
+063300                :DCLCPM-WCOMP-CL-COV.RATE,                        00063300
+063400                :DCLCPM-WCOMP-CL-COV.COV-STATE-CODE               00063400
+063500*RTS-1436520-END                                                  00063500
+063600     END-EXEC.                                                    00063600
+063700                                                                  00063700
+063800     EVALUATE  SQLCODE                                            00063800
+063900        WHEN  0                                                   00063900
+064000           PERFORM  3080-FIND-GOVERNING-CLASS                     00064000
+064100        WHEN  100                                                 00064100
+064200           SET  END-CL-COV-CURSOR       TO  TRUE                  00064200
+064300        WHEN  OTHER                                               00064300
+064400           SET  FATAL-ERROR             TO  TRUE                  00064400
+064500           INITIALIZE  ERROR-INFORMATION-US-RECORD                00064500
+064600           MOVE  '1001'                 TO  EI-US-MSG-CODE        00064600
+064700           MOVE  'CL-COV-CSR/FETCH'     TO  EI-US-SQL-OPERATION   00064700
+064800           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00064800
+064900           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00064900
+065000           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00065000
+065100           PERFORM  9999-DB2-ERROR                                00065100
+065200     END-EVALUATE.                                                00065200
+065300                                                                  00065300
+065400                                                            EJECT 00065400
+065500******************************************************************00065500
+065600*           3 0 6 0 - C L O S E - C L - C O V - C S R            *00065600
+065700*                                                                *00065700
+065800*  -  CLOSE   CL-COV-CSR                                         *00065800
+065900*                                                                *00065900
+066000******************************************************************00066000
+066100                                                                  00066100
+066200 3060-CLOSE-CL-COV-CSR.                                           00066200
+066300                                                                  00066300
+066400     EXEC  SQL                                                    00066400
+066500             CLOSE  CL-COV-CSR                                    00066500
+066600     END-EXEC.                                                    00066600
+066700                                                                  00066700
+066800     EVALUATE  SQLCODE                                            00066800
+066900        WHEN  0                                                   00066900
+067000        WHEN  -501                                                00067000
+067100           CONTINUE                                               00067100
+067200        WHEN  OTHER                                               00067200
+067300           SET  FATAL-ERROR             TO  TRUE                  00067300
+067400           INITIALIZE  ERROR-INFORMATION-US-RECORD                00067400
+067500           MOVE  '1006'                 TO  EI-US-MSG-CODE        00067500
+067600           MOVE  'CL-COV-CSR/CLOSE'     TO  EI-US-SQL-OPERATION   00067600
+067700           MOVE  EXT-POL-NUM            TO  EI-US-POL-NUM         00067700
+067800           MOVE  EXT-POL-TERM           TO  EI-US-POL-TERM        00067800
+067900           MOVE  EXT-TRANS-SER-NUM      TO  EI-US-TRANS-SER-NUM   00067900
+068000           PERFORM  9999-DB2-ERROR                                00068000
+068100     END-EVALUATE.                                                00068100
+068200                                                                  00068200
+068300                                                            EJECT 00068300
+068400******************************************************************00068400
+068500*      3 0 8 0 - F I N D - G O V E R N I N G - C L A S S         *00068500
+068600*                                                                *00068600
+068700*   -  CHECK CLASSES FOR LARGEST PAYROLL                         *00068700
+068800*                                                                *00068800
+068900******************************************************************00068900
+069000                                                                  00069000
+069100 3080-FIND-GOVERNING-CLASS.                                       00069100
+069200*RTS-1436520-BEG                                                  00069200
+069300     MOVE COV-STATE-CODE OF DCLCPM-WCOMP-CL-COV TO WS-STATE.      00069300
+069400     IF WS-STATE                              = 'NJ'              00069400
+069500*RTS-1472330-BEG                                                  00069500
+069600       IF (CLASS-CODE  NOT EQUAL                                  00069600
+069700                   '0910' AND '0912' AND '0913' AND '0915' )      00069700
+069800*RTS-1472330-END                                                  00069800
+069900         IF RATE              GREATER THAN WS-RATE                00069900
+070000             MOVE RATE                TO  WS-RATE                 00070000
+070100             MOVE PREMIUM-BASIS-AMT   TO  WS-EXPOSURE             00070100
+070200             MOVE CLASS-CODE          TO  WS-CLASS                00070200
+070300         END-IF                                                   00070300
+070400*RTS-1472330-BEG                                                  00070400
+070500       END-IF                                                     00070500
+070600*RTS-1472330-END                                                  00070600
+070700     ELSE                                                         00070700
+070800*RTS-1436520-END                                                  00070800
+070900     IF CLASS-CODE = '7380' OR '8742' OR '8748' OR '8810'         00070900
+071000         IF PREMIUM-BASIS-AMT GREATER THAN WS-EXCEPTION-EXPOSURE  00071000
+071100             MOVE PREMIUM-BASIS-AMT   TO  WS-EXCEPTION-EXPOSURE   00071100
+071200             MOVE CLASS-CODE          TO  WS-EXCEPTION-CLASS      00071200
+071300         END-IF                                                   00071300
+071400     ELSE                                                         00071400
+071500         IF PREMIUM-BASIS-AMT GREATER THAN WS-EXPOSURE            00071500
+071600             MOVE PREMIUM-BASIS-AMT       TO  WS-EXPOSURE         00071600
+071700             MOVE CLASS-CODE              TO  WS-CLASS            00071700
+071800         END-IF                                                   00071800
+071900     END-IF.                                                      00071900
+072000                                                                  00072000
+072100                                                            EJECT 00072100
+072200******************************************************************00072200
+072300*      3 0 9 0 - M O V E - G O V E R N I N G - C L A S S         *00072300
+072400*                                                                *00072400
+072500*   -  MOVE GOVERNING CLASS CODE TO WORK FIELD                   *00072500
+072600*                                                                *00072600
+072700******************************************************************00072700
+072800                                                                  00072800
+072900 3090-MOVE-GOVERNING-CLASS.                                       00072900
+073000                                                                  00073000
+073100*RTS-1436520-BEG                                                  00073100
+073200     IF WS-STATE          = 'NJ'                                  00073200
+073300         MOVE WS-CLASS                TO  WS-GOVERNING-CLASS      00073300
+073400     ELSE                                                         00073400
+073500*RTS-1436520-END                                                  00073500
+073600     IF WS-EXPOSURE GREATER THAN ZEROS                            00073600
+073700         MOVE WS-CLASS                TO  WS-GOVERNING-CLASS      00073700
+073800     ELSE                                                         00073800
+073900         MOVE WS-EXCEPTION-CLASS      TO  WS-GOVERNING-CLASS      00073900
+074000     END-IF.                                                      00074000
+074100                                                                  00074100
+074200                                                            EJECT 00074200
+074300******************************************************************00074300
+074400*      4 0 0 0 - M O V E - A N N I V - R A T E - D A T E         *00074400
+074500*                                                                *00074500
+074600*   -  MOVE ANNIV-RATE-DATE TO EXTERNAL - EXT-ANNIV-RATE-DATE -  *00074600
+074700*   -  TO BE USED IN SUBSEQUENT MODULES                          *00074700
+074800*                                                                *00074800
+074900******************************************************************00074900
+075000                                                                  00075000
+075100 4000-MOVE-ANNIV-RATE-DATE.                                       00075100
+075200                                                                  00075200
+075300     INITIALIZE  EXT-ANNIV-RATE-DATE.                             00075300
+075400                                                                  00075400
+075500     IF ANNIV-RATE-DATE  GREATER THAN  '0001-01-01'               00075500
+075600         MOVE ANNIV-RATE-DATE         TO  WS-ANNIV-RATE-DATE      00075600
+075700         MOVE WS-ANNIV-RATE-YEAR      TO  WS-ANNIV-RATE-CCYY      00075700
+075800         MOVE WS-ANNIV-RATE-MONTH     TO  WS-ANNIV-RATE-MM        00075800
+075900         MOVE WS-ANNIV-RATE-DAY       TO  WS-ANNIV-RATE-DD        00075900
+076000         MOVE WS-ANNIV-DATE           TO  EXT-ANNIV-RATE-DATE     00076000
+076100     ELSE                                                         00076100
+076200         MOVE ZEROS                   TO  EXT-ANNIV-RATE-DATE     00076200
+076300     END-IF.                                                      00076300
+076400                                                                  00076400
+076500                                                            EJECT 00076500
+076600*RTS-2254810-BEG                                                  00076600
+076700******************************************************************00076700
+076800*      4 5 0 0 - M O V E - E X P - M O D - R A T E - D A T E     *00076800
+076900*                                                                *00076900
+077000*   -  MOVE EXP-MOD-RATE-DATE TO EXTERNAL - EXT-EXP-MOD-RATE-DATE*00077000
+077100*   -  TO BE USED IN SUBSEQUENT MODULES                          *00077100
+077200*                                                                *00077200
+077300******************************************************************00077300
+077400                                                                  00077400
+077500 4500-MOVE-EXP-MOD-RATE-DATE.                                     00077500
+077600                                                                  00077600
+077700     INITIALIZE  EXT-EXP-MOD-RATE-DATE.                           00077700
+077800                                                                  00077800
+077900     IF EXP-MOD-RATE-DATE  GREATER THAN  '0001-01-01'             00077900
+078000         MOVE EXP-MOD-RATE-DATE       TO  WS-EXP-MOD-RATE-DATE    00078000
+078100         MOVE WS-EXP-MOD-RATE-YEAR    TO  WS-EXP-MOD-RATE-CCYY    00078100
+078200         MOVE WS-EXP-MOD-RATE-MONTH   TO  WS-EXP-MOD-RATE-MM      00078200
+078300         MOVE WS-EXP-MOD-RATE-DAY     TO  WS-EXP-MOD-RATE-DD      00078300
+078400         MOVE WS-EXP-MOD-DATE         TO  EXT-EXP-MOD-RATE-DATE   00078400
+078500     ELSE                                                         00078500
+078600         MOVE ZEROS                   TO  EXT-EXP-MOD-RATE-DATE   00078600
+078700     END-IF.                                                      00078700
+078800                                                                  00078800
+078900                                                            EJECT 00078900
+079000*RTS-2254810-END                                                  00079000
+079100******************************************************************00079100
+079200*      5 0 0 0 - B U I L D - K 4 0 - R E C O R D                 *00079200
+079300*                                                                *00079300
+079400*   -  MOVE STATE INFORMATION TO K40-RECORD FIELDS               *00079400
+079500*                                                                *00079500
+079600******************************************************************00079600
+079700                                                                  00079700
+079800 5000-BUILD-K40-RECORD.                                           00079800
+079900                                                                  00079900
+080000     MOVE  SPACES                     TO  K40-RECORD.             00080000
+080100                                                                  00080100
+080200     MOVE '40'                        TO  K40-CARD-KIND.          00080200
+080300     MOVE EXT-POL-NUM                 TO  K40-POLICY-NO.          00080300
+080400     MOVE EXT-NUM-COV-STATE           TO  K40-STATE.              00080400
+080500                                                                  00080500
+080600     MOVE EXT-POL-EFF-DATE            TO  K40-EFF-DATE-CENTURY.   00080600
+080700                                                                  00080700
+080800     IF EXT-ANNIV-RATE-DATE  GREATER THAN  ZEROS                  00080800
+080900*RTS-2254810-BEG                                                  00080900
+081000*       MOVE EXT-ANNIV-RATE-DATE  TO  K40-ANNIV-RATE-DATE-CENTURY 00081000
+081100*       MOVE 'Y'                  TO  K40-SPLIT-PAYROLL-IND.      00081100
+081200        MOVE EXT-ANNIV-RATE-DATE  TO  K40-ANNIV-RATE-DATE-CENTURY.00081200
+081300                                                                  00081300
+081400     IF EXT-EXP-MOD-RATE-DATE   GREATER THAN  ZEROS               00081400
+081500        MOVE EXT-EXP-MOD-RATE-DATE  TO                            00081500
+081600                                  K40-EXP-MOD-RATE-DATE-CENTURY   00081600
+081700        MOVE 'Y'                  TO  K40-SPLIT-PAYROLL-IND.      00081700
+081800*RTS-2254810-END                                                  00081800
+081900                                                                  00081900
+082000     IF EXT-EXP-MOD-PERIOD-1  =   'Y'       OR                    00082000
+082100        EXT-EXP-MOD-PERIOD-2  =   'Y'                             00082100
+082200         MOVE 'Y'                     TO  K40-EXP-MOD-IND.        00082200
+082300                                                                  00082300
+082400     IF  EXT-NUM-COV-STATE  =  '07'  OR  '37'                     00082400
+082500        IF  EXT-RETROSPEC-RATE-IND  =  'Y'                        00082500
+082600            MOVE  '01'                TO  K40-TYPE-TRANSMITTAL    00082600
+082700        ELSE                                                      00082700
+082800            MOVE  '03'                TO  K40-TYPE-TRANSMITTAL    00082800
+082900        END-IF                                                    00082900
+083000     END-IF.                                                      00083000
+083100                                                                  00083100
+083200     IF  EXT-NUM-COV-STATE  =  '29'                               00083200
+083300        IF  EXT-RETROSPEC-RATE-IND  =  'Y'                        00083300
+083400            IF  EXT-POL-TYPE  =  'P'                              00083400
+083500                MOVE  '03'            TO  K40-TYPE-TRANSMITTAL    00083500
+083600            ELSE                                                  00083600
+083700                MOVE  '04'            TO  K40-TYPE-TRANSMITTAL    00083700
+083800            END-IF                                                00083800
+083900        ELSE                                                      00083900
+084000            IF  EXT-POL-TYPE  =  'P'                              00084000
+084100                MOVE  '07'            TO  K40-TYPE-TRANSMITTAL    00084100
+084200            ELSE                                                  00084200
+084300                MOVE  '08'            TO  K40-TYPE-TRANSMITTAL    00084300
+084400            END-IF                                                00084400
+084500        END-IF                                                    00084500
+084600     END-IF.                                                      00084600
+084700                                                                  00084700
+084800     IF  EXT-NUM-COV-STATE  NOT EQUAL '07' AND '37' AND '29'      00084800
+084900            MOVE  '01'                TO  K40-TYPE-TRANSMITTAL    00084900
+085000     END-IF.                                                      00085000
+085100                                                                  00085100
+085200     MOVE WS-GOVERNING-CLASS          TO  K40-GOVERNING-CLASS.    00085200
+085300     MOVE '000'                       TO  K40-PREMIUM-DISCOUNT.   00085300
+085400                                                                  00085400
+085500                                                                  00085500
+085600                                                            EJECT 00085600
+085700***************************************************************** 00085700
+085800*  9 9 0 0 - F I L E - E R R O R                                * 00085800
+085900*                                                               * 00085900
+086000*     CLSWCU99 IS CALLED WHEN A FILE STATUS ERROR OCCURS.       * 00086000
+086100***************************************************************** 00086100
+086200                                                                  00086200
+086300 9900-FILE-ERROR.                                                 00086300
+086400                                                                  00086400
+086500     CALL 'CLSWCU99'            USING  WORK-FILLER                00086500
+086600                                       WS-MODULE-NAME.            00086600
+086700                                                                  00086700
+086800******************************************************************00086800
+086900*                9 9 9 9 - D B 2 - E R R O R                     *00086900
+087000*                                                                *00087000
+087100*   -  CALL  CLSWCU99  FOR DB2 ERROR PROCESSING                  *00087100
+087200*                                                                *00087200
+087300******************************************************************00087300
+087400                                                                  00087400
+087500 9999-DB2-ERROR.                                                  00087500
+087600                                                                  00087600
+087700     CALL 'CLSWCU99'     USING   SQLCA                            00087700
+087800                                 WS-MODULE-NAME.                  00087800
+087900                                                                  00087900

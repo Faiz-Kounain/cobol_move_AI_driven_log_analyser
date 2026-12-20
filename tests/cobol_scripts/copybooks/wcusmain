@@ -1,0 +1,24 @@
+************************************************************************00010000
+       01  MA-INIT-ELECTRONIC-TRANS.                                    00020000
+************************************************************************00030000
+           02 MA-INIT-TRANSMITTAL.                                      00040000
+              05 FILLER                PIC  X(014) VALUE SPACE.         00050000
+              05 FILLER                PIC  X(031) VALUE SPACE.         00060000
+              05 FILLER                PIC  X(002) VALUE SPACE.         00070000
+              05 FILLER                PIC  X(003) VALUE SPACE.         00080000
+              05 FILLER                PIC  9(005) VALUE ZERO.          00090000
+              05 FILLER                PIC  X(008) VALUE SPACE.         00100000
+              05 FILLER                PIC  X(001) VALUE SPACE.         00110000
+              05 FILLER                PIC  X(008) VALUE SPACE.         00120000
+              05 FILLER                PIC  9(005) VALUE ZERO.          00130000
+              05 FILLER                PIC  X(025) VALUE SPACE.         00140000
+              05 FILLER                PIC  X(001) VALUE SPACE.         00150000
+              05 FILLER                PIC  9(010) VALUE ZERO.          00160000
+              05 FILLER                PIC  X(006) VALUE SPACE.         00170000
+              05 FILLER                PIC  9(010) VALUE ZERO.          00180000
+              05 FILLER                PIC  9(008) VALUE ZERO.          00190000
+              05 FILLER                PIC  X(060) VALUE SPACE.         00200000
+              05 FILLER                PIC  X(030) VALUE SPACE.         00210000
+              05 FILLER                PIC  X(002) VALUE SPACE.         00220000
+              05 FILLER                PIC  X(009) VALUE SPACE.         00230000
+              05 FILLER                PIC  X(012) VALUE SPACE.         00240000
